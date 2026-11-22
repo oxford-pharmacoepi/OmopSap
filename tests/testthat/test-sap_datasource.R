@@ -1,7 +1,7 @@
 sourceDescription <- function(acronym) {
   list(
     administrative_details = list(
-      name_of_data_source = paste("Data source", acronym),
+      data_source_name = paste("Data source", acronym),
       data_source_acronym = acronym
     ),
     data_collection = list(geography = c("England", "Wales")),
@@ -15,7 +15,7 @@ test_that("createSapDataSource creates a complete structure from minimal input",
   expect_identical(class(source), c("omop_sap_data_source", "list"))
   expect_named(source, "EDS")
   expect_named(source$EDS, c("administrative_details", "data_collection", "omop_standardisation"))
-  expect_identical(source$EDS$administrative_details$name_of_data_source, "Example data source")
+  expect_identical(source$EDS$administrative_details$data_source_name, "Example data source")
   expect_identical(source$EDS$administrative_details$data_source_acronym, "EDS")
   optional <- c(
     source$EDS$administrative_details[-c(1, 2)],
@@ -55,7 +55,7 @@ test_that("createSapDataSource maps all arguments to the upstream schema", {
 
   expect_identical(source$EDS, list(
     administrative_details = list(
-      name_of_data_source = "Example data source",
+      data_source_name = "Example data source",
       data_source_acronym = "EDS",
       data_source_website = "https://example.org",
       hma_ema_catalogue = "https://catalogues.ema.europa.eu/data-source/example",
@@ -146,14 +146,14 @@ test_that("data-source validation rejects malformed sections and fields", {
   expect_error(newSapDataSource(description), "Unexpected field.*unexpected")
   description$data_collection <- list()
 
-  description$administrative_details$name_of_data_source <- NULL
-  expect_error(newSapDataSource(description), "Missing field.*name_of_data_source")
-  description$administrative_details["name_of_data_source"] <- list(NULL)
-  expect_error(newSapDataSource(description), "name_of_data_source.*must not be NULL")
+  description$administrative_details$data_source_name <- NULL
+  expect_error(newSapDataSource(description), "Missing field.*data_source_name")
+  description$administrative_details["data_source_name"] <- list(NULL)
+  expect_error(newSapDataSource(description), "data_source_name.*must not be NULL")
 })
 
 test_that("required data-source names and acronyms reject missing or invalid text", {
-  for (field in c("name_of_data_source", "data_source_acronym")) {
+  for (field in c("data_source_name", "data_source_acronym")) {
     for (value in list("", NA_character_, 123)) {
       description <- sourceDescription("A")
       description$administrative_details[[field]] <- value
@@ -180,7 +180,7 @@ test_that("data-source printing describes both populated and empty collections",
 test_that("data-source assignments store a single normalized description", {
   sources <- newSapDataSource(sourceDescription("A"))
   replacement <- sourceDescription("A")
-  replacement$administrative_details$name_of_data_source <- "Updated source"
+  replacement$administrative_details$data_source_name <- "Updated source"
   sources$A <- replacement
   expect_identical(sources$A, newSapDataSource(replacement)$A)
 
@@ -211,3 +211,171 @@ test_that("invalid data-source assignments leave the original unchanged", {
   expect_error(sources["A"] <- list(sourceDescription("A")), "Use.*to edit individual data sources")
   expect_identical(sources, original)
 })
+
+sapWithDataSources <- function() {
+  createSap(
+    study = createStudySap("example"),
+    dataSources = c(
+      createSapDataSource("Data source B", "B", geography = "England"),
+      createSapDataSource("Data source D", "D", geography = "Wales")
+    )
+  )
+}
+
+test_that("appendDataSource combines one or more sources without changing its inputs", {
+  sap <- sapWithDataSources()
+  original <- sap
+  added <- c(createSapDataSource("Source C", "C"), createSapDataSource("Source A", "A"))
+  originalAdded <- added
+
+  updated <- appendDataSource(sap, added)
+  expect_s3_class(updated, "omop_sap")
+  expect_s3_class(updated$data_sources, "omop_sap_data_source")
+  expect_named(updated$data_sources, LETTERS[1:4])
+  expect_identical(updated$data_sources$B, sap$data_sources$B)
+  expect_identical(updated$data_sources$D, sap$data_sources$D)
+  expect_identical(updated$data_sources$A, added$A)
+  expect_identical(updated$data_sources$C, added$C)
+  expect_identical(updated$study, sap$study)
+  expect_identical(sap, original)
+  expect_identical(added, originalAdded)
+
+  empty <- createSap(study = createStudySap("example"))
+  single <- createSapDataSource("Source A", "A")
+  expect_identical(appendDataSource(empty, single)$data_sources, single)
+  expect_identical(appendDataSource(sap, newSapDataSource(list())), sap)
+  expect_identical(appendDataSource(empty, newSapDataSource(list())), empty)
+})
+
+test_that("appendDataSource rejects duplicates and invalid inputs", {
+  sap <- sapWithDataSources()
+  original <- sap
+  expect_error(appendDataSource(unclass(sap), sap$data_sources), "omop_sap")
+  expect_error(appendDataSource(sap, unclass(sap$data_sources)), "omop_sap_data_source")
+  expect_error(appendDataSource(sap, NULL), "omop_sap_data_source")
+  expect_error(appendDataSource(sap, sap$data_sources), "acronyms must be unique")
+  expect_error(
+    appendDataSource(sap, createSapDataSource("Different source with duplicate acronym", "B")),
+    "acronyms must be unique"
+  )
+  malformed <- structure(list(A = list()), class = c("omop_sap_data_source", "list"))
+  expect_error(appendDataSource(sap, malformed), "Missing section")
+  expect_identical(sap, original)
+})
+
+test_that("updateDataSource routes every field to the selected source", {
+  sap <- sapWithDataSources()
+  original <- sap
+  fields <- c(
+    dataSourceName = "administrative_details.data_source_name",
+    dataSourceAcronym = "administrative_details.data_source_acronym",
+    dataSourceWebsite = "administrative_details.data_source_website",
+    hmaEmaCatalogue = "administrative_details.hma_ema_catalogue",
+    mainReferences = "administrative_details.main_references",
+    geography = "data_collection.geography",
+    population = "data_collection.population",
+    healthcareSettingTypeOfData = "data_collection.healthcare_setting_type_of_data",
+    dataCollectionProcess = "data_collection.data_collection_process",
+    generalRepresentativeness = "data_collection.general_representativeness",
+    dataSourceCoding = "data_collection.data_source_coding",
+    sourceQualityControl = "data_collection.source_quality_control",
+    linkage = "data_collection.linkage",
+    mortality = "data_collection.mortality",
+    sourceLimitations = "data_collection.source_limitations",
+    omopMapping = "omop_standardisation.omop_mapping",
+    omopQualityControl = "omop_standardisation.omop_quality_control"
+  )
+  for (field in names(fields)) {
+    updated <- updateDataSource(sap, "B", field, "Updated")
+    acronym <- if (field == "dataSourceAcronym") "Updated" else "B"
+    expected <- unlist(sap$data_sources$B)
+    expected[fields[[field]]] <- "Updated"
+    expect_identical(unlist(updated$data_sources[[acronym]]), expected, info = field)
+    expect_identical(updated$data_sources$D, sap$data_sources$D, info = field)
+    expect_identical(updated$study, sap$study, info = field)
+    expect_s3_class(updated, "omop_sap")
+    expect_s3_class(updated$data_sources, "omop_sap_data_source")
+  }
+  expect_identical(sap, original)
+})
+
+test_that("updateDataSource renames and sorts acronym keys", {
+  sap <- sapWithDataSources()
+  updated <- updateDataSource(sap, "D", "dataSourceAcronym", "A")
+  expect_named(updated$data_sources, c("A", "B"))
+  expect_identical(updated$data_sources$A$administrative_details$data_source_acronym, "A")
+  expect_identical(updated$data_sources$A$administrative_details$data_source_name, "Data source D")
+  expect_identical(updated$data_sources$B, sap$data_sources$B)
+  expect_identical(updateDataSource(sap, "D", "dataSourceAcronym", "D"), sap)
+})
+
+test_that("updateDataSource normalizes vectors and clears optional fields", {
+  sap <- sapWithDataSources()
+  updated <- updateDataSource(sap, "B", "geography", c("England", "Scotland"))
+  expect_identical(updated$data_sources$B$data_collection$geography, "England\nScotland")
+  updated <- updateDataSource(sap, "B", "mainReferences", c("Reference one", "Reference two"))
+  expect_identical(updated$data_sources$B$administrative_details$main_references, "Reference one\nReference two")
+  for (value in list(NULL, NA_character_)) {
+    updated <- updateDataSource(sap, "B", "geography", value)
+    expect_identical(updated$data_sources$B$data_collection$geography, NA_character_)
+  }
+  updated <- updateDataSource(sap, "B", "geography", "")
+  expect_identical(updated$data_sources$B$data_collection$geography, "")
+  expect_identical(sap$data_sources$B$data_collection$geography, "England")
+})
+
+test_that("updateDataSource rejects invalid updates without changing the original", {
+  sap <- sapWithDataSources()
+  original <- sap
+  expect_error(updateDataSource(unclass(sap), "B", "geography", "Scotland"), "omop_sap")
+  for (acronym in list("unknown", c("B", "D"), NA_character_, NULL, 1)) {
+    expect_error(updateDataSource(sap, acronym, "geography", "Scotland"))
+  }
+  for (field in list("unknown", "data_source_name", c("geography", "population"), NA_character_, NULL, 1)) {
+    expect_error(updateDataSource(sap, "B", field, "Scotland"))
+  }
+  expect_error(updateDataSource(sap, "B", "dataSourceAcronym", "D"), "acronyms must be unique")
+  for (field in c("dataSourceName", "dataSourceAcronym")) {
+    for (value in list(NULL, NA_character_, "", 123)) {
+      expect_error(updateDataSource(sap, "B", field, value), "must", info = field)
+    }
+  }
+  expect_error(updateDataSource(sap, "B", "geography", 123), "must")
+  expect_identical(sap, original)
+})
+
+test_that("removeDataSource removes one or several sources and preserves the collection class", {
+  sap <- sapWithDataSources()
+  original <- sap
+  updated <- removeDataSource(sap, "B")
+  expect_s3_class(updated, "omop_sap")
+  expect_s3_class(updated$data_sources, "omop_sap_data_source")
+  expect_named(updated$data_sources, "D")
+  expect_identical(updated$data_sources$D, sap$data_sources$D)
+  expect_identical(updated$study, sap$study)
+
+  updated <- removeDataSource(sap, c("D", "B"))
+  expect_identical(updated$data_sources, newSapDataSource(list()))
+  expect_identical(sap, original)
+})
+
+test_that("removeDataSource reports unknown acronyms and continues removing known sources", {
+  sap <- sapWithDataSources()
+  expect_message(unchanged <- removeDataSource(sap, "unknown"), "unknown.*does not exist")
+  expect_identical(unchanged, sap)
+  expect_message(updated <- removeDataSource(sap, c("B", "unknown", "D")), "unknown.*does not exist")
+  expect_identical(updated$data_sources, newSapDataSource(list()))
+  expect_message(unchanged <- removeDataSource(updated, "B"), "B.*does not exist")
+  expect_identical(unchanged, updated)
+})
+
+test_that("removeDataSource validates all inputs before removing sources", {
+  sap <- sapWithDataSources()
+  original <- sap
+  expect_error(removeDataSource(unclass(sap), "B"), "omop_sap")
+  for (acronym in list(NULL, character(), NA_character_, "", 123, c("B", NA_character_), c("B", ""))) {
+    expect_error(removeDataSource(sap, acronym))
+  }
+  expect_identical(sap, original)
+})
+

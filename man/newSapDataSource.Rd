@@ -21,7 +21,7 @@ library(shinySAP)
 
 newSapDataSource(list(
   administrative_details = list(
-    name_of_data_source = "Example data source",
+    data_source_name = "Example data source",
     data_source_acronym = "EDS"
   ),
   data_collection = list(
@@ -45,7 +45,7 @@ newSapDataSource(list(
 newSapDataSource(list(
   list(
     administrative_details = list(
-      name_of_data_source = "Test 1",
+      data_source_name = "Test 1",
       data_source_acronym = "T1"
     ),
     data_collection = list(),
@@ -53,7 +53,7 @@ newSapDataSource(list(
   ),
   list(
     administrative_details = list(
-      name_of_data_source = "Test 2",
+      data_source_name = "Test 2",
       data_source_acronym = "T2"
     ),
     data_collection = list(),

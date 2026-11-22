@@ -548,7 +548,7 @@ sapScriptSections <- function(sap) {
   pkgs <- script_packages(acc$out)
   if (length(pkgs)) {
     acc$out <- c(list(list(group = "Libraries", title = NA_character_,
-                           code  = paste(sprintf("library(%s)", pkgs), collapse = "\n"),
+                           code  = paste0(paste(sprintf("library(%s)", pkgs), collapse = "\n"), "\n"),
                            note  = NULL, pkgs = character(0))),
                  acc$out)
   }

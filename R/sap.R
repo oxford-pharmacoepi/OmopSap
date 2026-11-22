@@ -20,7 +20,6 @@ newSap <- function(x,
 
   if (validate) {
     # TODO
-    #validateSap(sap)
   }
 
   sap
@@ -142,7 +141,7 @@ print.omop_sap <- function(x, ...) {
       if (is.null(value)) {
         cli::cli_abort(c(
           x = "You can only assign to <study> a valid {.cls omop_sap_study}.",
-          i = "Please use `newStudySap()` or `createStudySap()` to create a new study metadata object."
+          i = "Please use `createStudySap()` to create a new study metadata object."
         ))
       }
     }
@@ -152,7 +151,7 @@ print.omop_sap <- function(x, ...) {
       if (is.null(value)) {
         cli::cli_abort(c(
           x = "You can only assign to <data_sources> a valid {.cls omop_sap_data_source}.",
-          i = "Please use `newSapDataSource()` to create a data source description object."
+          i = "Please use `createSapDataSource()` to create a data source description object."
         ))
       }
     }

@@ -23,7 +23,7 @@ test_that("createSap builds the current containers with empty collections", {
 test_that("SAP construction normalizes study lists, data descriptions and codelists", {
   description <- list(
     administrative_details = list(
-      name_of_data_source = "Example source", data_source_acronym = "EX"
+      data_source_name = "Example source", data_source_acronym = "EX"
     ),
     data_collection = list(),
     omop_standardisation = list()

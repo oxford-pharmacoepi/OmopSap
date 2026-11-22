@@ -2,11 +2,6 @@
 # This should be an independent package at some point:
 # https://github.com/oxford-pharmacoepi/DataSourceDescriptions
 
-# TODO
-# updateDataSource
-# appendDataSource
-# removeDataSource
-
 #' Create a Data Source Description
 #'
 #' @param x A description of a data source or a list of descriptions of data
@@ -20,7 +15,7 @@
 #'
 #' newSapDataSource(list(
 #'   administrative_details = list(
-#'     name_of_data_source = "Example data source",
+#'     data_source_name = "Example data source",
 #'     data_source_acronym = "EDS"
 #'   ),
 #'   data_collection = list(
@@ -44,7 +39,7 @@
 #' newSapDataSource(list(
 #'   list(
 #'     administrative_details = list(
-#'       name_of_data_source = "Test 1",
+#'       data_source_name = "Test 1",
 #'       data_source_acronym = "T1"
 #'     ),
 #'     data_collection = list(),
@@ -52,7 +47,7 @@
 #'   ),
 #'   list(
 #'     administrative_details = list(
-#'       name_of_data_source = "Test 2",
+#'       data_source_name = "Test 2",
 #'       data_source_acronym = "T2"
 #'     ),
 #'     data_collection = list(),
@@ -162,7 +157,7 @@ createSapDataSource <- function(dataSourceName,
   # Delegate validation and normalisation to the list constructor.
   list(
     administrative_details = list(
-      name_of_data_source = dataSourceName,
+      data_source_name = dataSourceName,
       data_source_acronym = dataSourceAcronym,
       data_source_website = dataSourceWebsite,
       hma_ema_catalogue = hmaEmaCatalogue,
@@ -186,6 +181,162 @@ createSapDataSource <- function(dataSourceName,
     )
   ) |>
     newSapDataSource()
+}
+
+#' Update a field in a SAP data source
+#'
+#' @param sap An `omop_sap` object.
+#' @param dataSourceName Acronym of the existing data source to update, as
+#'   listed in `names(sap$data_sources)`.
+#' @param dataSourceField Field to update, using its camelCase name:
+#'   `dataSourceName`, `dataSourceAcronym`, `dataSourceWebsite`,
+#'   `hmaEmaCatalogue`, `mainReferences`, `geography`, `population`,
+#'   `healthcareSettingTypeOfData`, `dataCollectionProcess`,
+#'   `generalRepresentativeness`, `dataSourceCoding`, `sourceQualityControl`,
+#'   `linkage`, `mortality`, `sourceLimitations`, `omopMapping`, or
+#'   `omopQualityControl`.
+#' @param dataSourceValue New value, validated by [newSapDataSource()].
+#'   Character vectors are joined with newlines. Optional fields can be cleared
+#'   with `NULL` or `NA_character_`; the name and acronym must remain non-empty
+#'   and non-missing.
+#'
+#' @details
+#' Updating `dataSourceAcronym` also renames the entry in `sap$data_sources`.
+#' The collection is sorted by acronym, and duplicate acronyms are rejected.
+#'
+#' @return The updated `omop_sap` object. The input object is unchanged.
+#' @seealso [createSapDataSource()], [appendDataSource()], [removeDataSource()]
+#' @export
+#'
+#' @examples
+#' library(shinySAP)
+#'
+#' sap <- createSap(
+#'   study = createStudySap("EUPAS1000000000"),
+#'   dataSources = createSapDataSource("Example data source", "EDS")
+#' )
+#' sap
+#'
+#' # change geography field
+#' sap <- updateDataSource(sap, "EDS", "geography", c("England and Wales"))
+#' sap$data_sources$EDS$data_collection$geography
+#'
+#' # change name of a data source
+#' sap <- updateDataSource(sap, "EDS", "dataSourceAcronym", "NEW")
+#'
+#' sap
+#'
+updateDataSource <- function(sap,
+                             dataSourceName,
+                             dataSourceField,
+                             dataSourceValue) {
+  # input check
+  sap <- validateSapArgument(sap)
+  omopgenerics::assertChoice(dataSourceName, names(sap$data_sources), length = 1)
+  fields <- dataSourceDescriptionFields() |>
+    purrr::imap(\(x, nm) {
+      x <- unlist(x, use.names = FALSE)
+      as.list(x) |>
+        purrr::map(\(el) c(nm, el))
+    }) |>
+    purrr::flatten()
+  names(fields) <- gsub("_([a-z])", "\\U\\1", purrr::map_chr(fields, 2), perl = TRUE)
+  omopgenerics::assertChoice(dataSourceField, names(fields), length = 1)
+
+  # find the data source and update it
+  id <- fields[[dataSourceField]]
+  sources <- unclass(sap$data_sources)
+  sources[[dataSourceName]][[id[1]]][id[2]] <- list(dataSourceValue)
+
+  # Rebuild the collection so acronym changes are validated and renamed.
+  sap$data_sources <- newSapDataSource(sources)
+
+  sap
+}
+
+#' Append data sources to a SAP
+#'
+#' @param sap An `omop_sap` object.
+#' @param dataSources An `omop_sap_data_source` collection created with
+#'   [createSapDataSource()] or [newSapDataSource()]. It may contain one or more
+#'   data sources, or be empty.
+#'
+#' @details
+#' Existing and appended sources are validated and sorted by acronym.
+#' Duplicate acronyms, including duplicates of existing sources, are rejected.
+#'
+#' @return The updated `omop_sap` object. The input object is unchanged.
+#' @seealso [updateDataSource()], [removeDataSource()]
+#' @export
+#'
+#' @examples
+#' sap <- createSap(study = createStudySap("EUPAS1000000000"))
+#' sap <- appendDataSource(sap, createSapDataSource("Example data source", "EDS"))
+#' sap <- appendDataSource(sap, c(
+#'   createSapDataSource("Another data source", "ADS"),
+#'   createSapDataSource("Third data source", "TDS")
+#' ))
+#' names(sap$data_sources)
+#'
+appendDataSource <- function(sap,
+                             dataSources) {
+  # input validation
+  sap <- validateSapArgument(sap)
+  if (!inherits(dataSources, "omop_sap_data_source")) {
+    cli::cli_abort(c(
+      x = "You can only assign to <data_sources> a valid {.cls omop_sap_data_source}.",
+      i = "Please use `createSapDataSource()` to create a data source description object."
+    ))
+  }
+
+  # Combine and validate, rejecting duplicate acronyms.
+  sap$data_sources <- c(sap$data_sources, dataSources)
+
+  sap
+}
+
+#' Remove data sources from a SAP
+#'
+#' @param sap An `omop_sap` object.
+#' @param dataSourceName Non-empty character vector of data source acronyms to
+#'   remove, as listed in `names(sap$data_sources)`.
+#'
+#' @details
+#' Unknown acronyms produce an informational message and are skipped. Removing
+#' all sources leaves an empty `omop_sap_data_source` collection.
+#'
+#' @return The updated `omop_sap` object. The input object is unchanged.
+#' @seealso [appendDataSource()], [updateDataSource()]
+#' @export
+#'
+#' @examples
+#' sap <- createSap(
+#'   study = createStudySap("EUPAS1000000000"),
+#'   dataSources = c(
+#'     createSapDataSource("Example data source", "EDS"),
+#'     createSapDataSource("Another data source", "ADS")
+#'   )
+#' )
+#' sap <- removeDataSource(sap, c("EDS", "ADS"))
+#' sap$data_sources
+#'
+removeDataSource <- function(sap,
+                             dataSourceName) {
+  sap <- validateSapArgument(sap)
+  omopgenerics::assertCharacter(dataSourceName, minNumCharacter = 1)
+  if (length(dataSourceName) == 0) {
+    cli::cli_abort(c(x = "{.arg dataSourceName} must contain at least one acronym."))
+  }
+
+  for (dsn in dataSourceName) {
+    if (!dsn %in% names(sap$data_sources)) {
+      cli::cli_inform(c("!" = "{.var {dsn}} does not exist in sap."))
+    } else {
+      sap$data_sources[[dsn]] <- NULL
+    }
+  }
+  sap$data_sources <- newSapDataSource(sap$data_sources)
+  sap
 }
 
 validateDataSourceDescription <- function(x,
@@ -307,12 +458,12 @@ validateDataSourceDescriptionSection <- function(nm,
   return(section[expectedFields])
 }
 dataSourceDescriptionMinCharacters <- function(field) {
-  ifelse(field %in% c("name_of_data_source", "data_source_acronym"), 1, 0)
+  ifelse(field %in% c("data_source_name", "data_source_acronym"), 1, 0)
 }
 dataSourceDescriptionFields <- function() {
   list(
     administrative_details = list(
-      required = c("name_of_data_source", "data_source_acronym"),
+      required = c("data_source_name", "data_source_acronym"),
       optional = c(
         "data_source_website", "hma_ema_catalogue", "main_references"
       )
@@ -339,7 +490,7 @@ print.omop_sap_data_source <- function(x, description = TRUE, ...) {
   if (length(x) == 0) {
     cli::cli_inform(c("!" = "{.emph No Data Sources included in this study.}"))
   } else {
-    fullName <- purrr::map_chr(x, \(x) x$administrative_details$name_of_data_source)
+    fullName <- purrr::map_chr(x, \(x) x$administrative_details$data_source_name)
     acronym <- purrr::map_chr(x, \(x) x$administrative_details$data_source_acronym)
     nms <- paste0(fullName,  " ({.strong ", acronym, "})")
     names(nms) <- rep("*", length(nms))
