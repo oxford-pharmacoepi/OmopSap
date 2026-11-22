@@ -1,8 +1,132 @@
+#' Update codelists in a SAP
+#'
+#' @param sap An `omop_sap` object.
+#' @param ... One or more `codelist`, `codelist_with_details`, or
+#'   `concept_set_expression` objects created with \pkg{omopgenerics}, prepared
+#'   `omop_sap_codelist` collections, or lists containing these objects.
+#'   Codelist names come from the objects; names assigned to arguments in `...`
+#'   are ignored.
+#'
+#' @details
+#' Codelists with matching names are replaced in full, and new names are added.
+#' Other codelists are preserved. The resulting collection is sorted by name.
+#' Duplicate names within the supplied codelists are rejected. Supplying no
+#' codelists, or an empty collection, leaves the SAP unchanged.
+#'
+#' @return The updated `omop_sap` object. The input objects are unchanged.
+#' @seealso [appendCodelist()], [removeCodelist()]
+#' @export
+#'
+#' @examples
+#' sap <- createSap(
+#'   study = createStudySap("EUPAS1000000000"),
+#'   codelists = omopgenerics::newCodelist(list(example = 1L))
+#' )
+#' sap <- updateCodelist(sap, omopgenerics::newCodelist(list(
+#'   example = c(2L, 3L), another = 4L
+#' )))
+#' sap$codelists$example$content
+#'
+updateCodelist <- function(sap,
+                          ...) {
+  # validate sap
+  validateSapArgument(sap)
+  codelists <- prepareCodelists(unname(list(...)), call = parent.frame())
 
-# TODO
-# updateCodelist
-# removeCodelist
-# appendCodelist
+  if (length(codelists) == 0L) return(sap)
+
+  # remove existing codelist
+  existing <- intersect(names(codelists), names(sap$codelists))
+  if (length(existing) > 0L) {
+    sap <- removeCodelist(sap, existing)
+  }
+
+  # update codelists
+  sap <- appendCodelist(sap, codelists)
+
+  return(sap)
+}
+
+#' Append codelists to a SAP
+#'
+#' @inheritParams updateCodelist
+#'
+#' @details
+#' Existing and appended codelists are sorted by name. Duplicate names,
+#' including names already present in the SAP, are rejected; use
+#' [updateCodelist()] to replace existing codelists. Supplying no codelists,
+#' or an empty collection, leaves the SAP unchanged.
+#'
+#' @return The updated `omop_sap` object. The input objects are unchanged.
+#' @seealso [updateCodelist()], [removeCodelist()]
+#' @export
+#'
+#' @examples
+#' sap <- createSap(study = createStudySap("EUPAS1000000000"))
+#' sap <- appendCodelist(
+#'   sap,
+#'   omopgenerics::newCodelist(list(first = c(1L, 2L))),
+#'   omopgenerics::newCodelist(list(second = 3L))
+#' )
+#' names(sap$codelists)
+#'
+appendCodelist <- function(sap,
+                          ...) {
+  # validate sap
+  validateSapArgument(sap)
+  codelists <- prepareCodelists(unname(list(...)), call = parent.frame())
+
+  if (length(codelists) == 0L) return(sap)
+
+  sap$codelists <- c(sap$codelists, codelists)
+
+  return(sap)
+}
+
+#' Remove codelists from a SAP
+#'
+#' @param sap An `omop_sap` object.
+#' @param codelistName Non-empty character vector of codelist names to remove,
+#'   as listed in `names(sap$codelists)`. Names must not be missing or empty.
+#'
+#' @details
+#' Unknown names produce an informational message and are skipped. Removing
+#' all codelists leaves an empty `omop_sap_codelist` collection.
+#'
+#' @return The updated `omop_sap` object. The input object is unchanged.
+#' @seealso [appendCodelist()], [updateCodelist()]
+#' @export
+#'
+#' @examples
+#' sap <- createSap(
+#'   study = createStudySap("EUPAS1000000000"),
+#'   codelists = omopgenerics::newCodelist(list(first = 1L, second = 2L))
+#' )
+#' sap <- removeCodelist(sap, c("first", "second"))
+#' sap$codelists
+#'
+removeCodelist <- function(sap,
+                          codelistName) {
+  # validate sap
+  validateSapArgument(sap)
+  omopgenerics::assertCharacter(codelistName, minNumCharacter = 1)
+  if (length(codelistName) == 0L) {
+    cli::cli_abort(c(x = "{.arg codelistName} must contain at least one name."))
+  }
+
+  for (nm in codelistName) {
+    if (!nm %in% names(sap$codelists)) {
+      cli::cli_inform(c("!" = "{.var {nm}} does not exist in sap."))
+    } else {
+      sap$codelists[[nm]] <- NULL
+    }
+  }
+  if (length(sap$codelists) == 0L) {
+    sap$codelists <- list()
+  }
+
+  return(sap)
+}
 
 prepareCodelists <- function(codelist, call = parent.frame()) {
   if (inherits(codelist, "omop_sap_codelist")) {
