@@ -14,7 +14,8 @@ sources}
 An object of class \code{omop_sap_data_source}.
 }
 \description{
-Create a Data Source Description
+This is a low level constructor, please use \code{\link[=createSapDataSource]{createSapDataSource()}} for a
+user friendly \code{omop_sap_data_source} constructor.
 }
 \examples{
 library(shinySAP)

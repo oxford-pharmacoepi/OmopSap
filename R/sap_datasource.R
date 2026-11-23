@@ -4,6 +4,9 @@
 
 #' Create a Data Source Description
 #'
+#' This is a low level constructor, please use [createSapDataSource()] for a
+#' user friendly `omop_sap_data_source` constructor.
+#'
 #' @param x A description of a data source or a list of descriptions of data
 #' sources
 #'

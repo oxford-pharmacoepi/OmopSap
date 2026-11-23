@@ -106,7 +106,7 @@ appendCodelist <- function(sap,
 #' sap$codelists
 #'
 removeCodelist <- function(sap,
-                          codelistName) {
+                           codelistName) {
   # validate sap
   validateSapArgument(sap)
   omopgenerics::assertCharacter(codelistName, minNumCharacter = 1)

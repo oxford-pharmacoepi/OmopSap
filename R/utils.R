@@ -12,7 +12,7 @@
 #' currentSapSchemaVersion()
 #'
 currentSapSchemaVersion <- function() {
-  currentVersion
+  supportedSapSchemaVersions()[[1L]]
 }
 
 #' Supported SAP schema versions
@@ -30,7 +30,7 @@ currentSapSchemaVersion <- function() {
 #' supportedSapSchemaVersions()
 #'
 supportedSapSchemaVersions <- function() {
-  versions <- names(sapTypes)
+  versions <- names(sapSchema)
   versions[order(numeric_version(versions), decreasing = TRUE)]
 }
 
@@ -63,7 +63,7 @@ changeSapSchemaVersion <- function(sap,
 #'
 sapSchemaVersion <- function(sap) {
   # input validation
-  sap <- .validateSap(sap)
+  sap <- validateSapArgument(sap)
 
   sap$sap_schema_version
 }

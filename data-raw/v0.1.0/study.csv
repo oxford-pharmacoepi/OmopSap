@@ -1,0 +1,6 @@
+argument,type
+study_id,character1
+title,character1
+authors,character
+version,version
+description,text

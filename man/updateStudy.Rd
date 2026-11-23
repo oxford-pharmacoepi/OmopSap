@@ -13,8 +13,9 @@ updateStudy(sap, field, value)
 and \code{description}).}
 
 \item{value}{The value to assign, validated using the same rules as
-\code{\link[=newStudySap]{newStudySap()}}. Authors may be a character vector. \code{title} and
-\code{description} may be cleared with \code{NULL}.}
+\code{\link[=newStudySap]{newStudySap()}}. Character vectors for \code{title} and \code{description} are
+collapsed with newlines. Reset these fields with \code{"─"}, or clear authors
+with \code{character()}. Values cannot contain \code{NULL} or \code{NA}.}
 }
 \value{
 The updated \code{omop_sap} object. The input object is unchanged.

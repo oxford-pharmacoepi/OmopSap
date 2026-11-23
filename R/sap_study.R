@@ -2,32 +2,43 @@
 #' Construct study metadata from a list
 #'
 #' @param x A named list containing `study_id`, `title`, `authors`, `version`,
-#'   and `description`. Optional values may be `NULL`, as in [createStudySap()].
+#'   and `description`. All five fields must be present and cannot contain
+#'   `NULL` or `NA`. `study_id` and `version` must be single strings; `authors`
+#'   may be an empty character vector. Character vectors supplied for `title`
+#'   or `description` are collapsed with newlines, as in [createStudySap()].
 #'
 #' @return An object of class `omop_sap_study`.
 #' @export
 #'
 newStudySap <- function(x) {
-  omopgenerics::assertList(x, named = TRUE, na = TRUE)
-  omopgenerics::assertChoice(
-    names(x), choices = names(studyValidations),
-    length = length(studyValidations), unique = TRUE
-  )
+  x <- validateInput(x, "omop_sap_study")
 
-  x <- structure(x[names(studyValidations)], class = c("omop_sap_study", "list"))
-  for (field in names(studyValidations)) {
-    x[[field]] <- x[[field]]
+  # validate object
+  for (nm in names(x)) {
+    x[[nm]] <- validateObject(x[[nm]], "omop_sap_study", nm)
   }
-  x
+
+  # add the class
+  x <- structure(x, class = c("omop_sap_study", "list"))
+
+  return(x)
 }
 
 #' Create the study metadata component of a SAP
 #'
-#' @param studyId Immutable study identifier.
-#' @param title Study title.
-#' @param authors Character vector of study authors.
-#' @param version Study version label.
-#' @param description Optional string containing the study description.
+#' @param studyId Immutable study identifier, supplied as a single string.
+#' @param title Study title. Character vectors are collapsed with newlines.
+#'   Defaults to `"─"` when no title is supplied.
+#' @param authors Character vector of study authors. Defaults to an empty
+#'   character vector.
+#' @param version Study version label, supplied as a single string containing
+#'   only numbers, `.` or `-`.
+#' @param description Study description. Character vectors are collapsed with
+#'   newlines. Defaults to `"─"` when no description is supplied.
+#'
+#' @details
+#' Arguments cannot contain `NULL` or `NA`. To reset the title or description,
+#' use `"─"`; to clear the authors, use `character()`.
 #'
 #' @return An object of class `omop_sap_study`.
 #' @export
@@ -50,10 +61,10 @@ newStudySap <- function(x) {
 #' print(study, description = FALSE)
 #'
 createStudySap <- function(studyId,
-                           title = NULL,
+                           title = "─",
                            authors = character(),
                            version = "1.0.0",
-                           description = NULL) {
+                           description = "─") {
   list(
     study_id = studyId,
     title = title,
@@ -63,19 +74,6 @@ createStudySap <- function(studyId,
   ) |>
     newStudySap()
 }
-
-studyValidations <- list(
-  study_id = \(studyId) omopgenerics::assertCharacter(studyId, length = 1),
-  title = \(title) omopgenerics::assertCharacter(title, length = 1, null = TRUE),
-  authors = \(authors) omopgenerics::assertCharacter(authors),
-  version = \(version) {
-    omopgenerics::assertCharacter(version, length = 1)
-    if (!grepl("^[0-9.-]+$", version)) {
-      cli::cli_abort(c(x = "{.arg version} can only contain numbers and `.` or `-`."))
-    }
-  },
-  description = \(description) omopgenerics::assertCharacter(description, length = 1, null = TRUE)
-)
 
 #' @export
 print.omop_sap_study <- function(x, description = TRUE, ...) {
@@ -109,16 +107,7 @@ cli_title <- function(title) {
 #' @export
 `[[<-.omop_sap_study` <- function(x, i, value) {
   omopgenerics::assertCharacter(i, length = 1)
-  if (i %in% names(studyValidations)) {
-    studyValidations[[i]](value)
-  } else {
-    cli::cli_abort(c(x = "Only fields {names(studyValidations)} can be edited."))
-  }
-  if (is.null(value)) {
-    fields <- unclass(x)
-    fields[i] <- list(NULL)
-    return(structure(fields, class = class(x)))
-  }
+  value <- validateObject(value, "omop_sap_study", i)
   NextMethod()
 }
 
@@ -139,8 +128,9 @@ cli_title <- function(title) {
 #' @param field One of the study fields (`study_id`, `title`, `authors`, `version`,
 #' and `description`).
 #' @param value The value to assign, validated using the same rules as
-#'   [newStudySap()]. Authors may be a character vector. `title` and
-#'   `description` may be cleared with `NULL`.
+#'   [newStudySap()]. Character vectors for `title` and `description` are
+#'   collapsed with newlines. Reset these fields with `"─"`, or clear authors
+#'   with `character()`. Values cannot contain `NULL` or `NA`.
 #'
 #' @return The updated `omop_sap` object. The input object is unchanged.
 #' @export
@@ -161,8 +151,6 @@ cli_title <- function(title) {
 #'
 updateStudy <- function(sap, field, value) {
   validateSapArgument(sap)
-  omopgenerics::assertCharacter(field, length = 1)
-  omopgenerics::assertCharacter(value, length = 1, null = TRUE)
 
   sap$study[[field]] <- value
 

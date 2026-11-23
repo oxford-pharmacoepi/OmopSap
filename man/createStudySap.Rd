@@ -6,28 +6,36 @@
 \usage{
 createStudySap(
   studyId,
-  title = NULL,
+  title = "─",
   authors = character(),
   version = "1.0.0",
-  description = NULL
+  description = "─"
 )
 }
 \arguments{
-\item{studyId}{Immutable study identifier.}
+\item{studyId}{Immutable study identifier, supplied as a single string.}
 
-\item{title}{Study title.}
+\item{title}{Study title. Character vectors are collapsed with newlines.
+Defaults to \code{"─"} when no title is supplied.}
 
-\item{authors}{Character vector of study authors.}
+\item{authors}{Character vector of study authors. Defaults to an empty
+character vector.}
 
-\item{version}{Study version label.}
+\item{version}{Study version label, supplied as a single string containing
+only numbers, \code{.} or \code{-}.}
 
-\item{description}{Optional string containing the study description.}
+\item{description}{Study description. Character vectors are collapsed with
+newlines. Defaults to \code{"─"} when no description is supplied.}
 }
 \value{
 An object of class \code{omop_sap_study}.
 }
 \description{
 Create the study metadata component of a SAP
+}
+\details{
+Arguments cannot contain \code{NULL} or \code{NA}. To reset the title or description,
+use \code{"─"}; to clear the authors, use \code{character()}.
 }
 \examples{
 library(shinySAP)

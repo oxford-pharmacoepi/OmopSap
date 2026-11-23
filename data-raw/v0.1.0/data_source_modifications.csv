@@ -1,0 +1,4 @@
+type,parameter,value
+trim_observation_period,dateRange,date_range
+filter_type,table,omop_tables
+filter_type,typeConceptId,omop_type_concept_ids
