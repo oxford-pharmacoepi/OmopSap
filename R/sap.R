@@ -1,6 +1,9 @@
 
 #' Create a structured Statistical Analysis Plan
 #'
+#' This is a low-level constructor, please use [createSap()] for a user
+#' friendly constructor.
+#'
 #' @param x A named R list containing the SAP fields.
 #' @inheritParams sapSchemaVersionDoc
 #' @param validate Whether to validate the complete SAP before returning it.

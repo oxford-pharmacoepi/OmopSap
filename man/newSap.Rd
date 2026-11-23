@@ -19,5 +19,6 @@ newSap(x, sapSchemaVersion = currentSapSchemaVersion(), validate = TRUE)
 An object of class \code{sap}.
 }
 \description{
-Create a structured Statistical Analysis Plan
+This is a low-level constructor, please use \code{\link[=createSap]{createSap()}} for a user
+friendly constructor.
 }
