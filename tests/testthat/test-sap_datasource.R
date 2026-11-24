@@ -90,6 +90,18 @@ test_that("createSapDataSource validates required and optional arguments", {
     args <- c(list(dataSourceName = "Example data source", dataSourceAcronym = "EDS"), setNames(list(123), field))
     expect_error(do.call(createSapDataSource, args), "must", info = field)
   }
+  for (field in c("dataSourceName", "dataSourceAcronym", "dataSourceWebsite", "hmaEmaCatalogue")) {
+    args <- list(dataSourceName = "Example data source", dataSourceAcronym = "EDS")
+    args[field] <- list(c("One", "Two"))
+    expect_error(do.call(createSapDataSource, args), "length = 1", info = field)
+  }
+})
+
+test_that("section-like acronyms remain valid collection keys", {
+  source <- createSapDataSource("Source", "administrative_details")
+  expect_identical(newSapDataSource(source), source)
+  expect_identical(newSapDataSource(unclass(source)), source)
+  expect_identical(c(source), source)
 })
 
 test_that("c combines data-source collections and raw descriptions", {
@@ -150,6 +162,11 @@ test_that("data-source validation rejects malformed sections and fields", {
   expect_error(newSapDataSource(description), "Missing field.*data_source_name")
   description$administrative_details["data_source_name"] <- list(NULL)
   expect_error(newSapDataSource(description), "data_source_name.*must not be NULL")
+
+  description <- sourceDescription("A")
+  expect_error(newSapDataSource(c(description, list(data_collection = list()))), "Duplicated sections")
+  description$administrative_details <- c(description$administrative_details, list(data_source_acronym = "B"))
+  expect_error(newSapDataSource(description), "Duplicated fields")
 })
 
 test_that("required data-source names and acronyms reject missing or invalid text", {
@@ -209,6 +226,20 @@ test_that("invalid data-source assignments leave the original unchanged", {
   )
   expect_error(sources$A <- sourceDescription("B"), "named B.*assigned to A")
   expect_error(sources["A"] <- list(sourceDescription("A")), "Use.*to edit individual data sources")
+  expect_identical(sources, original)
+})
+
+test_that("nested edits stay validated and newly assigned sources are sorted", {
+  sources <- createSapDataSource("Source B", "B")
+  sources$A <- createSapDataSource("Source A", "A")
+  expect_named(sources, c("A", "B"))
+  expect_message(sources$A$data_collection$geography <- c("England", "Wales"), "collapsed")
+  expect_identical(sources$A$data_collection$geography, "England\nWales")
+  sources$A$data_collection$geography <- NULL
+  expect_identical(sources$A$data_collection$geography, NA_character_)
+  original <- sources
+  expect_error(sources$A$administrative_details$data_source_acronym <- "B", "assigned to A")
+  expect_error(sources$A$administrative_details$data_source_acronym <- c("A", "B"), "length = 1")
   expect_identical(sources, original)
 })
 

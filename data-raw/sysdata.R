@@ -13,6 +13,13 @@ sapSchema <- purrr::map(schemaDirs, \(dir) {
     omop_sap_study = readr::read_csv(
       file = file.path(dir, "study.csv"),
       col_types = c("argument" = "c", "type" = "c")
+    ),
+    omop_sap_data_source = readr::read_csv(
+      file = file.path(dir, "data_source.csv"),
+      col_types = c(
+        section = "c", argument = "c", type = "c",
+        required = "l", min_characters = "i"
+      )
     )
   )
 })

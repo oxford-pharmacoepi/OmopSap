@@ -7,8 +7,12 @@
 newSapDataSource(x)
 }
 \arguments{
-\item{x}{A description of a data source or a list of descriptions of data
-sources}
+\item{x}{A description of a data source, a list of descriptions, or an
+existing \code{omop_sap_data_source} collection. Each description contains
+\code{administrative_details}, \code{data_collection}, and \code{omop_standardisation}
+lists. The name and acronym are required; omitted optional fields are
+stored as \code{NA_character_}. Input list names are ignored: the collection is
+named and sorted by the validated data source acronyms, which must be unique.}
 }
 \value{
 An object of class \code{omop_sap_data_source}.

@@ -7,8 +7,12 @@
 #' This is a low level constructor, please use [createSapDataSource()] for a
 #' user friendly `omop_sap_data_source` constructor.
 #'
-#' @param x A description of a data source or a list of descriptions of data
-#' sources
+#' @param x A description of a data source, a list of descriptions, or an
+#'   existing `omop_sap_data_source` collection. Each description contains
+#'   `administrative_details`, `data_collection`, and `omop_standardisation`
+#'   lists. The name and acronym are required; omitted optional fields are
+#'   stored as `NA_character_`. Input list names are ignored: the collection is
+#'   named and sorted by the validated data source acronyms, which must be unique.
 #'
 #' @return An object of class `omop_sap_data_source`.
 #' @export
@@ -62,9 +66,14 @@ newSapDataSource <- function(x) {
   omopgenerics::assertList(x)
   if (inherits(x, "omop_sap_data_source")) {
     x <- unclass(x)
-  }
-  if (is.list(x) && any(names(dataSourceDescriptionFields()) %in% names(x))) {
-    x <- list(x)
+  } else {
+    sections <- unique(componentValidationSchema("omop_sap_data_source")$section)
+    containsDescriptions <- length(x) > 0 && all(vapply(x, function(value) {
+      is.list(value) && all(sections %in% names(value))
+    }, logical(1)))
+    if (!containsDescriptions && any(sections %in% names(x))) {
+      x <- list(x)
+    }
   }
 
   x <- validateDataSourceDescription(x)
@@ -75,9 +84,9 @@ newSapDataSource <- function(x) {
 #' Create a SAP data source from descriptive fields
 #'
 #' @param dataSourceName Full name of the data source. Required, non-empty
-#'   character text.
+#'   single character string.
 #' @param dataSourceAcronym Acronym identifying the data source. Required,
-#'   non-empty character text. Acronyms must be unique when combining sources.
+#'   non-empty single character string. Acronyms must be unique when combining sources.
 #' @param dataSourceWebsite URL of the data source's website.
 #' @param hmaEmaCatalogue URL of the data source's entry in the HMA-EMA
 #'   Catalogues of real-world data sources and studies.
@@ -102,9 +111,11 @@ newSapDataSource <- function(x) {
 #'   vocabularies, including relevant versions and mapping decisions.
 #'
 #' @details
-#' All arguments accept character text; vectors are collapsed into a single
+#' The name, acronym, and website URLs must be single character strings.
+#' Other descriptive fields accept character vectors, collapsed into a single
 #' string separated by newlines by [newSapDataSource()]. Optional arguments
-#' default to `NULL` and are stored as `NA_character_`.
+#' default to `NULL` and are stored as `NA_character_`; they may also be supplied
+#' as `NA_character_`.
 #'
 #' @return An object of class `omop_sap_data_source` containing one description,
 #'   named by `dataSourceAcronym`. It can be passed to [createSap()] as
@@ -199,7 +210,8 @@ createSapDataSource <- function(dataSourceName,
 #'   `linkage`, `mortality`, `sourceLimitations`, `omopMapping`, or
 #'   `omopQualityControl`.
 #' @param dataSourceValue New value, validated by [newSapDataSource()].
-#'   Character vectors are joined with newlines. Optional fields can be cleared
+#'   Character vectors in descriptive text fields are joined with newlines;
+#'   the name, acronym, and website URLs must be single strings. Optional fields can be cleared
 #'   with `NULL` or `NA_character_`; the name and acronym must remain non-empty
 #'   and non-missing.
 #'
@@ -236,20 +248,14 @@ updateDataSource <- function(sap,
   # input check
   sap <- validateSapArgument(sap)
   omopgenerics::assertChoice(dataSourceName, names(sap$data_sources), length = 1)
-  fields <- dataSourceDescriptionFields() |>
-    purrr::imap(\(x, nm) {
-      x <- unlist(x, use.names = FALSE)
-      as.list(x) |>
-        purrr::map(\(el) c(nm, el))
-    }) |>
-    purrr::flatten()
-  names(fields) <- gsub("_([a-z])", "\\U\\1", purrr::map_chr(fields, 2), perl = TRUE)
-  omopgenerics::assertChoice(dataSourceField, names(fields), length = 1)
+  fields <- componentValidationSchema("omop_sap_data_source")
+  fieldNames <- gsub("_([a-z])", "\\U\\1", fields$argument, perl = TRUE)
+  omopgenerics::assertChoice(dataSourceField, fieldNames, length = 1)
 
   # find the data source and update it
-  id <- fields[[dataSourceField]]
+  field <- fields[match(dataSourceField, fieldNames), , drop = FALSE]
   sources <- unclass(sap$data_sources)
-  sources[[dataSourceName]][[id[1]]][id[2]] <- list(dataSourceValue)
+  sources[[dataSourceName]][[field$section]][field$argument] <- list(dataSourceValue)
 
   # Rebuild the collection so acronym changes are validated and renamed.
   sap$data_sources <- newSapDataSource(sources)
@@ -380,13 +386,15 @@ validateSingleDataSourceDescription <- function(description,
     cli::cli_abort(c(x = "Data source description {.pkg {nm}} is not a list."), call = call)
   }
 
-  if (!is.character(nm) || is.na(nm) || !nzchar(nm)) {
-    nm <- description$administrative_details$data_source_acronym %||% "unknown"
-  }
+  nm <- as.character(nm)
 
-  spec <- dataSourceDescriptionFields()
-  missingSections <- setdiff(names(spec), names(description))
-  extraSections <- setdiff(names(description), names(spec))
+  sections <- unique(componentValidationSchema("omop_sap_data_source", call = call)$section)
+  duplicatedSections <- unique(names(description)[duplicated(names(description))])
+  if (length(duplicatedSections) > 0) {
+    cli::cli_abort(c(x = "Duplicated sections in data source {.pkg {nm}}: {duplicatedSections}."), call = call)
+  }
+  missingSections <- setdiff(sections, names(description))
+  extraSections <- setdiff(names(description), sections)
 
   if (length(missingSections) > 0) {
     cli::cli_abort(c(x = "Missing section in data source {.pkg {nm}}: {.var {missingSections}}."), call = call)
@@ -395,15 +403,13 @@ validateSingleDataSourceDescription <- function(description,
     cli::cli_abort(c(x = "Unexpected section in data source {.pkg {nm}}: {.var {extraSections}}."), call = call)
   }
 
-  description <- description[names(spec)]
+  description <- description[sections]
 
-  for (section in names(spec)) {
+  for (section in sections) {
     description[[section]] <- validateDataSourceDescriptionSection(
       nm = nm,
       section = description[[section]],
       sectionName = section,
-      required = spec[[section]]$required,
-      optional = spec[[section]]$optional,
       call = call
     )
   }
@@ -413,14 +419,21 @@ validateSingleDataSourceDescription <- function(description,
 validateDataSourceDescriptionSection <- function(nm,
                                                  section,
                                                  sectionName,
-                                                 required,
-                                                 optional,
                                                  call = parent.frame()) {
   if (!is.list(section)) {
     cli::cli_abort(c(x = "Section {.var {sectionName}} of {.pkg {nm}} must be a list."), call = call)
   }
 
-  expectedFields <- c(required, optional)
+  fields <- componentValidationSchema("omop_sap_data_source", call = call)
+  fields <- fields[fields$section == sectionName, , drop = FALSE]
+  expectedFields <- fields$argument
+  required <- fields$argument[fields$required]
+  duplicatedFields <- unique(names(section)[duplicated(names(section))])
+  if (length(duplicatedFields) > 0) {
+    cli::cli_abort(c(
+      x = "Duplicated fields in {.var {sectionName}} of {.pkg {nm}}: {duplicatedFields}."
+    ), call = call)
+  }
   missingFields <- setdiff(required, names(section))
   extraFields <- setdiff(names(section), expectedFields)
 
@@ -440,7 +453,8 @@ validateDataSourceDescriptionSection <- function(nm,
   for (field in expectedFields) {
     fieldName <- paste0(nm, "$", sectionName, "$", field)
     value <- section[[field]]
-    fieldIsOptional <- field %in% optional
+    fieldSpec <- fields[fields$argument == field, , drop = FALSE]
+    fieldIsOptional <- !fieldSpec$required[[1]]
 
     if (is.null(value)) {
       if (fieldIsOptional) {
@@ -450,43 +464,23 @@ validateDataSourceDescriptionSection <- function(nm,
       }
     }
 
-    minChar <- dataSourceDescriptionMinCharacters(field)
-    omopgenerics::assertCharacter(value, na = fieldIsOptional, minNumCharacter = minChar, call = call)
-    if (length(value) != 1) {
-      value <- paste0(value, collapse = "\n")
+    if (fieldIsOptional && is.character(value) && length(value) == 1L && is.na(value)) {
+      section[[field]] <- NA_character_
+      next
     }
+
+    value <- validateObject(
+      value, "omop_sap_data_source", field, call = call, section = sectionName
+    )
+    omopgenerics::assertCharacter(
+      value, length = 1, minNumCharacter = fieldSpec$min_characters[[1]],
+      nm = fieldName, call = call
+    )
     section[[field]] <- value
   }
 
   return(section[expectedFields])
 }
-dataSourceDescriptionMinCharacters <- function(field) {
-  ifelse(field %in% c("data_source_name", "data_source_acronym"), 1, 0)
-}
-dataSourceDescriptionFields <- function() {
-  list(
-    administrative_details = list(
-      required = c("data_source_name", "data_source_acronym"),
-      optional = c(
-        "data_source_website", "hma_ema_catalogue", "main_references"
-      )
-    ),
-    data_collection = list(
-      required = character(),
-      optional = c(
-        "geography", "population", "healthcare_setting_type_of_data",
-        "data_collection_process", "general_representativeness",
-        "data_source_coding", "source_quality_control", "linkage",
-        "mortality", "source_limitations"
-      )
-    ),
-    omop_standardisation = list(
-      required = character(),
-      optional = c("omop_mapping", "omop_quality_control")
-    )
-  )
-}
-
 #' @export
 print.omop_sap_data_source <- function(x, description = TRUE, ...) {
   cli_title("Data Sources")
@@ -504,18 +498,20 @@ print.omop_sap_data_source <- function(x, description = TRUE, ...) {
 
 #' @export
 `[[<-.omop_sap_data_source` <- function(x, i, value) {
-  omopgenerics::assertCharacter(i, length = 1)
+  omopgenerics::assertCharacter(i, length = 1, minNumCharacter = 1)
   if (!is.null(value)) {
     value <- newSapDataSource(value)
     if (length(value) != 1) {
       cli::cli_abort(c(x = "Only one data source can be assigned at a time."))
     }
     if (i != names(value)) {
-      cli::cli_abort(c(x = "Data source named {names(value)} can be assigned to {i}."))
+      cli::cli_abort(c(x = "Data source named {names(value)} cannot be assigned to {i}."))
     }
     value <- value[[1]]
   }
-  NextMethod()
+  updated <- NextMethod()
+  sources <- unclass(updated)
+  structure(sources[order(names(sources))], class = class(updated))
 }
 
 #' @export

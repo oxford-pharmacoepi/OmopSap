@@ -21,7 +21,8 @@ listed in \code{names(sap$data_sources)}.}
 \code{omopQualityControl}.}
 
 \item{dataSourceValue}{New value, validated by \code{\link[=newSapDataSource]{newSapDataSource()}}.
-Character vectors are joined with newlines. Optional fields can be cleared
+Character vectors in descriptive text fields are joined with newlines;
+the name, acronym, and website URLs must be single strings. Optional fields can be cleared
 with \code{NULL} or \code{NA_character_}; the name and acronym must remain non-empty
 and non-missing.}
 }

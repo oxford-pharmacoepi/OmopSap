@@ -31,8 +31,12 @@ componentValidationSchema <- function(component, call = parent.frame()) {
   sapSchema[[currentSapSchemaVersion()]][[component]]
 }
 
-validateObject <- function(x, component, argument, call = parent.frame()) {
-  type <- componentValidationSchema(component, call = call) |>
+validateObject <- function(x, component, argument, call = parent.frame(), section = NULL) {
+  fields <- componentValidationSchema(component, call = call)
+  if (!is.null(section)) {
+    fields <- fields[fields$section == section, , drop = FALSE]
+  }
+  type <- fields |>
     dplyr::filter(.data$argument == .env$argument) |>
     dplyr::pull("type")
 

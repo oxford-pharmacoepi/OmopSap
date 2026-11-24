@@ -26,10 +26,10 @@ createSapDataSource(
 }
 \arguments{
 \item{dataSourceName}{Full name of the data source. Required, non-empty
-character text.}
+single character string.}
 
 \item{dataSourceAcronym}{Acronym identifying the data source. Required,
-non-empty character text. Acronyms must be unique when combining sources.}
+non-empty single character string. Acronyms must be unique when combining sources.}
 
 \item{dataSourceWebsite}{URL of the data source's website.}
 
@@ -77,9 +77,11 @@ named by \code{dataSourceAcronym}. It can be passed to \code{\link[=createSap]{c
 Create a SAP data source from descriptive fields
 }
 \details{
-All arguments accept character text; vectors are collapsed into a single
+The name, acronym, and website URLs must be single character strings.
+Other descriptive fields accept character vectors, collapsed into a single
 string separated by newlines by \code{\link[=newSapDataSource]{newSapDataSource()}}. Optional arguments
-default to \code{NULL} and are stored as \code{NA_character_}.
+default to \code{NULL} and are stored as \code{NA_character_}; they may also be supplied
+as \code{NA_character_}.
 }
 \examples{
 library(shinySAP)
