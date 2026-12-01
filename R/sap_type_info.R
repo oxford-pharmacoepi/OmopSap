@@ -18,6 +18,10 @@
 #'
 #' @section Input types:
 #' * `character1`: one character string.
+#' * `codelist_name`: one codelist name in the SAP.
+#' * `cohort_name`: one cohort name; `cohort_names`: one or more unique cohort
+#'   names in the SAP.
+#' * `source_names`: data source acronyms; `character()` means all data sources.
 #' * `logical1`: `TRUE` or `FALSE`.
 #' * `interval`: two ordered numbers; infinite bounds are allowed.
 #' * `intervals`: a list of intervals.
@@ -34,6 +38,9 @@
 #'   argument description.
 #' * `omop_tables`: OMOP clinical table names.
 #' * `omop_type_concept_ids`: positive whole-number OMOP type concept IDs.
+#'
+#' Reference names are checked by [checkSap()] after components are assembled
+#' into a SAP.
 #'
 #' @return Invisibly, a tibble with `type` and `label` when `type = NULL`,
 #'   or `argument`, `type`, `default`, and `description` for a selected type.

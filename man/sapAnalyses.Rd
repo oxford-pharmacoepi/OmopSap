@@ -71,16 +71,16 @@ are required; omitted arguments with defaults use those values.
 Analysis parameters and their defaults are defined in \code{analysis.csv}.
 Parameters marked as required must be supplied. Stored parameter names use
 snake case.
-Cohort names use \code{character1} validation. Reference consistency checks are
-deferred.
+Cohort parameters accept one or more unique names of cohorts in the SAP.
+\code{\link[=checkSap]{checkSap()}} checks reference consistency after components are assembled.
 
 Analyses are sorted by name. Append rejects duplicate names; update edits an
 existing analysis. Removal reports unknown names and skips them.
 \subsection{\code{incidence}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{denominatorCohortName} \tab \code{character1} \tab Required \tab Name of the denominator cohort in the SAP. \cr
-   \code{outcomeCohortName} \tab \code{character1} \tab \code{NULL} \tab Name of the outcome cohort in the SAP. \cr
-   \code{censorCohortName} \tab \code{character1} \tab \code{NULL} \tab Name of the censoring cohort in the SAP. \cr
+   \code{denominatorCohortName} \tab \code{cohort_names} \tab Required \tab Names of denominator cohorts in the SAP. \cr
+   \code{outcomeCohortName} \tab \code{cohort_names} \tab \code{NULL} \tab Names of outcome cohorts in the SAP. \cr
+   \code{censorCohortName} \tab \code{cohort_names} \tab \code{NULL} \tab Names of censoring cohorts in the SAP. \cr
    \code{interval} \tab \code{time_interval} \tab \code{NULL} \tab Calendar interval used to report estimates. \cr
    \code{completeDatabaseIntervals} \tab \code{logical1} \tab \code{TRUE} \tab Keep only complete database intervals. \cr
    \code{washout} \tab \code{integer} \tab \code{NULL} \tab Prior outcome-free days required. \cr
@@ -93,8 +93,8 @@ existing analysis. Removal reports unknown names and skips them.
 
 \subsection{\code{point_prevalence}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{denominatorCohortName} \tab \code{character1} \tab Required \tab Name of the denominator cohort in the SAP. \cr
-   \code{outcomeCohortName} \tab \code{character1} \tab \code{NULL} \tab Name of the outcome cohort in the SAP. \cr
+   \code{denominatorCohortName} \tab \code{cohort_names} \tab Required \tab Names of denominator cohorts in the SAP. \cr
+   \code{outcomeCohortName} \tab \code{cohort_names} \tab \code{NULL} \tab Names of outcome cohorts in the SAP. \cr
    \code{interval} \tab \code{prevalence_interval} \tab \code{NULL} \tab Calendar interval used to report estimates. \cr
    \code{timePoint} \tab \code{time_point} \tab \code{NULL} \tab Time point within each prevalence interval. \cr
    \code{strata} \tab \code{strata} \tab \code{list()} \tab Groups of columns used to stratify estimates. \cr
@@ -105,8 +105,8 @@ existing analysis. Removal reports unknown names and skips them.
 
 \subsection{\code{period_prevalence}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{denominatorCohortName} \tab \code{character1} \tab Required \tab Name of the denominator cohort in the SAP. \cr
-   \code{outcomeCohortName} \tab \code{character1} \tab \code{NULL} \tab Name of the outcome cohort in the SAP. \cr
+   \code{denominatorCohortName} \tab \code{cohort_names} \tab Required \tab Names of denominator cohorts in the SAP. \cr
+   \code{outcomeCohortName} \tab \code{cohort_names} \tab \code{NULL} \tab Names of outcome cohorts in the SAP. \cr
    \code{interval} \tab \code{time_interval} \tab \code{NULL} \tab Calendar interval used to report estimates. \cr
    \code{completeDatabaseIntervals} \tab \code{logical1} \tab \code{TRUE} \tab Keep only complete database intervals. \cr
    \code{fullContribution} \tab \code{logical1} \tab \code{FALSE} \tab Require observation throughout the interval. \cr
@@ -119,8 +119,8 @@ existing analysis. Removal reports unknown names and skips them.
 
 \subsection{\code{single_event_survival}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{targetCohortName} \tab \code{character1} \tab Required \tab Name of the target cohort in the SAP. \cr
-   \code{outcomeCohortName} \tab \code{character1} \tab Required \tab Name of the outcome cohort in the SAP. \cr
+   \code{targetCohortName} \tab \code{cohort_names} \tab Required \tab Names of target cohorts in the SAP. \cr
+   \code{outcomeCohortName} \tab \code{cohort_names} \tab Required \tab Names of outcome cohorts in the SAP. \cr
    \code{outcomeDateVariable} \tab \code{character1} \tab \code{"cohort_start_date"} \tab Outcome cohort column containing the event date. \cr
    \code{outcomeWashout} \tab \code{integer} \tab \code{NULL} \tab Prior outcome-free days required. \cr
    \code{censorOnCohortExit} \tab \code{logical1} \tab \code{FALSE} \tab End follow-up when the target cohort ends. \cr
@@ -137,9 +137,9 @@ existing analysis. Removal reports unknown names and skips them.
 
 \subsection{\code{competing_risk_survival}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{targetCohortName} \tab \code{character1} \tab Required \tab Name of the target cohort in the SAP. \cr
-   \code{outcomeCohortName} \tab \code{character1} \tab Required \tab Name of the outcome cohort in the SAP. \cr
-   \code{competingOutcomeCohortName} \tab \code{character1} \tab Required \tab Name of the competing outcome cohort in the SAP. \cr
+   \code{targetCohortName} \tab \code{cohort_names} \tab Required \tab Names of target cohorts in the SAP. \cr
+   \code{outcomeCohortName} \tab \code{cohort_names} \tab Required \tab Names of outcome cohorts in the SAP. \cr
+   \code{competingOutcomeCohortName} \tab \code{cohort_names} \tab Required \tab Names of competing outcome cohorts in the SAP. \cr
    \code{outcomeDateVariable} \tab \code{character1} \tab \code{"cohort_start_date"} \tab Outcome cohort column containing the event date. \cr
    \code{competingOutcomeDateVariable} \tab \code{character1} \tab \code{"cohort_start_date"} \tab Competing outcome column containing the event date. \cr
    \code{outcomeWashout} \tab \code{integer} \tab \code{NULL} \tab Prior outcome-free days required. \cr
@@ -168,7 +168,13 @@ incidence <- createSapAnalysis(
 )
 incidence
 
-sap <- createSap(createStudySap("EUPAS00000000"), analyses = incidence)
+cohorts <- c(
+  createSapCohort("population", "denominator"),
+  createSapCohort("cases", "death")
+)
+sap <- createSap(
+  createStudySap("EUPAS00000000"), cohorts = cohorts, analyses = incidence
+)
 sap <- sap |>
   updateAnalysis("incidence", interval = "months") |>
   appendAnalysis(createSapAnalysis(

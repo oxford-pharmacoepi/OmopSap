@@ -33,8 +33,8 @@
 #' Analysis parameters and their defaults are defined in `analysis.csv`.
 #' Parameters marked as required must be supplied. Stored parameter names use
 #' snake case.
-#' Cohort names use `character1` validation. Reference consistency checks are
-#' deferred.
+#' Cohort parameters accept one or more unique names of cohorts in the SAP.
+#' [checkSap()] checks reference consistency after components are assembled.
 #'
 #' Analyses are sorted by name. Append rejects duplicate names; update edits an
 #' existing analysis. Removal reports unknown names and skips them.
@@ -56,7 +56,13 @@
 #' )
 #' incidence
 #'
-#' sap <- createSap(createStudySap("EUPAS00000000"), analyses = incidence)
+#' cohorts <- c(
+#'   createSapCohort("population", "denominator"),
+#'   createSapCohort("cases", "death")
+#' )
+#' sap <- createSap(
+#'   createStudySap("EUPAS00000000"), cohorts = cohorts, analyses = incidence
+#' )
 #' sap <- sap |>
 #'   updateAnalysis("incidence", interval = "months") |>
 #'   appendAnalysis(createSapAnalysis(

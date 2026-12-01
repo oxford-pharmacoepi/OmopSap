@@ -312,41 +312,11 @@ validateDataSourceModification <- function(x, call = parent.frame()) {
   x$data_source_name <- sort(unname(x$data_source_name))
   for (index in seq_len(nrow(fields))) {
     parameter <- parameterNames[[index]]
-    x[[parameter]] <- validateModificationParameter(
-      x[[parameter]], fields$value[[index]], parameter, call = call
+    x[[parameter]] <- validateArgument(
+      x[[parameter]], nm = parameter, type = fields$value[[index]], call = call
     )
   }
   x[expected]
-}
-
-validateModificationParameter <- function(x, type, nm, call = parent.frame()) {
-  if (type == "date_range") {
-    if (is.character(x)) {
-      dates <- tryCatch(as.Date(x), error = function(e) NULL)
-      if (is.null(dates) || any(!is.na(x) & is.na(dates))) {
-        cli::cli_abort("{.arg {nm}} must contain valid dates or NA for open bounds.", call = call)
-      }
-      x <- dates
-    }
-    x <- validateArgument(x, nm, type, call = call)
-    if (any(!is.na(x) & !is.finite(as.numeric(x)))) {
-      cli::cli_abort("{.arg {nm}} must contain finite dates or NA for open bounds.", call = call)
-    }
-    return(x)
-  }
-  if (type == "omop_tables") {
-    x <- validateArgument(x, nm, type, call = call)
-    omopgenerics::assertCharacter(x, empty = FALSE, unique = TRUE, nm = nm, call = call)
-    return(sort(unname(x)))
-  }
-  if (type == "omop_type_concept_ids") {
-    if (!is.numeric(x) || !length(x) || anyNA(x) ||
-        any(!is.finite(x) | x < 1 | x != floor(x) | x > .Machine$integer.max)) {
-      cli::cli_abort("{.arg {nm}} must contain positive whole-number OMOP concept IDs.", call = call)
-    }
-    return(sort(unique(as.integer(x))))
-  }
-  cli::cli_abort("Unknown data source modification value type {.val {type}}.", call = call)
 }
 
 validateModificationPositions <- function(x, size = NULL, multiple = FALSE,

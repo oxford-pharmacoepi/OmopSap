@@ -114,7 +114,9 @@ sapToJson <- function(sap) {
   sap$analyses <- exportAnalyses(sap$analyses, version = sap$sap_schema_version)
 
   # prepare data source modifications
-  sap$data_source_modifications <- exportDataSourceModifications(sap$data_source_modifications)
+  sap$data_source_modifications <- exportDataSourceModifications(
+    sap$data_source_modifications, version = sap$sap_schema_version
+  )
 
   # format to JSON format
   jsonlite::toJSON(
@@ -191,6 +193,9 @@ exportSapParameters <- function(x, component, typeId, version) {
       intervals = purrr::map(value, exportCohortInterval),
       sex = I(value),
       source_names = I(value),
+      cohort_names = I(value),
+      omop_tables = I(value),
+      omop_type_concept_ids = I(value),
       strata = purrr::map(value, I),
       integer = if (is.infinite(value)) as.character(value) else value,
       positive_integer = if (is.infinite(value)) as.character(value) else value,
@@ -205,16 +210,10 @@ exportCohortInterval <- function(x) {
     return(value)
   })
 }
-exportDataSourceModifications <- function(dataSourceModifications) {
+exportDataSourceModifications <- function(dataSourceModifications, version) {
   unclass(dataSourceModifications) |>
     purrr::map(\(item) {
-      for (name in intersect(c("data_source_name", "table", "type_concept_id"), names(item))) {
-        item[[name]] <- I(item[[name]])
-      }
-      if ("date_range" %in% names(item)) {
-        item$date_range <- I(format(item$date_range, "%Y-%m-%d"))
-      }
-      item
+      exportSapParameters(item, "data_source_modification", item$data_source_modification_type, version)
     })
 }
 
@@ -227,7 +226,9 @@ sapFromJson <- function(json) {
   sap$codelists <- importCodelists(sap$codelists)
   sap$cohorts <- importCohorts(sap$cohorts, version = sap$sap_schema_version)
   sap$analyses <- importAnalyses(sap$analyses, version = sap$sap_schema_version)
-  sap$data_source_modifications <- importDataSourceModifications(sap$data_source_modifications)
+  sap$data_source_modifications <- importDataSourceModifications(
+    sap$data_source_modifications, version = sap$sap_schema_version
+  )
 
   return(sap)
 }
@@ -280,6 +281,9 @@ importSapParameters <- function(x, component, typeId, version) {
       intervals = purrr::map(value, \(interval) as.numeric(importVector(interval))),
       sex = importVector(value),
       source_names = importVector(value),
+      cohort_names = importVector(value),
+      omop_tables = importVector(value),
+      omop_type_concept_ids = importVector(value),
       strata = purrr::map(value, importVector),
       integer = as.numeric(value),
       positive_integer = as.numeric(value),
@@ -288,17 +292,9 @@ importSapParameters <- function(x, component, typeId, version) {
   }
   return(x)
 }
-importDataSourceModifications <- function(dataSourceModifications) {
+importDataSourceModifications <- function(dataSourceModifications, version) {
   purrr::map(dataSourceModifications, \(item) {
-    for (name in intersect(c("data_source_name", "table", "type_concept_id"), names(item))) {
-      item[[name]] <- importVector(item[[name]])
-    }
-    if ("date_range" %in% names(item)) {
-      item$date_range <- importVector(item$date_range) |>
-        as.character() |>
-        as.Date()
-    }
-    return(item)
+    importSapParameters(item, "data_source_modification", item$data_source_modification_type, version)
   })
 }
 importVector <- function(x) {

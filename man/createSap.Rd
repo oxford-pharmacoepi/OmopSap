@@ -39,7 +39,7 @@ accepted by \code{\link[=newSapAnalysis]{newSapAnalysis()}}. Each analysis name 
 \item{validate}{Whether to check the complete SAP, including references.
 Component input and value validation always run. With \code{FALSE}, unresolved
 references are permitted while assembling the SAP. Use \code{newSap()} with
-\code{validate = TRUE} to check them before exporting.}
+\code{validate = TRUE} or \code{\link[=checkSap]{checkSap()}} to check them before exporting.}
 }
 \value{
 An object of class \code{omop_sap}.

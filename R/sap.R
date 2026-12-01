@@ -47,23 +47,9 @@ constructSap <- function(x,
   structure(x, class = c("omop_sap", "list"))
 }
 
-# Field validation happens in constructSap(). These checks need the complete
-# document, because references can point to another component.
-validateSapReferences <- function(sap, call = parent.frame()) {
-  checkReferences <- function(value, available, path) {
-    missing <- setdiff(value, available)
-    if (length(missing)) {
-      cli::cli_abort("Undefined reference in {.field {path}}: {.val {missing}}.", call = call)
-    }
-  }
-  for (index in seq_along(sap$data_source_modifications)) {
-    checkReferences(
-      sap$data_source_modifications[[index]]$data_source_name,
-      names(sap$data_sources),
-      paste0("data_source_modifications[", index, "].data_source_name")
-    )
-  }
-
+validateSapReferences <- function(sap) {
+  problems <- checkSap(sap, validation = "silent")
+  if (nrow(problems)) reportProblems(problems, validation = "error")
   invisible(sap)
 }
 
@@ -87,7 +73,7 @@ validateSapReferences <- function(sap, call = parent.frame()) {
 #' @param validate Whether to check the complete SAP, including references.
 #'   Component input and value validation always run. With `FALSE`, unresolved
 #'   references are permitted while assembling the SAP. Use `newSap()` with
-#'   `validate = TRUE` to check them before exporting.
+#'   `validate = TRUE` or [checkSap()] to check them before exporting.
 #'
 #' @return An object of class `omop_sap`.
 #' @export

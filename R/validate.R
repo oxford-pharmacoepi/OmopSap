@@ -1,5 +1,8 @@
 # Constructors and replacement methods share field and value validation.
-validateInput <- function(x, component, call = parent.frame(), section = NULL,
+validateInput <- function(x,
+                          component,
+                          call = parent.frame(),
+                          section = NULL,
                           version = currentSapSchemaVersion(),
                           extra = c("ignore", "error"), typeId = NULL) {
   extra <- match.arg(extra)
@@ -69,8 +72,10 @@ validateInput <- function(x, component, call = parent.frame(), section = NULL,
   x[fields$argument]
 }
 
-componentValidationSchema <- function(component, call = parent.frame(),
-                                      version = currentSapSchemaVersion(), typeId = NULL) {
+componentValidationSchema <- function(component,
+                                      call = parent.frame(),
+                                      version = currentSapSchemaVersion(),
+                                      typeId = NULL) {
   omopgenerics::assertCharacter(component, length = 1, call = call)
   omopgenerics::assertCharacter(version, length = 1, call = call)
   if (is.null(sapSchema[[version]])) cli::cli_abort("Unknown SAP schema version: {.val {version}}.", call = call)
@@ -171,6 +176,9 @@ validationFunction <- function(type, call = parent.frame()) {
     data_frame = validateDataFrame,
     modification_type = validateModificationType,
     source_names = validateSourceNames,
+    cohort_name = validateCharacter1,
+    cohort_names = validateCohortNames,
+    codelist_name = validateCharacter1,
     date_range = validateDateRange,
     omop_tables = validateOmopTables,
     omop_type_concept_ids = validateOmopTypeConceptIds,
@@ -250,6 +258,10 @@ validateModificationType <- function(x, nm, call) {
 validateSourceNames <- function(x, nm, call) {
   omopgenerics::assertCharacter(x, unique = TRUE, minNumCharacter = 1, nm = nm, call = call)
   sort(unname(x))
+}
+validateCohortNames <- function(x, nm, call) {
+  omopgenerics::assertCharacter(x, empty = FALSE, unique = TRUE, minNumCharacter = 1, nm = nm, call = call)
+  return(unname(x))
 }
 validateNamedList <- function(x, nm, call) {
   omopgenerics::assertList(x, named = TRUE, na = TRUE, nm = nm, call = call)

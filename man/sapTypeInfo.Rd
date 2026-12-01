@@ -41,6 +41,10 @@ those values when the component is constructed.
 
 \itemize{
 \item \code{character1}: one character string.
+\item \code{codelist_name}: one codelist name in the SAP.
+\item \code{cohort_name}: one cohort name; \code{cohort_names}: one or more unique cohort
+names in the SAP.
+\item \code{source_names}: data source acronyms; \code{character()} means all data sources.
 \item \code{logical1}: \code{TRUE} or \code{FALSE}.
 \item \code{interval}: two ordered numbers; infinite bounds are allowed.
 \item \code{intervals}: a list of intervals.
@@ -58,6 +62,9 @@ argument description.
 \item \code{omop_tables}: OMOP clinical table names.
 \item \code{omop_type_concept_ids}: positive whole-number OMOP type concept IDs.
 }
+
+Reference names are checked by \code{\link[=checkSap]{checkSap()}} after components are assembled
+into a SAP.
 }
 
 \examples{

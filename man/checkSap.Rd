@@ -2,10 +2,46 @@
 % Please edit documentation in R/sap_problems.R
 \name{checkSap}
 \alias{checkSap}
-\title{Title}
+\title{Check references between SAP components}
 \usage{
 checkSap(sap, validation = "message")
 }
+\arguments{
+\item{sap}{An \code{omop_sap} object.}
+
+\item{validation}{How to report problems: \code{"silent"} returns them without
+output, \code{"message"} displays them, \code{"warning"} warns, and \code{"error"} stops if
+any problems are found.}
+}
+\value{
+Invisibly, a tibble with \code{path} and \code{message}, containing one row for
+each missing reference. A SAP without missing references returns zero rows
+with the same columns.
+}
 \description{
-Title
+Check that referenced data sources, cohorts, and codelists are defined in the
+SAP. Component constructors validate individual inputs; this function checks
+the references between those components after they have been assembled.
+}
+\details{
+References are identified by their input types in the component CSV files.
+Data source acronyms are checked in modifications and analyses. Cohort and
+codelist names are checked in cohort base parameters, inclusion criteria,
+and analyses wherever their input types declare a reference. Empty data
+source selections mean all data sources; optional \code{NULL} references are
+skipped.
+}
+\examples{
+library(shinySAP)
+
+sap <- createSap(
+  study = createStudySap("EUPAS00000000"),
+  cohorts = createSapCohort("cases", "concept", conceptSet = "diabetes"),
+  validate = FALSE
+)
+checkSap(sap)
+
+sap <- appendCodelist(sap, omopgenerics::newCodelist(list(diabetes = 201826L)))
+checkSap(sap)
+
 }

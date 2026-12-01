@@ -83,7 +83,7 @@ order is preserved.
 
 \subsection{\code{target_denominator}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{targetCohort} \tab \code{character1} \tab Required \tab Name of a cohort in the SAP. \cr
+   \code{targetCohort} \tab \code{cohort_name} \tab Required \tab Name of a cohort in the SAP. \cr
    \code{cohortDateRange} \tab \code{date_range} \tab \code{as.Date(c(NA, NA))} \tab Dates included; \code{NA} leaves a bound open. \cr
    \code{timeAtRisk} \tab \code{interval} \tab \code{c(0, Inf)} \tab Time at risk, in days. \cr
    \code{ageGroup} \tab \code{intervals} \tab \code{list(c(0, 150))} \tab Age bands in years. \cr
@@ -97,7 +97,7 @@ order is preserved.
 
 \subsection{\code{concept}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{conceptSet} \tab \code{character1} \tab Required \tab Name of a codelist in the SAP. \cr
+   \code{conceptSet} \tab \code{codelist_name} \tab Required \tab Name of a codelist in the SAP. \cr
    \code{exit} \tab \code{cohort_exit} \tab \code{"event_end_date"} \tab Exit date: \code{event_end_date} or \code{event_start_date}. \cr
    \code{overlap} \tab \code{cohort_overlap} \tab \code{"merge"} \tab Handle overlapping entries: \code{merge} or \code{extend}. \cr
    \code{useRecordsBeforeObservation} \tab \code{logical1} \tab \code{FALSE} \tab Include records before observation starts. \cr
