@@ -82,7 +82,8 @@ validateSapReferences <- function(sap, call = parent.frame()) {
 #' @param cohorts A named `omop_sap_cohort` collection, or a named list accepted
 #'   by [newSapCohort()]. Each cohort contains one base cohort and an ordered
 #'   collection of inclusion criteria.
-#' @param analyses List of `sap_analysis` objects.
+#' @param analyses A named `omop_sap_analysis` collection, or a named list
+#'   accepted by [newSapAnalysis()]. Each analysis name must be unique.
 #' @param validate Whether to check the complete SAP, including references.
 #'   Component input and value validation always run. With `FALSE`, unresolved
 #'   references are permitted while assembling the SAP. Use `newSap()` with
@@ -151,6 +152,7 @@ print.omop_sap <- function(x, ...) {
   print(x$data_sources)
   print(x$codelists)
   print(x$cohorts)
+  print(x$analyses)
 
   invisible(x)
 }

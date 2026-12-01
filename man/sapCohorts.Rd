@@ -71,36 +71,36 @@ existing cohort. Removal reports unknown names and skips them. Inclusion
 order is preserved.
 \subsection{\code{denominator}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{cohortDateRange} \tab \code{date_range} \tab \code{as.Date(c(NA, NA))} \tab Start and end dates, e.g. \code{as.Date(c("2020-01-01", "2025-12-31"))}. Use \code{NA} for either open bound. \cr
-   \code{timeAtRisk} \tab \code{interval} \tab \code{c(0, Inf)} \tab Two ordered numbers defining time at risk, e.g. \code{c(0, Inf)}. Infinite bounds are allowed. \cr
-   \code{ageGroup} \tab \code{intervals} \tab \code{list(c(0, 150))} \tab A list of age intervals, each containing two ordered numbers, e.g. \code{list(c(18, 64), c(65, Inf))}. \cr
-   \code{sex} \tab \code{sex} \tab \code{"Both"} \tab A subset of \code{c("Both", "Male", "Female")}, e.g. \code{"Both"} or \code{c("Male", "Female")}. \cr
-   \code{daysPriorObservation} \tab \code{positive_integer} \tab \code{0} \tab One non-negative whole number of prior observation days, e.g. \code{365}. \code{Inf} is allowed. \cr
-   \code{requirementInteractions} \tab \code{logical1} \tab \code{TRUE} \tab Whether to require interactions: one logical value, \code{TRUE} or \code{FALSE}. \cr
+   \code{cohortDateRange} \tab \code{date_range} \tab \code{as.Date(c(NA, NA))} \tab Dates included; \code{NA} leaves a bound open. \cr
+   \code{timeAtRisk} \tab \code{interval} \tab \code{c(0, Inf)} \tab Time at risk, in days. \cr
+   \code{ageGroup} \tab \code{intervals} \tab \code{list(c(0, 150))} \tab Age bands in years. \cr
+   \code{sex} \tab \code{sex} \tab \code{"Both"} \tab Sexes to include: \code{Both}, \code{Male}, \code{Female}. \cr
+   \code{daysPriorObservation} \tab \code{positive_integer} \tab \code{0} \tab Minimum prior observation days. \cr
+   \code{requirementInteractions} \tab \code{logical1} \tab \code{TRUE} \tab Generate all combinations of requirements. \cr
 }
 
 }
 
 \subsection{\code{target_denominator}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{targetCohort} \tab \code{character1} \tab Required \tab The name of a cohort in the SAP, e.g. \code{"target"}. \cr
-   \code{cohortDateRange} \tab \code{date_range} \tab \code{as.Date(c(NA, NA))} \tab Start and end dates, e.g. \code{as.Date(c("2020-01-01", "2025-12-31"))}. Use \code{NA} for either open bound. \cr
-   \code{timeAtRisk} \tab \code{interval} \tab \code{c(0, Inf)} \tab Two ordered numbers defining time at risk, e.g. \code{c(0, Inf)}. Infinite bounds are allowed. \cr
-   \code{ageGroup} \tab \code{intervals} \tab \code{list(c(0, 150))} \tab A list of age intervals, each containing two ordered numbers, e.g. \code{list(c(18, 64), c(65, Inf))}. \cr
-   \code{sex} \tab \code{sex} \tab \code{"Both"} \tab A subset of \code{c("Both", "Male", "Female")}, e.g. \code{"Both"} or \code{c("Male", "Female")}. \cr
-   \code{daysPriorObservation} \tab \code{positive_integer} \tab \code{0} \tab One non-negative whole number of prior observation days, e.g. \code{365}. \code{Inf} is allowed. \cr
-   \code{requirementsAtEntry} \tab \code{logical1} \tab \code{FALSE} \tab Whether to apply requirements at entry: one logical value, \code{TRUE} or \code{FALSE}. \cr
-   \code{requirementInteractions} \tab \code{logical1} \tab \code{TRUE} \tab Whether to require interactions: one logical value, \code{TRUE} or \code{FALSE}. \cr
+   \code{targetCohort} \tab \code{character1} \tab Required \tab Name of a cohort in the SAP. \cr
+   \code{cohortDateRange} \tab \code{date_range} \tab \code{as.Date(c(NA, NA))} \tab Dates included; \code{NA} leaves a bound open. \cr
+   \code{timeAtRisk} \tab \code{interval} \tab \code{c(0, Inf)} \tab Time at risk, in days. \cr
+   \code{ageGroup} \tab \code{intervals} \tab \code{list(c(0, 150))} \tab Age bands in years. \cr
+   \code{sex} \tab \code{sex} \tab \code{"Both"} \tab Sexes to include: \code{Both}, \code{Male}, \code{Female}. \cr
+   \code{daysPriorObservation} \tab \code{positive_integer} \tab \code{0} \tab Minimum prior observation days. \cr
+   \code{requirementsAtEntry} \tab \code{logical1} \tab \code{FALSE} \tab Apply requirements at cohort entry. \cr
+   \code{requirementInteractions} \tab \code{logical1} \tab \code{TRUE} \tab Generate all combinations of requirements. \cr
 }
 
 }
 
 \subsection{\code{concept}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{conceptSet} \tab \code{character1} \tab Required \tab The name of a codelist in the SAP, e.g. \code{"diabetes"}. \cr
-   \code{exit} \tab \code{cohort_exit} \tab \code{"event_end_date"} \tab The event date used for cohort exit: \code{"event_end_date"} or \code{"event_start_date"}. \cr
-   \code{overlap} \tab \code{cohort_overlap} \tab \code{"merge"} \tab How to handle overlapping cohort entries: \code{"merge"} or \code{"extend"}. \cr
-   \code{useRecordsBeforeObservation} \tab \code{logical1} \tab \code{FALSE} \tab Whether to use records before observation: one logical value, \code{TRUE} or \code{FALSE}. \cr
+   \code{conceptSet} \tab \code{character1} \tab Required \tab Name of a codelist in the SAP. \cr
+   \code{exit} \tab \code{cohort_exit} \tab \code{"event_end_date"} \tab Exit date: \code{event_end_date} or \code{event_start_date}. \cr
+   \code{overlap} \tab \code{cohort_overlap} \tab \code{"merge"} \tab Handle overlapping entries: \code{merge} or \code{extend}. \cr
+   \code{useRecordsBeforeObservation} \tab \code{logical1} \tab \code{FALSE} \tab Include records before observation starts. \cr
 }
 
 }

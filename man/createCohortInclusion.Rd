@@ -27,16 +27,16 @@ Arguments without a default are required.
 Parameters are defined in \code{cohort_inclusion.csv}.
 \subsection{\code{require_age}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{ageRange} \tab \code{interval} \tab Required \tab Two ordered numbers defining the age range, e.g. \code{c(18, 65)}. Infinite bounds are allowed. \cr
-   \code{indexDate} \tab \code{character1} \tab Required \tab The date column used to calculate age, e.g. \code{"cohort_start_date"}. \cr
-   \code{atFirst} \tab \code{logical1} \tab Required \tab Apply the age requirement only at each subject's first cohort entry (\code{TRUE}), or at every entry (\code{FALSE}). \cr
+   \code{ageRange} \tab \code{interval} \tab Required \tab Age range in years. \cr
+   \code{indexDate} \tab \code{character1} \tab Required \tab Date column used to calculate age. \cr
+   \code{atFirst} \tab \code{logical1} \tab Required \tab Apply only at each subject's first cohort entry. \cr
 }
 
 }
 
 \subsection{\code{require_sex}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{sex} \tab \code{sex1} \tab Required \tab One sex to retain: \code{"Male"} or \code{"Female"}. \cr
+   \code{sex} \tab \code{sex1} \tab Required \tab Sex to retain: \code{Male} or \code{Female}. \cr
 }
 
 }

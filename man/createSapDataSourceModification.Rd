@@ -37,15 +37,15 @@ Source acronyms, tables, and concept IDs are sorted for consistent storage;
 the order of modifications in a collection is preserved.
 \subsection{\code{trim_observation_period}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{dateRange} \tab \code{date_range} \tab Required \tab Start and end dates for observation periods, e.g. \code{as.Date(c("2010-01-01", "2020-12-31"))}. Use \code{NA} for either open bound. \cr
+   \code{dateRange} \tab \code{date_range} \tab Required \tab Observation dates; \code{NA} leaves a bound open. \cr
 }
 
 }
 
 \subsection{\code{filter_type}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{table} \tab \code{omop_tables} \tab Required \tab One or more OMOP clinical table names to restrict by type concept ID, e.g. \code{c("condition_occurrence", "drug_exposure")}. \cr
-   \code{typeConceptId} \tab \code{omop_type_concept_ids} \tab Required \tab Positive whole-number OMOP type concept IDs to retain, e.g. \code{c(32817, 32840)}. \cr
+   \code{table} \tab \code{omop_tables} \tab Required \tab OMOP clinical tables to filter. \cr
+   \code{typeConceptId} \tab \code{omop_type_concept_ids} \tab Required \tab Type concept IDs to retain. \cr
 }
 
 }

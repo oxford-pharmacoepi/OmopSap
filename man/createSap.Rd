@@ -33,7 +33,8 @@ other columns.}
 by \code{\link[=newSapCohort]{newSapCohort()}}. Each cohort contains one base cohort and an ordered
 collection of inclusion criteria.}
 
-\item{analyses}{List of \code{sap_analysis} objects.}
+\item{analyses}{A named \code{omop_sap_analysis} collection, or a named list
+accepted by \code{\link[=newSapAnalysis]{newSapAnalysis()}}. Each analysis name must be unique.}
 
 \item{validate}{Whether to check the complete SAP, including references.
 Component input and value validation always run. With \code{FALSE}, unresolved

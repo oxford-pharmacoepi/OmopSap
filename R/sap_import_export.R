@@ -110,6 +110,9 @@ sapToJson <- function(sap) {
   # prepare cohorts
   sap$cohorts <- exportCohorts(sap$cohorts, version = sap$sap_schema_version)
 
+  # prepare analyses
+  sap$analyses <- exportAnalyses(sap$analyses, version = sap$sap_schema_version)
+
   # prepare data source modifications
   sap$data_source_modifications <- exportDataSourceModifications(sap$data_source_modifications)
 
@@ -149,12 +152,12 @@ exportCodelists <- function(codelists) {
 exportCohorts <- function(cohorts, version) {
   cohorts <- unclass(cohorts) |>
     purrr::map(\(cohort) {
-      cohort$base_cohort <- exportCohortParameters(
+      cohort$base_cohort <- exportSapParameters(
         cohort$base_cohort, "base_cohort", cohort$base_cohort$cohort_type, version
       )
       cohort$inclusions <- unclass(cohort$inclusions) |>
         purrr::map(\(inclusion) {
-          exportCohortParameters(inclusion, "cohort_inclusion", inclusion$inclusion_type, version)
+          exportSapParameters(inclusion, "cohort_inclusion", inclusion$inclusion_type, version)
         })
       return(cohort)
     })
@@ -163,18 +166,33 @@ exportCohorts <- function(cohorts, version) {
   }
   return(cohorts)
 }
-exportCohortParameters <- function(x, component, typeId, version) {
+exportAnalyses <- function(analyses, version) {
+  analyses <- unclass(analyses) |>
+    purrr::map(\(analysis) {
+      exportSapParameters(analysis, "analysis", analysis$analysis_type, version)
+    })
+  if (length(analyses) == 0) {
+    analyses <- stats::setNames(list(), character())
+  }
+  return(analyses)
+}
+exportSapParameters <- function(x, component, typeId, version) {
   x <- unclass(x)
   fields <- componentValidationSchema(component, typeId = typeId, version = version)
   for (index in seq_len(nrow(fields))) {
     name <- fields$argument[[index]]
     value <- x[[name]]
+    if (is.null(value)) next
     x[name] <- list(switch(
       fields$type[[index]],
+      date = format(value, "%Y-%m-%d"),
       date_range = I(format(value, "%Y-%m-%d")),
       interval = exportCohortInterval(value),
       intervals = purrr::map(value, exportCohortInterval),
       sex = I(value),
+      source_names = I(value),
+      strata = purrr::map(value, I),
+      integer = if (is.infinite(value)) as.character(value) else value,
       positive_integer = if (is.infinite(value)) as.character(value) else value,
       value
     ))
@@ -208,6 +226,7 @@ sapFromJson <- function(json) {
   sap$study <- importStudy(sap$study)
   sap$codelists <- importCodelists(sap$codelists)
   sap$cohorts <- importCohorts(sap$cohorts, version = sap$sap_schema_version)
+  sap$analyses <- importAnalyses(sap$analyses, version = sap$sap_schema_version)
   sap$data_source_modifications <- importDataSourceModifications(sap$data_source_modifications)
 
   return(sap)
@@ -232,16 +251,21 @@ importCodelists <- function(codelists) {
 }
 importCohorts <- function(cohorts, version) {
   purrr::map(cohorts, \(cohort) {
-    cohort$base_cohort <- importCohortParameters(
+    cohort$base_cohort <- importSapParameters(
       cohort$base_cohort, "base_cohort", cohort$base_cohort$cohort_type, version
     )
     cohort$inclusions <- purrr::map(cohort$inclusions, \(inclusion) {
-      importCohortParameters(inclusion, "cohort_inclusion", inclusion$inclusion_type, version)
+      importSapParameters(inclusion, "cohort_inclusion", inclusion$inclusion_type, version)
     })
     return(cohort)
   })
 }
-importCohortParameters <- function(x, component, typeId, version) {
+importAnalyses <- function(analyses, version) {
+  purrr::map(analyses, \(analysis) {
+    importSapParameters(analysis, "analysis", analysis$analysis_type, version)
+  })
+}
+importSapParameters <- function(x, component, typeId, version) {
   fields <- componentValidationSchema(component, typeId = typeId, version = version)
   fields <- fields[fields$argument %in% names(x), , drop = FALSE]
   for (index in seq_len(nrow(fields))) {
@@ -250,10 +274,14 @@ importCohortParameters <- function(x, component, typeId, version) {
     if (is.null(value)) next
     x[name] <- list(switch(
       fields$type[[index]],
+      date = as.Date(value),
       date_range = as.Date(as.character(importVector(value))),
       interval = as.numeric(importVector(value)),
       intervals = purrr::map(value, \(interval) as.numeric(importVector(interval))),
       sex = importVector(value),
+      source_names = importVector(value),
+      strata = purrr::map(value, importVector),
+      integer = as.numeric(value),
       positive_integer = as.numeric(value),
       value
     ))

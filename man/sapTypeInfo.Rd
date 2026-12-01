@@ -11,8 +11,8 @@ sapTypeInfo(
 )
 }
 \arguments{
-\item{component}{One of \code{"cohort"}, \code{"cohort_inclusion"}, or
-\code{"data_source_modification"}.}
+\item{component}{One of \code{"cohort"}, \code{"cohort_inclusion"},
+\code{"data_source_modification"}, or \code{"analysis"}.}
 
 \item{type}{A type name. With \code{NULL}, list the available types.}
 
@@ -21,7 +21,7 @@ sapTypeInfo(
 "0.1.0".}
 }
 \value{
-Invisibly, a data frame with \code{type} and \code{label} when \code{type = NULL},
+Invisibly, a tibble with \code{type} and \code{label} when \code{type = NULL},
 or \code{argument}, \code{type}, \code{default}, and \code{description} for a selected type.
 In the returned argument table, \code{NA} in \code{default} means required.
 }
@@ -32,11 +32,34 @@ the component help pages.
 }
 \details{
 The argument information describes type-specific parameters supplied through \code{...}.
-Common arguments such as \code{cohortName}, \code{inclusions}, and \code{dataSourceName} are
+Common arguments such as \code{cohortName}, \code{analysisName}, and \code{dataSourceName} are
 documented in the corresponding constructor. A default shown as \code{Required}
 means the argument must be supplied. Omitted arguments with defaults receive
 those values when the component is constructed.
 }
+\section{Input types}{
+
+\itemize{
+\item \code{character1}: one character string.
+\item \code{logical1}: \code{TRUE} or \code{FALSE}.
+\item \code{interval}: two ordered numbers; infinite bounds are allowed.
+\item \code{intervals}: a list of intervals.
+\item \code{date_range}: two ordered dates; \code{NA} leaves a bound open.
+\item \code{positive_integer}: one non-negative whole number; \code{Inf} is allowed.
+\item \code{integer}: one whole number; \code{Inf} is allowed.
+\item \code{date}: one date.
+\item \code{strata}: a list of non-empty character vectors naming grouping columns.
+\item \code{time_interval}: \code{"weeks"}, \code{"months"}, \code{"quarters"}, \code{"years"}, or
+\code{"overall"}; \code{prevalence_interval} excludes \code{"overall"}.
+\item \code{time_point}: \code{"start"}, \code{"middle"}, or \code{"end"}.
+\item \code{level}: \code{"person"} or \code{"record"}.
+\item \code{sex}, \code{sex1}, \code{cohort_exit}, and \code{cohort_overlap}: choices shown in the
+argument description.
+\item \code{omop_tables}: OMOP clinical table names.
+\item \code{omop_type_concept_ids}: positive whole-number OMOP type concept IDs.
+}
+}
+
 \examples{
 library(shinySAP)
 
@@ -44,9 +67,10 @@ sapTypeInfo("cohort")
 sapTypeInfo("cohort", "concept")
 sapTypeInfo("cohort_inclusion", "require_age")
 sapTypeInfo("data_source_modification", "filter_type")
+sapTypeInfo("analysis", "incidence")
 
 }
 \seealso{
 \code{\link[=createSapCohort]{createSapCohort()}}, \code{\link[=createCohortInclusion]{createCohortInclusion()}},
-\code{\link[=createSapDataSourceModification]{createSapDataSourceModification()}}
+\code{\link[=createSapDataSourceModification]{createSapDataSourceModification()}}, \code{\link[=createSapAnalysis]{createSapAnalysis()}}
 }

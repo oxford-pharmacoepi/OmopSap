@@ -4,23 +4,43 @@
 #' and input descriptions for one type. This uses the same CSV definitions as
 #' the component help pages.
 #'
-#' @param component One of `"cohort"`, `"cohort_inclusion"`, or
-#'   `"data_source_modification"`.
+#' @param component One of `"cohort"`, `"cohort_inclusion"`,
+#'   `"data_source_modification"`, or `"analysis"`.
 #' @param type A type name. With `NULL`, list the available types.
 #' @inheritParams sapSchemaVersionDoc
 #'
 #' @details
 #' The argument information describes type-specific parameters supplied through `...`.
-#' Common arguments such as `cohortName`, `inclusions`, and `dataSourceName` are
+#' Common arguments such as `cohortName`, `analysisName`, and `dataSourceName` are
 #' documented in the corresponding constructor. A default shown as `Required`
 #' means the argument must be supplied. Omitted arguments with defaults receive
 #' those values when the component is constructed.
 #'
-#' @return Invisibly, a data frame with `type` and `label` when `type = NULL`,
+#' @section Input types:
+#' * `character1`: one character string.
+#' * `logical1`: `TRUE` or `FALSE`.
+#' * `interval`: two ordered numbers; infinite bounds are allowed.
+#' * `intervals`: a list of intervals.
+#' * `date_range`: two ordered dates; `NA` leaves a bound open.
+#' * `positive_integer`: one non-negative whole number; `Inf` is allowed.
+#' * `integer`: one whole number; `Inf` is allowed.
+#' * `date`: one date.
+#' * `strata`: a list of non-empty character vectors naming grouping columns.
+#' * `time_interval`: `"weeks"`, `"months"`, `"quarters"`, `"years"`, or
+#'   `"overall"`; `prevalence_interval` excludes `"overall"`.
+#' * `time_point`: `"start"`, `"middle"`, or `"end"`.
+#' * `level`: `"person"` or `"record"`.
+#' * `sex`, `sex1`, `cohort_exit`, and `cohort_overlap`: choices shown in the
+#'   argument description.
+#' * `omop_tables`: OMOP clinical table names.
+#' * `omop_type_concept_ids`: positive whole-number OMOP type concept IDs.
+#'
+#' @return Invisibly, a tibble with `type` and `label` when `type = NULL`,
 #'   or `argument`, `type`, `default`, and `description` for a selected type.
 #'   In the returned argument table, `NA` in `default` means required.
 #' @seealso [createSapCohort()], [createCohortInclusion()],
-#'   [createSapDataSourceModification()]
+#'   [createSapDataSourceModification()], [createSapAnalysis()]
+#' @importFrom dplyr .data
 #' @export
 #'
 #' @examples
@@ -30,6 +50,7 @@
 #' sapTypeInfo("cohort", "concept")
 #' sapTypeInfo("cohort_inclusion", "require_age")
 #' sapTypeInfo("data_source_modification", "filter_type")
+#' sapTypeInfo("analysis", "incidence")
 #'
 sapTypeInfo <- function(component,
                         type = NULL,
@@ -37,13 +58,14 @@ sapTypeInfo <- function(component,
   version <- validateSapSchemaVersion(sapSchemaVersion)
   titles <- c(
     cohort = "Cohort Types", cohort_inclusion = "Cohort Inclusion Types",
-    data_source_modification = "Data Source Modification Types"
+    data_source_modification = "Data Source Modification Types",
+    analysis = "Analysis Types"
   )
   omopgenerics::assertChoice(component, names(titles), length = 1)
-  types <- sapTypes[[version]]
-  types <- types[types$object == component, c("type_id", "label")]
-  names(types)[1] <- "type"
-  rownames(types) <- NULL
+  types <- sapTypes[[version]] |>
+    dplyr::as_tibble() |>
+    dplyr::filter(.data$object == !!component) |>
+    dplyr::select(type = "type_id", "label")
   if (!is.null(type)) omopgenerics::assertChoice(type, types$type, length = 1)
 
   # display title
@@ -59,17 +81,27 @@ sapTypeInfo <- function(component,
     cli::cli_inform(c(i = "Supply a type to see its arguments, e.g. {.code {hint}}."))
     return(invisible(types))
   }
-  parameters <- typeParameterInfo(component, version)
-  parameters <- parameters[parameters$type_id == type, c("argument", "type", "default", "description")]
-  rownames(parameters) <- NULL
+  parameters <- typeParameterInfo(component, version) |>
+    dplyr::filter(.data$type_id == !!type) |>
+    dplyr::select("argument", "type", "default", "description")
 
   # Show where to use the type, followed by its arguments and input guidance.
   quotedType <- encodeString(type, quote = '"')
   usage <- switch(component,
-    cohort = paste0("createSapCohort(cohortName, cohortType = ", quotedType, ", inclusions = list(), ...)"),
-    cohort_inclusion = paste0("createCohortInclusion(inclusionType = ", quotedType, ", ...)"),
+    cohort = paste0(
+      "createSapCohort(cohortName, cohortType = ", quotedType,
+      ", inclusions = list(), ...)"
+    ),
+    cohort_inclusion = paste0(
+      "createCohortInclusion(inclusionType = ", quotedType, ", ...)"
+    ),
     data_source_modification = paste0(
-      "createSapDataSourceModification(modificationType = ", quotedType, ", dataSourceName = character(), ...)"
+      "createSapDataSourceModification(modificationType = ", quotedType,
+      ", dataSourceName = character(), ...)"
+    ),
+    analysis = paste0(
+      "createSapAnalysis(analysisName, analysisType = ", quotedType,
+      ", dataSourceName = character(), ...)"
     )
   )
   cli::cli_code(usage)
@@ -77,15 +109,20 @@ sapTypeInfo <- function(component,
     cli::cli_inform(c(i = "{.emph No additional parameters.}"))
     return(invisible(parameters))
   }
-  display <- parameters
-  display$default[is.na(display$default)] <- "-Required-"
-  print(display, row.names = FALSE, right = FALSE)
+  parameters |>
+    purrr::pwalk(function(argument, type, default, description) {
+      default <- if (is.na(default)) "-Required-" else paste0("= ", default)
+      cli::cli_inform(c(
+        "*" = "{.strong {argument}} [{.emph {type}}] {default}",
+        " " = "{description}"
+      ))
+    })
 
   return(invisible(parameters))
 }
 
 cli_tit2 <- function(title, type, version) {
-  width <- max(0, cli::console_width() - nchar(title) - nchar(version) - 26)
+  width <- cli::console_width() - nchar(title) - nchar(version) - 26
   if (!is.null(type)) {
     subtitle <- " = {.strong {type}}"
     width <- width - nchar(type) - 3
@@ -93,7 +130,7 @@ cli_tit2 <- function(title, type, version) {
     subtitle <- ""
   }
 
-  rule <- strrep("─", width)
+  rule <- strrep("─", max(0, width))
   cli::cli_inform(paste0(
     "── {.pkg {title}}",
     subtitle,
@@ -103,18 +140,22 @@ cli_tit2 <- function(title, type, version) {
 
 typeParameterInfo <- function(component, version) {
   schemaComponent <- if (component == "cohort") "base_cohort" else component
-  fields <- sapSchema[[version]][[paste0("omop_sap_", schemaComponent)]]
+  fields <- sapSchema[[version]][[paste0("omop_sap_", schemaComponent)]] |>
+    dplyr::as_tibble()
 
   # Modifications use their existing parameter CSV layout.
   if (component == "data_source_modification") {
-    fields <- data.frame(
-      type_id = fields$type, argument = fields$parameter,
-      type = fields$value, description = fields$description
-    )
+    fields <- fields |>
+      dplyr::select(type_id = "type", argument = "parameter", type = "value", "description")
   }
-  fields <- fields[!is.na(fields$type_id), , drop = FALSE]
-  if (!"default" %in% names(fields)) fields$default <- NA_character_
-  fields$argument <- gsub("_([a-z])", "\\U\\1", fields$argument, perl = TRUE)
+  if (!"default" %in% names(fields)) {
+    fields <- fields |>
+      dplyr::mutate(default = NA_character_)
+  }
+  fields <- fields |>
+    dplyr::filter(!is.na(.data$type_id)) |>
+    dplyr::mutate(argument = gsub("_([a-z])", "\\U\\1", .data$argument, perl = TRUE)) |>
+    dplyr::select("type_id", "argument", "type", "default", "description")
 
-  return(fields[c("type_id", "argument", "type", "default", "description")])
+  return(fields)
 }

@@ -10,3 +10,8 @@ cohort,concept,Concept cohort,CohortConstructor,conceptCohort
 cohort,death,Death cohort,CohortConstructor,deathCohort
 cohort_inclusion,require_age,Require age,CohortConstructor,requireAge
 cohort_inclusion,require_sex,Require sex,CohortConstructor,requireSex
+analysis,incidence,Incidence,IncidencePrevalence,estimateIncidence
+analysis,point_prevalence,Point prevalence,IncidencePrevalence,estimatePointPrevalence
+analysis,period_prevalence,Period prevalence,IncidencePrevalence,estimatePeriodPrevalence
+analysis,single_event_survival,Single event survival,CohortSurvival,estimateSingleEventSurvival
+analysis,competing_risk_survival,Competing risk survival,CohortSurvival,estimateCompetingRiskSurvival

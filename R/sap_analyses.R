@@ -1,39 +1,239 @@
-#' Create a SAP analysis component
+#' Create and edit SAP analyses
 #'
-#' @param id Immutable analysis identifier.
-#' @param name Display name of the analysis.
-#' @param dataSourceId Identifier of the data source(s) used by the analysis.
-#' @param type Analysis type.
-#' @param parameters Type-specific analysis parameters.
-#' @inheritParams createStudySap
+#' @description
+#' Create named analyses or edit the analyses stored in a SAP. The analysis type
+#' determines which additional arguments are accepted by [createSapAnalysis()]
+#' and [updateAnalysis()].
 #'
-#' @return An object of class `sap_analysis`.
+#' Use `sapTypeInfo("analysis")` to list available types. Supply a type as its
+#' second argument to see the arguments, accepted inputs, and defaults for that
+#' analysis. The same information is listed below. Arguments without a default
+#' are required; omitted arguments with defaults use those values.
+#'
+#' @param x A named list of analyses or an `omop_sap_analysis` collection. Each
+#'   analysis contains `analysis_type`, `data_source_name`, and the parameters
+#'   declared for its type. Missing `data_source_name` defaults to `character()`,
+#'   meaning all data sources. The collection names are the analysis names and
+#'   must be unique.
+#' @param analysisName An analysis name. Removal accepts more than one name.
+#' @param analysisType Analysis type, one of:
+#' `r paste0("\"", schemaTypes("analysis"), "\"", collapse = ", ")`.
+#' @param dataSourceName Character vector of data source acronyms. Values must be
+#'   unique and non-empty. The default, `character()`, means all data sources.
+#' @param analyses An analysis collection created with [createSapAnalysis()].
+#' @param sap An `omop_sap` object.
+#' @param ... Named analysis parameters in camel case or snake case. Omitted
+#'   parameters use the defaults shown below. Updates retain unspecified
+#'   parameters. Changing `analysisType` discards the previous parameters;
+#'   supply all parameters required by the new type. Updates can also change
+#'   `dataSourceName`, which is retained when changing type unless supplied.
+#' @inheritParams sapSchemaVersionDoc
+#'
+#' @details
+#' Analysis parameters and their defaults are defined in `analysis.csv`.
+#' Parameters marked as required must be supplied. Stored parameter names use
+#' snake case.
+#' Cohort names use `character1` validation. Reference consistency checks are
+#' deferred.
+#'
+#' Analyses are sorted by name. Append rejects duplicate names; update edits an
+#' existing analysis. Removal reports unknown names and skips them.
+#'
+#' `r parameterDocumentation("analysis")`
+#'
+#' @return Constructors return an `omop_sap_analysis` collection. Update, append,
+#'   and remove return the updated `omop_sap` object.
+#' @name sapAnalyses
+#'
+#' @examples
+#' library(shinySAP)
+#'
+#' incidence <- createSapAnalysis(
+#'   analysisName = "incidence",
+#'   analysisType = "incidence",
+#'   denominatorCohortName = "population",
+#'   outcomeCohortName = "cases"
+#' )
+#' incidence
+#'
+#' sap <- createSap(createStudySap("EUPAS00000000"), analyses = incidence)
+#' sap <- sap |>
+#'   updateAnalysis("incidence", interval = "months") |>
+#'   appendAnalysis(createSapAnalysis(
+#'     analysisName = "prevalence",
+#'     analysisType = "point_prevalence",
+#'     denominatorCohortName = "population",
+#'     outcomeCohortName = "cases"
+#'   )) |>
+#'   removeAnalysis("prevalence")
+#' sap$analyses
+#'
+NULL
+
+#' @rdname sapAnalyses
 #' @export
-newSapAnalysis <- function(id,
-                           name = NULL,
-                           dataSourceId = character(),
-                           type = NULL,
-                           parameters = list(),
-                           validate = TRUE) {
-  assertId(id)
-  omopgenerics::assertList(parameters, named = TRUE, nm = "parameters")
-  if (isTRUE(validate)) {
-    assertId(name, "name")
-    omopgenerics::assertCharacter(dataSourceId, na = FALSE, nm = "dataSourceId")
-    omopgenerics::assertChoice(
-      type, schemaTypes("analysis"), length = 1,
-      na = FALSE, null = FALSE, empty = FALSE, nm = "type"
+newSapAnalysis <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
+  sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
+  omopgenerics::assertList(x, na = TRUE)
+  x <- unclass(x)
+
+  # analysis names identify entries, as with cohorts and codelists
+  if (length(x)) {
+    omopgenerics::assertCharacter(
+      names(x), length = length(x), unique = TRUE,
+      minNumCharacter = 1, nm = "analysisName"
     )
-    parameters <- validateParameters(parameters, "analysis", type)
   }
-  structure(
-    list(
-      id = id,
-      name = name,
-      data_source_id = dataSourceId,
-      type = type,
-      parameters = parameters
-    ),
-    class = c("sap_analysis", "list")
+
+  # validate each analysis and keep a consistent name order
+  analyses <- purrr::map(x, validateAnalysis, version = sapSchemaVersion)
+  analyses <- analyses[sort(names(analyses))]
+  analyses <- structure(analyses, class = c("omop_sap_analysis", "list"))
+
+  return(analyses)
+}
+
+#' @rdname sapAnalyses
+#' @export
+createSapAnalysis <- function(analysisName,
+                              analysisType,
+                              dataSourceName = character(),
+                              ...) {
+  omopgenerics::assertCharacter(analysisName, length = 1, minNumCharacter = 1)
+  analysis <- c(list(
+    analysis_type = analysisType,
+    data_source_name = dataSourceName
+  ), analysisArguments(list(...)))
+  analyses <- stats::setNames(list(analysis), analysisName)
+
+  return(newSapAnalysis(analyses))
+}
+
+#' @rdname sapAnalyses
+#' @export
+updateAnalysis <- function(sap, analysisName, ...) {
+  validateSapArgument(sap)
+  omopgenerics::assertChoice(analysisName, names(sap$analyses), length = 1, nm = "analysisName")
+  analysis <- sap$analyses[[analysisName]]
+  changes <- analysisArguments(list(...))
+  if (!length(changes)) return(sap)
+
+  # keep existing parameters unless the analysis type changes
+  if ("analysis_type" %in% names(changes) &&
+      !identical(changes$analysis_type, analysis$analysis_type)) {
+    analysis <- analysis[c("analysis_type", "data_source_name")]
+  }
+  analysis[names(changes)] <- changes
+  sap$analyses[[analysisName]] <- analysis
+
+  return(sap)
+}
+
+#' @rdname sapAnalyses
+#' @export
+appendAnalysis <- function(sap, analyses) {
+  validateSapArgument(sap)
+  if (!inherits(analyses, "omop_sap_analysis")) {
+    cli::cli_abort(c(
+      x = "{.arg analyses} must be an {.cls omop_sap_analysis} collection.",
+      i = "Use {.fun createSapAnalysis} to create an analysis."
+    ))
+  }
+  if (!length(analyses)) return(sap)
+
+  sap$analyses <- c(unclass(sap$analyses), unclass(analyses))
+
+  return(sap)
+}
+
+#' @rdname sapAnalyses
+#' @export
+removeAnalysis <- function(sap, analysisName) {
+  validateSapArgument(sap)
+  omopgenerics::assertCharacter(analysisName, minNumCharacter = 1)
+
+  missing <- setdiff(analysisName, names(sap$analyses))
+  if (length(missing)) {
+    cli::cli_inform(c("!" = "Analysis names {missing} do not exist in sap."))
+  }
+  remaining <- setdiff(names(sap$analyses), analysisName)
+  sap$analyses <- unclass(sap$analyses)[remaining]
+
+  return(sap)
+}
+
+validateAnalysis <- function(x, version, call = parent.frame()) {
+  x <- analysisArguments(x, call = call)
+  type <- validateObject(x$analysis_type, "omop_sap_analysis", "analysis_type", version = version, call = call)
+  x <- validateInput(
+    x, "omop_sap_analysis", typeId = type,
+    version = version, extra = "error", call = call
   )
+
+  for (nm in setdiff(names(x), "analysis_type")) {
+    x[nm] <- list(validateObject(
+      x[[nm]], "omop_sap_analysis", nm,
+      typeId = type, version = version, call = call
+    ))
+  }
+
+  return(x)
+}
+
+analysisArgumentNames <- function(x) {
+  return(tolower(gsub("([a-z0-9])([A-Z])", "\\1_\\2", x, perl = TRUE)))
+}
+analysisArguments <- function(x, call = parent.frame()) {
+  names(x) <- analysisArgumentNames(names(x))
+  duplicates <- unique(names(x)[duplicated(names(x))])
+  if (length(duplicates)) cli::cli_abort("Duplicated analysis fields: {duplicates}.", call = call)
+
+  return(x)
+}
+
+#' @export
+print.omop_sap_analysis <- function(x, ...) {
+  cli_title("OMOP Analyses")
+  if (!length(x)) {
+    cli::cli_inform(c(i = "{.emph No analyses included in this study.}"))
+  }
+  for (name in names(x)) {
+    type <- x[[name]]$analysis_type
+    cli::cli_inform(c("*" = "{.strong {name}}: {type}"))
+  }
+
+  invisible(x)
+}
+
+#' @export
+`c.omop_sap_analysis` <- function(...) {
+  analyses <- unname(list(...)) |>
+    purrr::map(unclass) |>
+    purrr::list_flatten(name_repair = "minimal")
+
+  return(newSapAnalysis(analyses))
+}
+
+#' @export
+`[[<-.omop_sap_analysis` <- function(x, i, value) {
+  omopgenerics::assertCharacter(i, length = 1, minNumCharacter = 1)
+  if (inherits(value, "omop_sap_analysis")) {
+    if (length(value) != 1L) cli::cli_abort("Only one analysis can be assigned at a time.")
+    value <- value[[1]]
+  }
+  analyses <- unclass(x)
+  analyses[[i]] <- value
+
+  return(newSapAnalysis(analyses))
+}
+
+#' @export
+`$<-.omop_sap_analysis` <- function(x, i, value) {
+  x[[i]] <- value
+  return(x)
+}
+
+#' @export
+`[<-.omop_sap_analysis` <- function(x, i, value) {
+  cli::cli_abort("Use `$` or `[[` to edit individual analyses.")
 }

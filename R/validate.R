@@ -37,7 +37,10 @@ validateInput <- function(x, component, call = parent.frame(), section = NULL,
   if (length(missing)) {
     label <- if (outer) "Missing section" else if (!is.null(section)) "Missing field" else "Missing compulsory fields"
     message <- c(x = "{label} in {.cls {component}}: {missing}.")
-    families <- c(omop_sap_base_cohort = "cohort", omop_sap_cohort_inclusion = "cohort_inclusion")
+    families <- c(
+      omop_sap_base_cohort = "cohort", omop_sap_cohort_inclusion = "cohort_inclusion",
+      omop_sap_analysis = "analysis"
+    )
     if (!is.null(typeId) && component %in% names(families)) {
       missingArguments <- gsub("_([a-z])", "\\U\\1", missing, perl = TRUE)
       hint <- paste0('sapTypeInfo("', families[[component]], '", "', typeId, '")')
@@ -111,6 +114,8 @@ validateObject <- function(x,
   if (nrow(field) != 1L) {
     cli::cli_abort("Argument {.arg {argument}} is defined more than once for {.cls {component}}.", call = call)
   }
+  nullable <- "default" %in% names(field) && identical(field$default[[1]], "NULL")
+  if (nullable && is.null(x)) return(NULL)
   optional <- "required" %in% names(field) && !field$required[[1]]
   if (optional && (is.null(x) || (is.character(x) && length(x) == 1L && is.na(x)))) return(NA_character_)
   if (is.null(x)) cli::cli_abort("{.arg {argument}} must not be NULL.", call = call)
@@ -145,10 +150,18 @@ validationFunction <- function(type, call = parent.frame()) {
     cohort_inclusions = validateCohortInclusions,
     cohort_type = validateCohortType,
     cohort_inclusion_type = validateCohortInclusionType,
+    analysis_type = validateAnalysisType,
     interval = validateInterval,
     intervals = validateIntervals,
     positive_integer = validatePositiveInteger,
+    integer = validateInteger,
     logical1 = validateLogical1,
+    date = validateDate,
+    strata = validateStrata,
+    time_interval = validateTimeInterval,
+    prevalence_interval = validatePrevalenceInterval,
+    time_point = validateTimePoint,
+    level = validateLevel,
     sex = validateSex,
     sex1 = validateSex1,
     cohort_exit = validateCohortExit,
@@ -161,8 +174,6 @@ validationFunction <- function(type, call = parent.frame()) {
     date_range = validateDateRange,
     omop_tables = validateOmopTables,
     omop_type_concept_ids = validateOmopTypeConceptIds,
-    id = validateId,
-    id_vector = validateCharacter,
     type_id = validateCharacter1,
     character_vector = validateCharacter,
     object = validateNamedList
@@ -218,7 +229,13 @@ validateCohortType <- function(x, nm, call, version) {
 validateCohortInclusionType <- function(x, nm, call, version) {
   omopgenerics::assertChoice(x, schemaTypes("cohort_inclusion", version = version), length = 1, nm = nm, call = call)
 }
-validateAnalyses <- function(x, nm, call, version) omopgenerics::assertList(x, nm = nm, call = call)
+validateAnalyses <- function(x, nm, call, version) {
+  if (inherits(x, "omop_sap_analysis")) return(x)
+  return(newSapAnalysis(x, sapSchemaVersion = version))
+}
+validateAnalysisType <- function(x, nm, call, version) {
+  omopgenerics::assertChoice(x, schemaTypes("analysis", version = version), length = 1, nm = nm, call = call)
+}
 validateCodelistType <- function(x, nm, call, version) {
   omopgenerics::assertChoice(x, schemaTypes("codelist", version = version), length = 1, nm = nm, call = call)
 }
@@ -237,10 +254,6 @@ validateSourceNames <- function(x, nm, call) {
 validateNamedList <- function(x, nm, call) {
   omopgenerics::assertList(x, named = TRUE, na = TRUE, nm = nm, call = call)
 }
-validateId <- function(x, nm, call) {
-  omopgenerics::assertCharacter(x, length = 1, minNumCharacter = 1, nm = nm, call = call)
-}
-
 validateSapArgument <- function(sap, call = parent.frame()) {
   if (!inherits(sap, "omop_sap")) {
     cli::cli_abort(c(x = "`sap` must be an `omop_sap` object.",
@@ -284,6 +297,36 @@ validateIntervals <- function(x, nm, call) {
 }
 validatePositiveInteger <- function(x, nm, call) {
   omopgenerics::assertNumeric(x, min = 0, integerish = TRUE, length = 1, nm = nm, call = call)
+}
+validateInteger <- function(x, nm, call) {
+  omopgenerics::assertNumeric(x, integerish = TRUE, length = 1, nm = nm, call = call)
+}
+validateDate <- function(x, nm, call) {
+  if (is.character(x)) x <- tryCatch(as.Date(x), error = function(e) NULL)
+  if (!inherits(x, "Date") || length(x) != 1L || anyNA(x) || !is.finite(as.numeric(x))) {
+    cli::cli_abort("{.arg {nm}} must be one valid date.", call = call)
+  }
+  return(x)
+}
+validateStrata <- function(x, nm, call) {
+  omopgenerics::assertList(x, nm = nm, call = call)
+  return(purrr::map(x, function(columns) {
+    omopgenerics::assertCharacter(columns, empty = FALSE, minNumCharacter = 1, nm = nm, call = call)
+  }))
+}
+validateTimeInterval <- function(x, nm, call) {
+  omopgenerics::assertChoice(
+    x, c("weeks", "months", "quarters", "years", "overall"), length = 1, nm = nm, call = call
+  )
+}
+validatePrevalenceInterval <- function(x, nm, call) {
+  omopgenerics::assertChoice(x, c("weeks", "months", "quarters", "years"), length = 1, nm = nm, call = call)
+}
+validateTimePoint <- function(x, nm, call) {
+  omopgenerics::assertChoice(x, c("start", "middle", "end"), length = 1, nm = nm, call = call)
+}
+validateLevel <- function(x, nm, call) {
+  omopgenerics::assertChoice(x, c("person", "record"), length = 1, nm = nm, call = call)
 }
 validateLogical1 <- function(x, nm, call) {
   omopgenerics::assertLogical(x, length = 1, nm = nm, call = call)
