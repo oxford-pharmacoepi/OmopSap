@@ -13,7 +13,7 @@ codelist/
 sampleStudy/
 docs
 
-# The app writes working SAPs here; sample SAPs live in tests/testthat/fixtures/.
+# The app writes working SAPs here.
 inst/app/output/
 
 # R CMD build/check artefacts

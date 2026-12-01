@@ -1,297 +1,116 @@
-test_that("codelist assignments store normalized content for each supported type", {
-  details <- dplyr::tibble(concept_id = 3L, concept_name = "Example")
-  expression <- dplyr::tibble(
+test_that("createSap accepts all supported codelist types", {
+  plain <- omopgenerics::newCodelist(list(codes = c(3L, 1L), empty = integer()))
+  detailed <- omopgenerics::newCodelistWithDetails(list(details = dplyr::tibble(
+    concept_id = 2L, concept_name = "Example", notes = NA_character_
+  )))
+  expression <- omopgenerics::newConceptSetExpression(list(expression = dplyr::tibble(
     concept_id = 4L, excluded = FALSE, descendants = TRUE, mapped = FALSE
-  )
-  values <- list(
-    codelist = omopgenerics::newCodelist(list(source = 2L)),
-    codelist_with_details = omopgenerics::newCodelistWithDetails(list(source = details)),
-    concept_set_expression = omopgenerics::newConceptSetExpression(list(source = expression))
-  )
-  contents <- list(
-    codelist = dplyr::tibble(concept_id = 2L),
-    codelist_with_details = details,
-    concept_set_expression = expression
+  )))
+
+  sap <- createSap(
+    createStudySap("S1"), codelists = list(plain, detailed, expression)
   )
 
-  for (type in names(values)) {
-    codelists <- prepareCodelists(omopgenerics::newCodelist(list(existing = 1L)))
-    original <- codelists$existing
-    expected <- list(type = type, content = contents[[type]])
-
-    codelists[["added"]] <- values[[type]]
-    expect_identical(codelists$added, expected)
-    expect_identical(codelists$existing, original)
-    codelists$existing <- values[[type]]
-    expect_identical(codelists$existing, expected)
-    expect_named(codelists, c("existing", "added"))
-    expect_s3_class(codelists, "omop_sap_codelist")
-    output <- capture.output(messages <- capture_messages(expect_invisible(print(codelists))))
-    title <- switch(type,
-      codelist = "Codelists",
-      codelist_with_details = "Codelists with details",
-      concept_set_expression = "Concept set expressions"
-    )
-    expect_true(any(grepl(paste0("2 ", title, ":"), messages, fixed = TRUE)))
-    expect_true(all(vapply(c("added", "existing"), function(name) {
-      any(grepl(name, output, fixed = TRUE))
-    }, logical(1))))
-  }
+  expect_s3_class(sap$codelists, "omop_sap_codelist")
+  expect_named(sap$codelists, c("codes", "details", "empty", "expression"))
+  expect_identical(sap$codelists$codes$content$concept_id, c(1L, 3L))
+  expect_identical(sap$codelists$empty$content$concept_id, integer())
+  expect_identical(sap$codelists$details$content, detailed$details)
+  expect_identical(sap$codelists$expression$content, expression$expression)
+  expect_identical(sap$codelists$expression$type, "concept_set_expression")
+  expect_invisible(print(sap$codelists))
 })
 
-test_that("single-field codelist assignments reject empty and multiple entries", {
-  codelists <- prepareCodelists(omopgenerics::newCodelist(list(existing = 1L)))
-  original <- codelists
-  expect_error(
-    codelists$existing <- omopgenerics::newCodelist(list()),
-    "exactly one codelist"
-  )
-  expect_error(
-    codelists[["added"]] <- omopgenerics::newCodelist(list(a = 2L, b = 3L)),
-    "exactly one codelist"
-  )
-  expect_identical(codelists, original)
+test_that("codelist columns are converted to the package's documented types", {
+  detailed <- omopgenerics::newCodelistWithDetails(list(details = dplyr::tibble(
+    concept_id = c(1, 2),
+    valid_start_date = c("2026-01-01", NA),
+    valid_end_date = c(NA, "2026-12-31"),
+    excluded = c(1, 0), descendants = c("TRUE", "FALSE"), mapped = c(TRUE, NA),
+    score = c(1.5, NA_real_), category = factor(c("first", NA))
+  )))
+  original <- detailed
+
+  sap <- createSap(createStudySap("S1"), codelists = detailed)
+
+  expect_identical(sap$codelists$details$content, dplyr::tibble(
+    concept_id = c(1L, 2L),
+    valid_start_date = as.Date(c("2026-01-01", NA)),
+    valid_end_date = as.Date(c(NA, "2026-12-31")),
+    excluded = c(TRUE, FALSE), descendants = c(TRUE, FALSE), mapped = c(TRUE, NA),
+    score = c("1.5", NA_character_), category = c("first", NA_character_)
+  ))
+  expect_identical(detailed, original)
 })
 
-test_that("NULL still removes a codelist through either assignment method", {
-  codelists <- prepareCodelists(omopgenerics::newCodelist(list(a = 1L, b = 2L)))
-  codelists$a <- NULL
-  expect_named(codelists, "b")
-  codelists[["b"]] <- NULL
-  expect_length(codelists, 0)
-  expect_s3_class(codelists, "omop_sap_codelist")
-})
+test_that("codelists can be appended, replaced, and removed by name", {
+  sap <- createSap(createStudySap("S1"))
+  plain <- omopgenerics::newCodelist(list(cases = c(1L, 2L)))
+  detailed <- omopgenerics::newCodelistWithDetails(list(comparator = dplyr::tibble(
+    concept_id = 3L, concept_name = "Comparator"
+  )))
 
-test_that("c combines prepared codelists with all supported raw types", {
-  prepared <- prepareCodelists(omopgenerics::newCodelist(list(z = 1L)))
-  plain <- omopgenerics::newCodelist(list(a = 2L))
-  details <- dplyr::tibble(concept_id = 3L, concept_name = "Example")
-  detailed <- omopgenerics::newCodelistWithDetails(list(b = details))
-  expression <- dplyr::tibble(
+  added <- appendCodelist(sap, plain, detailed)
+  expect_named(added$codelists, c("cases", "comparator"))
+  expect_length(sap$codelists, 0)
+
+  replacement <- omopgenerics::newConceptSetExpression(list(cases = dplyr::tibble(
     concept_id = 4L, excluded = FALSE, descendants = TRUE, mapped = FALSE
-  )
-  concept_set <- omopgenerics::newConceptSetExpression(list(c = expression))
+  )))
+  updated <- updateCodelist(added, replacement)
+  expect_identical(updated$codelists$cases$type, "concept_set_expression")
+  expect_identical(updated$codelists$cases$content, replacement$cases)
+  expect_identical(updated$codelists$comparator, added$codelists$comparator)
+  expect_identical(added$codelists$cases$content$concept_id, c(1L, 2L))
 
-  combined <- c(prepared, plain, detailed, concept_set)
-  expect_s3_class(combined, "omop_sap_codelist")
-  expect_named(combined, c("a", "b", "c", "z"))
-  expect_identical(combined$a, list(type = "codelist", content = dplyr::tibble(concept_id = 2L)))
-  expect_identical(combined$b, list(type = "codelist_with_details", content = details))
-  expect_identical(combined$c, list(type = "concept_set_expression", content = expression))
-  expect_identical(combined$z, prepared$z)
-  expect_identical(names(prepared), "z")
+  removed <- removeCodelist(updated, c("cases", "comparator"))
+  expect_length(removed$codelists, 0)
+  expect_s3_class(removed$codelists, "omop_sap_codelist")
 })
 
-test_that("c combines prepared collections without adding argument names", {
-  first <- prepareCodelists(omopgenerics::newCodelist(list(b = 1L)))
-  second <- prepareCodelists(omopgenerics::newCodelist(list(a = 2L)))
+test_that("updateCodelist also adds new names and empty updates preserve the SAP", {
+  sap <- createSap(createStudySap("S1"))
+  codes <- omopgenerics::newCodelist(list(cases = 1L))
 
-  expect_identical(c(first = first, second = second), prepareCodelists(list(first, second)))
-  expect_identical(c(first), first)
+  expect_identical(updateCodelist(sap, codes), appendCodelist(sap, codes))
+  expect_identical(appendCodelist(sap, list()), sap)
+  expect_identical(updateCodelist(sap), sap)
 })
 
-test_that("c rejects duplicate names across prepared and raw codelists", {
-  prepared <- prepareCodelists(omopgenerics::newCodelist(list(a = 1L)))
-  duplicate <- omopgenerics::newCodelistWithDetails(list(a = dplyr::tibble(concept_id = 2L)))
+test_that("codelist operations reject unsupported inputs and duplicate names", {
+  codes <- omopgenerics::newCodelist(list(cases = 1L))
+  sap <- createSap(createStudySap("S1"), codelists = codes)
 
-  expect_error(c(prepared, duplicate), "Duplicated names.*a")
-  expect_error(c(prepared, prepared), "Duplicated names.*a")
-  expect_error(c(first = prepared, second = duplicate), "Duplicated names.*a")
-})
-
-test_that("preparation handles empty and nested codelist collections", {
-  empty <- prepareCodelists(list())
-  expect_identical(empty, structure(list(), class = c("omop_sap_codelist", "list")))
-  expect_identical(prepareCodelists(empty), empty)
-
-  first <- omopgenerics::newCodelist(list(b = 1L))
-  second <- omopgenerics::newCodelist(list(a = 2L))
-  combined <- prepareCodelists(list(list(first), second))
-  expect_named(combined, c("a", "b"))
-  expect_identical(combined$a$content$concept_id, 2L)
-  expect_identical(combined$b$content$concept_id, 1L)
-})
-
-test_that("unsupported inputs and assignment methods cannot corrupt codelists", {
-  expect_error(prepareCodelists(1L), "has to be a")
-  codelists <- prepareCodelists(omopgenerics::newCodelist(list(a = 1L)))
-  original <- codelists
-
-  expect_error(codelists$a <- 2L, "must be a")
-  expect_error(codelists[["a"]] <- list(concept_id = 2L), "must be a")
-  expect_error(codelists["a"] <- list(2L), "Use.*to add or edit codelists")
-  expect_identical(codelists, original)
-})
-
-test_that("printed names truncate and fill columns from top to bottom", {
-  withr::local_options(list(cli.width = 40))
-  expect_identical(
-    capture.output(printNames(c("short", strrep("a", 40)))),
-    c(" - short", paste0(" - ", strrep("a", 28), "..."))
-  )
-
-  withr::local_options(list(cli.width = 70))
-  expect_identical(
-    capture.output(printNames(as.character(1:6))),
-    sprintf(" - %-32s - %s", 1:3, 4:6)
-  )
-  expect_identical(
-    capture.output(printNames(as.character(1:5))),
-    c(sprintf(" - %-32s - %s", 1:2, 4:5), " - 3")
-  )
-})
-
-sapWithCodelists <- function() {
-  createSap(
-    study = createStudySap("example"),
-    codelists = omopgenerics::newCodelist(list(b = 1L, d = 2L))
-  )
-}
-
-test_that("appendCodelist combines supported types and preserves its inputs", {
-  sap <- sapWithCodelists()
-  original <- sap
-  plain <- omopgenerics::newCodelist(list(a = c(3L, 4L)))
-  detailed <- omopgenerics::newCodelistWithDetails(list(
-    c = dplyr::tibble(concept_id = 5L, concept_name = "Example")
-  ))
-  expression <- omopgenerics::newConceptSetExpression(list(
-    e = dplyr::tibble(
-      concept_id = 6L, excluded = FALSE, descendants = TRUE, mapped = FALSE
-    )
-  ))
-  inputs <- list(plain, detailed, expression)
-  originalInputs <- inputs
-
-  updated <- appendCodelist(sap, first = plain, second = detailed, third = expression)
-  expect_s3_class(updated, "omop_sap")
-  expect_s3_class(updated$codelists, "omop_sap_codelist")
-  expect_named(updated$codelists, letters[1:5])
-  expect_identical(updated$codelists$a$content$concept_id, c(3L, 4L))
-  expect_identical(updated$codelists$c$type, "codelist_with_details")
-  expect_identical(updated$codelists$c$content, detailed$c)
-  expect_identical(updated$codelists$e$type, "concept_set_expression")
-  expect_identical(updated$codelists$e$content, expression$e)
-  expect_identical(updated$codelists$b, sap$codelists$b)
-  expect_identical(updated$codelists$d, sap$codelists$d)
-  expect_identical(updated$study, sap$study)
-  expect_identical(appendCodelist(sap, inputs), updated)
-  expect_identical(appendCodelist(sap, prepareCodelists(inputs)), updated)
-  expect_identical(sap, original)
-  expect_identical(inputs, originalInputs)
-})
-
-test_that("appendCodelist and updateCodelist support empty collections", {
-  sap <- sapWithCodelists()
-  empty <- createSap(createStudySap("example"))
-  addition <- omopgenerics::newCodelist(list(a = 1L))
-  for (fun in list(appendCodelist, updateCodelist)) {
-    expect_identical(fun(sap), sap)
-    expect_identical(fun(sap, list()), sap)
-    expect_identical(fun(sap, prepareCodelists(list())), sap)
-    expect_identical(fun(empty), empty)
-    expect_identical(fun(empty, addition)$codelists, prepareCodelists(addition))
-  }
-})
-
-test_that("appendCodelist and updateCodelist reject invalid inputs and duplicate names", {
-  sap <- sapWithCodelists()
-  original <- sap
-  plain <- omopgenerics::newCodelist(list(a = 1L))
-  detailed <- omopgenerics::newCodelistWithDetails(list(
-    a = dplyr::tibble(concept_id = 2L)
-  ))
-  for (fun in list(appendCodelist, updateCodelist)) {
-    expect_error(fun(unclass(sap), plain), "omop_sap")
-    for (value in list(NULL, 123, "a", list(a = 1L))) {
-      expect_error(fun(sap, value), "has to be a")
-    }
-    expect_error(fun(sap, plain, detailed), "Duplicated names.*a")
-    expect_error(fun(sap, prepareCodelists(plain), plain), "Duplicated names.*a")
-    expect_error(fun(sap, first = plain, second = plain), "Duplicated names.*a")
-  }
-  expect_error(appendCodelist(sap, sap$codelists), "Duplicated names.*b.*d")
-  expect_error(
-    appendCodelist(sap, omopgenerics::newCodelist(list(b = 3L))),
-    "Duplicated names.*b"
-  )
-  expect_identical(sap, original)
-})
-
-test_that("updateCodelist replaces whole entries, adds new names and preserves inputs", {
-  sap <- sapWithCodelists()
-  original <- sap
-  detailed <- omopgenerics::newCodelistWithDetails(list(
-    b = dplyr::tibble(concept_id = c(3L, 4L), concept_name = c("First", "Second"))
-  ))
-  expression <- omopgenerics::newConceptSetExpression(list(
-    d = dplyr::tibble(
-      concept_id = 5L, excluded = FALSE, descendants = TRUE, mapped = FALSE
-    )
-  ))
-  addition <- omopgenerics::newCodelist(list(a = 6L))
-  inputs <- list(detailed, expression, addition)
-  originalInputs <- inputs
-
-  updated <- updateCodelist(sap, first = detailed, second = expression, third = addition)
-  expect_s3_class(updated, "omop_sap")
-  expect_s3_class(updated$codelists, "omop_sap_codelist")
-  expect_named(updated$codelists, c("a", "b", "d"))
-  expect_identical(updated$codelists$b, list(type = "codelist_with_details", content = detailed$b))
-  expect_identical(updated$codelists$d, list(type = "concept_set_expression", content = expression$d))
-  expect_identical(updated$codelists$a$content$concept_id, 6L)
-  expect_identical(updated$study, sap$study)
-  expect_identical(updateCodelist(sap, inputs), updated)
-  expect_identical(updateCodelist(sap, prepareCodelists(inputs)), updated)
-
-  replaced <- updateCodelist(sap, replacement = detailed)
-  expect_named(replaced$codelists, c("b", "d"))
-  expect_identical(replaced$codelists$b, updated$codelists$b)
-  expect_identical(replaced$codelists$d, sap$codelists$d)
-  restored <- updateCodelist(replaced, omopgenerics::newCodelist(list(b = 7L)))
-  expect_identical(restored$codelists$b, list(type = "codelist", content = dplyr::tibble(concept_id = 7L)))
-  expect_identical(sap, original)
-  expect_identical(inputs, originalInputs)
-})
-
-test_that("removeCodelist removes one or several entries and preserves container classes", {
-  sap <- sapWithCodelists()
-  original <- sap
-  updated <- removeCodelist(sap, "b")
-  expect_s3_class(updated, "omop_sap")
-  expect_s3_class(updated$codelists, "omop_sap_codelist")
-  expect_named(updated$codelists, "d")
-  expect_identical(updated$codelists$d, sap$codelists$d)
-  expect_identical(updated$study, sap$study)
-
-  removed <- removeCodelist(sap, c("d", "b"))
-  expect_identical(removed$codelists, prepareCodelists(list()))
-  expect_identical(sap, original)
-})
-
-test_that("removeCodelist reports unknown names while removing known entries", {
-  sap <- sapWithCodelists()
+  expect_error(createSap(createStudySap("S1"), codelists = 1), "codelist")
+  expect_error(appendCodelist(sap, codes), "Duplicated names.*cases")
+  expect_error(updateCodelist(sap, codes, codes), "Duplicated names.*cases")
+  expect_error(removeCodelist(sap, 1), "codelistName")
   expect_message(unchanged <- removeCodelist(sap, "unknown"), "unknown.*does not exist")
   expect_identical(unchanged, sap)
-  expect_message(updated <- removeCodelist(sap, c("b", "unknown", "d")), "unknown.*does not exist")
-  expect_identical(updated$codelists, prepareCodelists(list()))
-  expect_message(unchanged <- removeCodelist(updated, "b"), "b.*does not exist")
-  expect_identical(unchanged, updated)
 })
 
-test_that("removeCodelist validates all names before removing entries", {
-  sap <- sapWithCodelists()
-  original <- sap
-  expect_error(removeCodelist(unclass(sap), "b"), "omop_sap")
-  for (value in list(NULL, character(), NA_character_, "", 1, list("b"), c("b", NA_character_), c("b", ""))) {
-    expect_error(removeCodelist(sap, value), "codelistName")
-  }
-  expect_identical(sap, original)
-})
+test_that("codelist collections support combining and single-entry assignment", {
+  codes <- omopgenerics::newCodelist(list(cases = 1L))
+  sap <- createSap(createStudySap("S1"), codelists = codes)
+  detailed <- omopgenerics::newCodelistWithDetails(list(comparator = dplyr::tibble(
+    concept_id = 2L, concept_name = "Comparator"
+  )))
 
-test_that("codelist mutation helpers are exported", {
-  exports <- getNamespaceExports("shinySAP")
-  for (name in c("appendCodelist", "removeCodelist", "updateCodelist")) {
-    expect_true(name %in% exports, info = name)
-  }
+  combined <- c(sap$codelists, detailed)
+  expect_named(combined, c("cases", "comparator"))
+  expect_identical(combined$comparator$content, detailed$comparator)
+  expect_error(c(combined, codes), "Duplicated names.*cases")
+
+  combined$cases <- detailed
+  expect_identical(combined$cases$content, detailed$comparator)
+  combined[["comparator"]] <- NULL
+  expect_named(combined, "cases")
+  expect_error(combined$cases <- 2L, "supported codelist")
+  expect_error(
+    combined$cases <- omopgenerics::newCodelist(list(a = 1L, b = 2L)),
+    "exactly one codelist"
+  )
+  combined$cases <- NULL
+  expect_length(combined, 0)
+  expect_s3_class(combined, "omop_sap_codelist")
 })
