@@ -4,10 +4,14 @@
 \alias{importSap}
 \title{Import a SAP from a JSON file}
 \usage{
-importSap(file)
+importSap(file, validation = "message")
 }
 \arguments{
 \item{file}{Path to a JSON file written by \code{\link[=exportSap]{exportSap()}}.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 An \code{omop_sap} object. Its components are reconstructed and validated

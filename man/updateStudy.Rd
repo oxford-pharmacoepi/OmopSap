@@ -4,7 +4,7 @@
 \alias{updateStudy}
 \title{Update the study metadata of a SAP}
 \usage{
-updateStudy(sap, field, value)
+updateStudy(sap, field, value, validation = "none")
 }
 \arguments{
 \item{sap}{A \code{omop_sap} object.}
@@ -16,6 +16,10 @@ and \code{description}).}
 \code{\link[=newStudySap]{newStudySap()}}. Character vectors for \code{title} and \code{description} are
 collapsed with newlines. Reset these fields with \code{"─"}, or clear authors
 with \code{character()}. Values cannot contain \code{NULL} or \code{NA}.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The updated \code{omop_sap} object. The input object is unchanged.

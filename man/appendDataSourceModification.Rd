@@ -4,7 +4,7 @@
 \alias{appendDataSourceModification}
 \title{Append data source modifications to a SAP}
 \usage{
-appendDataSourceModification(sap, dataSourceModifications)
+appendDataSourceModification(sap, dataSourceModifications, validation = "none")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
@@ -12,6 +12,10 @@ appendDataSourceModification(sap, dataSourceModifications)
 \item{dataSourceModifications}{An \code{omop_sap_data_source_modification}
 collection created with \code{\link[=createSapDataSourceModification]{createSapDataSourceModification()}} or
 \code{\link[=newSapDataSourceModification]{newSapDataSourceModification()}}. It may contain zero, one, or more steps.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The updated \code{omop_sap} object. The input objects are unchanged.

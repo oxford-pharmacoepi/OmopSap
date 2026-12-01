@@ -4,7 +4,7 @@
 \alias{updateCohortInclusion}
 \title{Update a cohort inclusion criterion by position}
 \usage{
-updateCohortInclusion(sap, cohortName, inclusionId, ...)
+updateCohortInclusion(sap, cohortName, inclusionId, ..., validation = "none")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
@@ -17,6 +17,10 @@ existing criterion in the cohort.}
 \item{...}{Named fields to change, in camel case or snake case. Unspecified
 fields are retained. When changing \code{inclusionType}, old parameters are
 discarded and all parameters required by the new type must be supplied.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The updated \code{omop_sap} object.

@@ -9,14 +9,15 @@ checkSap(sap, validation = "message")
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
 
-\item{validation}{How to report problems: \code{"silent"} returns them without
-output, \code{"message"} displays them, \code{"warning"} warns, and \code{"error"} stops if
-any problems are found.}
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 Invisibly, a tibble with \code{path} and \code{message}, containing one row for
 each missing reference. A SAP without missing references returns zero rows
-with the same columns.
+with the same columns. With \code{validation = "none"}, reference checks are
+skipped and an empty tibble is returned.
 }
 \description{
 Check that referenced data sources, cohorts, and codelists are defined in the
@@ -37,7 +38,7 @@ library(shinySAP)
 sap <- createSap(
   study = createStudySap("EUPAS00000000"),
   cohorts = createSapCohort("cases", "concept", conceptSet = "diabetes"),
-  validate = FALSE
+  validation = "none"
 )
 checkSap(sap)
 

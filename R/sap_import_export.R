@@ -1,6 +1,7 @@
 #' Import a SAP from a JSON file
 #'
 #' @param file Path to a JSON file written by [exportSap()].
+#' @inheritParams validateSap
 #'
 #' @return An `omop_sap` object. Its components are reconstructed and validated
 #'   using the schema version stored in the file.
@@ -21,7 +22,7 @@
 #' importedSap <- importSap(file)
 #' importedSap
 #'
-importSap <- function(file) {
+importSap <- function(file, validation = "message") {
   omopgenerics::assertCharacter(file, length = 1, minNumCharacter = 1)
   if (!file.exists(file) || dir.exists(file)) {
     cli::cli_abort("File does not exist or is not a regular file: {.path {file}}.")
@@ -35,7 +36,7 @@ importSap <- function(file) {
   sap <- sapFromJson(txt)
 
   # validate sap
-  sap <- newSap(sap, sapSchemaVersion = sap$sap_schema_version)
+  sap <- newSap(sap, sapSchemaVersion = sap$sap_schema_version, validation = validation)
 
   return(sap)
 }
@@ -45,6 +46,7 @@ importSap <- function(file) {
 #' @param sap An `omop_sap` object.
 #' @param path Directory in which to save the file. Missing directories are
 #'   created, including parent directories.
+#' @inheritParams validateSap
 #'
 #' @return The file path, invisibly. The file is named
 #'   `sap_<study_id>_<version>.json`, with dots in the version replaced by dashes.
@@ -68,9 +70,10 @@ importSap <- function(file) {
 #' importedSap
 #'
 exportSap <- function(sap,
-                      path = getwd()) {
+                      path = getwd(),
+                      validation = "none") {
   # input validation
-  sap <- validateSapArgument(sap)
+  sap <- validateSap(sap, validation = validation)
   path <- validateDirectory(path)
 
   # path

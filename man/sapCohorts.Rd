@@ -13,11 +13,11 @@ newSapCohort(x, sapSchemaVersion = currentSapSchemaVersion())
 
 createSapCohort(cohortName, cohortType, inclusions = list(), ...)
 
-updateCohort(sap, cohortName, ...)
+updateCohort(sap, cohortName, ..., validation = "none")
 
-appendCohort(sap, cohorts)
+appendCohort(sap, cohorts, validation = "none")
 
-removeCohort(sap, cohortName)
+removeCohort(sap, cohortName, validation = "none")
 }
 \arguments{
 \item{x}{A named list of cohorts or an \code{omop_sap_cohort} collection. Each
@@ -44,6 +44,10 @@ previous base parameters; supply all parameters required by the new type.
 Updates can also replace \code{inclusions}.}
 
 \item{sap}{An \code{omop_sap} object.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 
 \item{cohorts}{A cohort collection created with \code{\link[=createSapCohort]{createSapCohort()}}.}
 }

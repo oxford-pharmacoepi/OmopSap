@@ -4,13 +4,17 @@
 \alias{exportSap}
 \title{Export a SAP to a JSON file}
 \usage{
-exportSap(sap, path = getwd())
+exportSap(sap, path = getwd(), validation = "none")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
 
 \item{path}{Directory in which to save the file. Missing directories are
 created, including parent directories.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The file path, invisibly. The file is named

@@ -4,7 +4,7 @@
 \alias{newSap}
 \title{Create a structured Statistical Analysis Plan}
 \usage{
-newSap(x, sapSchemaVersion = currentSapSchemaVersion(), validate = TRUE)
+newSap(x, sapSchemaVersion = currentSapSchemaVersion(), validation = "message")
 }
 \arguments{
 \item{x}{A named R list containing the SAP fields.}
@@ -13,7 +13,9 @@ newSap(x, sapSchemaVersion = currentSapSchemaVersion(), validate = TRUE)
 \code{supportedSapSchemaVersions()}. Current recommended version:
 "0.1.0".}
 
-\item{validate}{Whether to validate the complete SAP before returning it.}
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 An object of class \code{omop_sap}.

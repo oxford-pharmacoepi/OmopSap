@@ -4,7 +4,7 @@
 \alias{updateDataSourceModification}
 \title{Update a SAP data source modification by position}
 \usage{
-updateDataSourceModification(sap, modificationId, ...)
+updateDataSourceModification(sap, modificationId, ..., validation = "none")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
@@ -17,6 +17,10 @@ type-specific parameters accepted by \code{\link[=createSapDataSourceModificatio
 Snake case field names are also accepted. Unspecified fields are retained.
 When changing type, old type-specific parameters are discarded and all
 parameters required by the new type must be supplied.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The updated \code{omop_sap} object. The input object is unchanged.

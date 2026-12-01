@@ -104,6 +104,7 @@ createCohortInclusion <- function(inclusionType, ...) {
 #' @param ... Named fields to change, in camel case or snake case. Unspecified
 #'   fields are retained. When changing `inclusionType`, old parameters are
 #'   discarded and all parameters required by the new type must be supplied.
+#' @inheritParams validateSap
 #'
 #' @return The updated `omop_sap` object.
 #' @seealso [appendCohortInclusion()], [removeCohortInclusion()]
@@ -121,12 +122,12 @@ createCohortInclusion <- function(inclusionType, ...) {
 #'   updateCohortInclusion("deaths", 1, sex = "Male")
 #' sap$cohorts$deaths$inclusions
 #'
-updateCohortInclusion <- function(sap, cohortName, inclusionId, ...) {
+updateCohortInclusion <- function(sap, cohortName, inclusionId, ..., validation = "none") {
   cohort <- cohortByName(sap, cohortName)
   inclusions <- unclass(cohort$inclusions)
   inclusionId <- validateInclusionPositions(inclusionId, length(inclusions))
   changes <- cohortArguments(list(...))
-  if (!length(changes)) return(sap)
+  if (!length(changes)) return(validateSap(sap, validation = validation))
 
   # keep existing parameters unless the type changes
   inclusion <- inclusions[[inclusionId]]
@@ -141,7 +142,7 @@ updateCohortInclusion <- function(sap, cohortName, inclusionId, ...) {
   cohort$inclusions <- inclusions
   sap$cohorts[[cohortName]] <- cohort
 
-  return(sap)
+  return(validateSap(sap, validation = validation))
 }
 
 #' Append inclusion criteria to a cohort
@@ -155,6 +156,7 @@ updateCohortInclusion <- function(sap, cohortName, inclusionId, ...) {
 #' @param cohortName Name of an existing cohort in the SAP.
 #' @param inclusions An `omop_sap_cohort_inclusion` collection created with
 #'   [createCohortInclusion()] or [newCohortInclusion()].
+#' @inheritParams validateSap
 #'
 #' @details
 #' Criteria are appended in their supplied order. Repeated criteria are retained.
@@ -177,7 +179,7 @@ updateCohortInclusion <- function(sap, cohortName, inclusionId, ...) {
 #'   ))
 #' sap$cohorts$deaths$inclusions
 #'
-appendCohortInclusion <- function(sap, cohortName, inclusions) {
+appendCohortInclusion <- function(sap, cohortName, inclusions, validation = "none") {
   cohort <- cohortByName(sap, cohortName)
   if (!inherits(inclusions, "omop_sap_cohort_inclusion")) {
     cli::cli_abort(c(
@@ -185,12 +187,12 @@ appendCohortInclusion <- function(sap, cohortName, inclusions) {
       i = "Use {.fun createCohortInclusion} to create inclusion criteria."
     ))
   }
-  if (!length(inclusions)) return(sap)
+  if (!length(inclusions)) return(validateSap(sap, validation = validation))
 
   cohort$inclusions <- c(unclass(cohort$inclusions), unclass(inclusions))
   sap$cohorts[[cohortName]] <- cohort
 
-  return(sap)
+  return(validateSap(sap, validation = validation))
 }
 
 #' Remove cohort inclusion criteria by position
@@ -204,6 +206,7 @@ appendCohortInclusion <- function(sap, cohortName, inclusions) {
 #' @param inclusionId One or more positive whole-number positions to remove.
 #'   Positions refer to the original collection; duplicates are removed once.
 #'   Unknown positions are reported and skipped.
+#' @inheritParams validateSap
 #'
 #' @details
 #' Remaining criteria keep their order and are numbered consecutively from one.
@@ -225,7 +228,7 @@ appendCohortInclusion <- function(sap, cohortName, inclusions) {
 #'   removeCohortInclusion("deaths", 1)
 #' sap$cohorts$deaths$inclusions
 #'
-removeCohortInclusion <- function(sap, cohortName, inclusionId) {
+removeCohortInclusion <- function(sap, cohortName, inclusionId, validation = "none") {
   cohort <- cohortByName(sap, cohortName)
   inclusionId <- validateInclusionPositions(inclusionId, multiple = TRUE)
   inclusions <- unclass(cohort$inclusions)
@@ -235,12 +238,12 @@ removeCohortInclusion <- function(sap, cohortName, inclusionId) {
     cli::cli_inform(c("!" = "Inclusion positions {missing} do not exist in cohort {.val {cohortName}}."))
   }
   present <- intersect(inclusionId, seq_along(inclusions))
-  if (!length(present)) return(sap)
+  if (!length(present)) return(validateSap(sap, validation = validation))
 
   cohort$inclusions <- inclusions[-present]
   sap$cohorts[[cohortName]] <- cohort
 
-  return(sap)
+  return(validateSap(sap, validation = validation))
 }
 
 validateCohortInclusion <- function(x, version, call = parent.frame()) {

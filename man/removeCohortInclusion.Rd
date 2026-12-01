@@ -4,7 +4,7 @@
 \alias{removeCohortInclusion}
 \title{Remove cohort inclusion criteria by position}
 \usage{
-removeCohortInclusion(sap, cohortName, inclusionId)
+removeCohortInclusion(sap, cohortName, inclusionId, validation = "none")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
@@ -14,6 +14,10 @@ removeCohortInclusion(sap, cohortName, inclusionId)
 \item{inclusionId}{One or more positive whole-number positions to remove.
 Positions refer to the original collection; duplicates are removed once.
 Unknown positions are reported and skipped.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The updated \code{omop_sap} object.

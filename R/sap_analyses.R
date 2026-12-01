@@ -28,6 +28,7 @@
 #'   supply all parameters required by the new type. Updates can also change
 #'   `dataSourceName`, which is retained when changing type unless supplied.
 #' @inheritParams sapSchemaVersionDoc
+#' @inheritParams validateSap
 #'
 #' @details
 #' Analysis parameters and their defaults are defined in `analysis.csv`.
@@ -117,12 +118,12 @@ createSapAnalysis <- function(analysisName,
 
 #' @rdname sapAnalyses
 #' @export
-updateAnalysis <- function(sap, analysisName, ...) {
+updateAnalysis <- function(sap, analysisName, ..., validation = "none") {
   validateSapArgument(sap)
   omopgenerics::assertChoice(analysisName, names(sap$analyses), length = 1, nm = "analysisName")
   analysis <- sap$analyses[[analysisName]]
   changes <- analysisArguments(list(...))
-  if (!length(changes)) return(sap)
+  if (!length(changes)) return(validateSap(sap, validation = validation))
 
   # keep existing parameters unless the analysis type changes
   if ("analysis_type" %in% names(changes) &&
@@ -132,12 +133,12 @@ updateAnalysis <- function(sap, analysisName, ...) {
   analysis[names(changes)] <- changes
   sap$analyses[[analysisName]] <- analysis
 
-  return(sap)
+  return(validateSap(sap, validation = validation))
 }
 
 #' @rdname sapAnalyses
 #' @export
-appendAnalysis <- function(sap, analyses) {
+appendAnalysis <- function(sap, analyses, validation = "none") {
   validateSapArgument(sap)
   if (!inherits(analyses, "omop_sap_analysis")) {
     cli::cli_abort(c(
@@ -145,16 +146,16 @@ appendAnalysis <- function(sap, analyses) {
       i = "Use {.fun createSapAnalysis} to create an analysis."
     ))
   }
-  if (!length(analyses)) return(sap)
+  if (!length(analyses)) return(validateSap(sap, validation = validation))
 
   sap$analyses <- c(unclass(sap$analyses), unclass(analyses))
 
-  return(sap)
+  return(validateSap(sap, validation = validation))
 }
 
 #' @rdname sapAnalyses
 #' @export
-removeAnalysis <- function(sap, analysisName) {
+removeAnalysis <- function(sap, analysisName, validation = "none") {
   validateSapArgument(sap)
   omopgenerics::assertCharacter(analysisName, minNumCharacter = 1)
 
@@ -165,7 +166,7 @@ removeAnalysis <- function(sap, analysisName) {
   remaining <- setdiff(names(sap$analyses), analysisName)
   sap$analyses <- unclass(sap$analyses)[remaining]
 
-  return(sap)
+  return(validateSap(sap, validation = validation))
 }
 
 validateAnalysis <- function(x, version, call = parent.frame()) {

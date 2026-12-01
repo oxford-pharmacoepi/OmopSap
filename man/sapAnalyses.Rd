@@ -18,11 +18,11 @@ createSapAnalysis(
   ...
 )
 
-updateAnalysis(sap, analysisName, ...)
+updateAnalysis(sap, analysisName, ..., validation = "none")
 
-appendAnalysis(sap, analyses)
+appendAnalysis(sap, analyses, validation = "none")
 
-removeAnalysis(sap, analysisName)
+removeAnalysis(sap, analysisName, validation = "none")
 }
 \arguments{
 \item{x}{A named list of analyses or an \code{omop_sap_analysis} collection. Each
@@ -50,6 +50,10 @@ supply all parameters required by the new type. Updates can also change
 \code{dataSourceName}, which is retained when changing type unless supplied.}
 
 \item{sap}{An \code{omop_sap} object.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 
 \item{analyses}{An analysis collection created with \code{\link[=createSapAnalysis]{createSapAnalysis()}}.}
 }

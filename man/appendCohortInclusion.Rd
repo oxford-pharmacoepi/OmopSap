@@ -4,7 +4,7 @@
 \alias{appendCohortInclusion}
 \title{Append inclusion criteria to a cohort}
 \usage{
-appendCohortInclusion(sap, cohortName, inclusions)
+appendCohortInclusion(sap, cohortName, inclusions, validation = "none")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
@@ -13,6 +13,10 @@ appendCohortInclusion(sap, cohortName, inclusions)
 
 \item{inclusions}{An \code{omop_sap_cohort_inclusion} collection created with
 \code{\link[=createCohortInclusion]{createCohortInclusion()}} or \code{\link[=newCohortInclusion]{newCohortInclusion()}}.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The updated \code{omop_sap} object.

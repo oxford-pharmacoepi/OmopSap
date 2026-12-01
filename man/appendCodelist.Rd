@@ -4,7 +4,7 @@
 \alias{appendCodelist}
 \title{Append codelists to a SAP}
 \usage{
-appendCodelist(sap, ...)
+appendCodelist(sap, ..., validation = "none")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
@@ -13,6 +13,10 @@ appendCodelist(sap, ...)
 \code{concept_set_expression} objects created with \pkg{omopgenerics}.
 Codelist names come from the objects; names assigned to arguments in \code{...}
 are ignored.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The updated \code{omop_sap} object. The input objects are unchanged.

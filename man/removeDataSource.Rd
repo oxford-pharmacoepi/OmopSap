@@ -4,13 +4,17 @@
 \alias{removeDataSource}
 \title{Remove data sources from a SAP}
 \usage{
-removeDataSource(sap, dataSourceName)
+removeDataSource(sap, dataSourceName, validation = "none")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
 
 \item{dataSourceName}{Non-empty character vector of data source acronyms to
 remove, as listed in \code{names(sap$data_sources)}.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The updated \code{omop_sap} object. The input object is unchanged.

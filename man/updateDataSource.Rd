@@ -4,7 +4,13 @@
 \alias{updateDataSource}
 \title{Update a field in a SAP data source}
 \usage{
-updateDataSource(sap, dataSourceName, dataSourceField, dataSourceValue)
+updateDataSource(
+  sap,
+  dataSourceName,
+  dataSourceField,
+  dataSourceValue,
+  validation = "none"
+)
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
@@ -25,6 +31,10 @@ Character vectors in descriptive text fields are joined with newlines;
 the name, acronym, and website URLs must be single strings. Optional fields can be cleared
 with \code{NULL} or \code{NA_character_}; the name and acronym must remain non-empty
 and non-missing.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The updated \code{omop_sap} object. The input object is unchanged.

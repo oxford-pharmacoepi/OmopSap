@@ -38,20 +38,22 @@ supportedSapSchemaVersions <- function() {
 #'
 #' @inheritParams sapDoc
 #' @inheritParams sapSchemaVersionDoc
+#' @inheritParams validateSap
 #'
 #' @returns The original `omop_sap` object when its version already matches.
 #'   Migrations between different schema versions are not yet implemented.
 #' @export
 #'
 changeSapSchemaVersion <- function(sap,
-                                   sapSchemaVersion = currentSapSchemaVersion()) {
+                                   sapSchemaVersion = currentSapSchemaVersion(),
+                                   validation = "none") {
   # input validation
   sap <- validateSapArgument(sap)
   sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
   if (!identical(sapSchemaVersion, sap$sap_schema_version)) {
     cli::cli_abort("Migration between different SAP schema versions is not yet implemented.")
   }
-  sap
+  return(validateSap(sap, validation = validation))
 }
 
 #' Get the SAP schema version of a given `sap` object

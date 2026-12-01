@@ -4,7 +4,7 @@
 \alias{appendDataSource}
 \title{Append data sources to a SAP}
 \usage{
-appendDataSource(sap, dataSources)
+appendDataSource(sap, dataSources, validation = "none")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
@@ -12,6 +12,10 @@ appendDataSource(sap, dataSources)
 \item{dataSources}{An \code{omop_sap_data_source} collection created with
 \code{\link[=createSapDataSource]{createSapDataSource()}} or \code{\link[=newSapDataSource]{newSapDataSource()}}. It may contain one or more
 data sources, or be empty.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The updated \code{omop_sap} object. The input object is unchanged.

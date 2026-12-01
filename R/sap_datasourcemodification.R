@@ -122,6 +122,7 @@ createSapDataSourceModification <- function(modificationType,
 #'   Snake case field names are also accepted. Unspecified fields are retained.
 #'   When changing type, old type-specific parameters are discarded and all
 #'   parameters required by the new type must be supplied.
+#' @inheritParams validateSap
 #'
 #' @return The updated `omop_sap` object. The input object is unchanged.
 #' @seealso [appendDataSourceModification()], [removeDataSourceModification()]
@@ -145,12 +146,12 @@ createSapDataSourceModification <- function(modificationType,
 #' sap
 #' sap$data_source_modifications
 #'
-updateDataSourceModification <- function(sap, modificationId, ...) {
+updateDataSourceModification <- function(sap, modificationId, ..., validation = "none") {
   validateSapArgument(sap)
   modifications <- newSapDataSourceModification(sap$data_source_modifications)
   modificationId <- validateModificationPositions(modificationId, length(modifications))
   changes <- modificationArguments(list(...))
-  if (!length(changes)) return(sap)
+  if (!length(changes)) return(validateSap(sap, validation = validation))
 
   modification <- modifications[[modificationId]]
   if ("data_source_modification_type" %in% names(changes) &&
@@ -160,7 +161,7 @@ updateDataSourceModification <- function(sap, modificationId, ...) {
   modification[names(changes)] <- changes
   modifications[[modificationId]] <- modification
   sap$data_source_modifications <- modifications
-  sap
+  validateSap(sap, validation = validation)
 }
 
 #' Append data source modifications to a SAP
@@ -174,6 +175,7 @@ updateDataSourceModification <- function(sap, modificationId, ...) {
 #' @param dataSourceModifications An `omop_sap_data_source_modification`
 #'   collection created with [createSapDataSourceModification()] or
 #'   [newSapDataSourceModification()]. It may contain zero, one, or more steps.
+#' @inheritParams validateSap
 #'
 #' @details
 #' New steps are appended in their supplied order. Repeated steps are retained.
@@ -196,7 +198,7 @@ updateDataSourceModification <- function(sap, modificationId, ...) {
 #' sap
 #' sap$data_source_modifications
 #'
-appendDataSourceModification <- function(sap, dataSourceModifications) {
+appendDataSourceModification <- function(sap, dataSourceModifications, validation = "none") {
   validateSapArgument(sap)
   if (!inherits(dataSourceModifications, "omop_sap_data_source_modification")) {
     cli::cli_abort(c(
@@ -204,11 +206,11 @@ appendDataSourceModification <- function(sap, dataSourceModifications) {
       i = "Use {.fun createSapDataSourceModification} to create a modification."
     ))
   }
-  if (!length(dataSourceModifications)) return(sap)
+  if (!length(dataSourceModifications)) return(validateSap(sap, validation = validation))
   sap$data_source_modifications <- c(
     newSapDataSourceModification(sap$data_source_modifications), dataSourceModifications
   )
-  sap
+  validateSap(sap, validation = validation)
 }
 
 #' Remove data source modifications from a SAP by position
@@ -223,6 +225,7 @@ appendDataSourceModification <- function(sap, dataSourceModifications) {
 #'   from `sap$data_source_modifications`. Positions refer to the original
 #'   collection, before any removal; duplicates are removed once. Unknown
 #'   positions are reported and skipped.
+#' @inheritParams validateSap
 #'
 #' @return The updated `omop_sap` object. The input object is unchanged. Removing
 #'   every step leaves an empty `omop_sap_data_source_modification` collection.
@@ -246,7 +249,7 @@ appendDataSourceModification <- function(sap, dataSourceModifications) {
 #' sap
 #' sap$data_source_modifications
 #'
-removeDataSourceModification <- function(sap, modificationId) {
+removeDataSourceModification <- function(sap, modificationId, validation = "none") {
   validateSapArgument(sap)
   modificationId <- validateModificationPositions(modificationId, multiple = TRUE)
   modifications <- newSapDataSourceModification(sap$data_source_modifications)
@@ -255,11 +258,11 @@ removeDataSourceModification <- function(sap, modificationId) {
     cli::cli_inform(c("!" = "Modification positions {missing} do not exist in sap."))
   }
   present <- intersect(modificationId, seq_along(modifications))
-  if (!length(present)) return(sap)
+  if (!length(present)) return(validateSap(sap, validation = validation))
   sap$data_source_modifications <- structure(
     unclass(modifications)[-present], class = class(modifications)
   )
-  sap
+  validateSap(sap, validation = validation)
 }
 
 modificationArgumentNames <- function(x) {

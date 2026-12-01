@@ -11,7 +11,7 @@ createSap(
   codelists = list(),
   cohorts = list(),
   analyses = list(),
-  validate = TRUE
+  validation = "message"
 )
 }
 \arguments{
@@ -36,10 +36,9 @@ collection of inclusion criteria.}
 \item{analyses}{A named \code{omop_sap_analysis} collection, or a named list
 accepted by \code{\link[=newSapAnalysis]{newSapAnalysis()}}. Each analysis name must be unique.}
 
-\item{validate}{Whether to check the complete SAP, including references.
-Component input and value validation always run. With \code{FALSE}, unresolved
-references are permitted while assembling the SAP. Use \code{newSap()} with
-\code{validate = TRUE} or \code{\link[=checkSap]{checkSap()}} to check them before exporting.}
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 An object of class \code{omop_sap}.

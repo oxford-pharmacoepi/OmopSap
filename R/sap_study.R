@@ -134,6 +134,7 @@ cli_title <- function(title) {
 #'   [newStudySap()]. Character vectors for `title` and `description` are
 #'   collapsed with newlines. Reset these fields with `"─"`, or clear authors
 #'   with `character()`. Values cannot contain `NULL` or `NA`.
+#' @inheritParams validateSap
 #'
 #' @return The updated `omop_sap` object. The input object is unchanged.
 #' @export
@@ -154,12 +155,12 @@ cli_title <- function(title) {
 #'   updateStudy("title", "Effectiveness of drug B")
 #' sap
 #'
-updateStudy <- function(sap, field, value) {
+updateStudy <- function(sap, field, value, validation = "none") {
   validateSapArgument(sap)
   version <- sap$sap_schema_version %||% currentSapSchemaVersion()
   study <- newStudySap(sap$study, sapSchemaVersion = version)
   study <- unclass(study)
   study[field] <- list(validateObject(value, "omop_sap_study", field, version = version))
   sap$study <- study
-  sap
+  validateSap(sap, validation = validation)
 }

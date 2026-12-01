@@ -9,6 +9,7 @@
 #'   `concept_set_expression` objects created with \pkg{omopgenerics}.
 #'   Codelist names come from the objects; names assigned to arguments in `...`
 #'   are ignored.
+#' @inheritParams validateSap
 #'
 #' @details
 #' Codelists with matching names are replaced in full, and new names are added.
@@ -40,19 +41,20 @@
 #' sap$codelists$example
 #'
 updateCodelist <- function(sap,
-                           ...) {
+                           ...,
+                           validation = "none") {
   validateSapArgument(sap)
   codelists <- prepareCodelists(
     unname(list(...)), call = parent.frame(), version = sap$sap_schema_version
   )
 
-  if (length(codelists) == 0L) return(sap)
+  if (length(codelists) == 0L) return(validateSap(sap, validation = validation))
 
   updated <- unclass(sap$codelists)
   updated[names(codelists)] <- unclass(codelists)
   sap$codelists <- structure(updated, class = c("omop_sap_codelist", "list"))
 
-  sap
+  validateSap(sap, validation = validation)
 }
 
 #' Append codelists to a SAP
@@ -85,18 +87,19 @@ updateCodelist <- function(sap,
 #' sap
 #'
 appendCodelist <- function(sap,
-                           ...) {
+                           ...,
+                           validation = "none") {
   validateSapArgument(sap)
   codelists <- prepareCodelists(
     unname(list(...)), call = parent.frame(), version = sap$sap_schema_version
   )
 
-  if (length(codelists) == 0L) return(sap)
+  if (length(codelists) == 0L) return(validateSap(sap, validation = validation))
 
   combined <- c(unclass(sap$codelists), unclass(codelists))
   sap$codelists <- structure(combined, class = c("omop_sap_codelist", "list"))
 
-  sap
+  validateSap(sap, validation = validation)
 }
 
 #' Remove codelists from a SAP
@@ -104,6 +107,7 @@ appendCodelist <- function(sap,
 #' @param sap An `omop_sap` object.
 #' @param codelistName Character vector of codelist names to remove,
 #'   as listed in `names(sap$codelists)`. Names must not be missing or empty.
+#' @inheritParams validateSap
 #'
 #' @details
 #' Unknown names produce an informational message and are skipped. Removing
@@ -129,7 +133,8 @@ appendCodelist <- function(sap,
 #' sap
 #'
 removeCodelist <- function(sap,
-                           codelistName) {
+                           codelistName,
+                           validation = "none") {
   # validate sap
   validateSapArgument(sap)
   omopgenerics::assertCharacter(codelistName, minNumCharacter = 1)
@@ -149,7 +154,7 @@ removeCodelist <- function(sap,
     sap$codelists <- list()
   }
 
-  sap
+  validateSap(sap, validation = validation)
 }
 
 prepareCodelists <- function(codelist,

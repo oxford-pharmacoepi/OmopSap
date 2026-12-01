@@ -27,6 +27,7 @@
 #'   previous base parameters; supply all parameters required by the new type.
 #'   Updates can also replace `inclusions`.
 #' @inheritParams sapSchemaVersionDoc
+#' @inheritParams validateSap
 #'
 #' @details
 #' Base parameters and their defaults are defined in `base_cohort.csv`.
@@ -103,10 +104,10 @@ createSapCohort <- function(cohortName,
 
 #' @rdname sapCohorts
 #' @export
-updateCohort <- function(sap, cohortName, ...) {
+updateCohort <- function(sap, cohortName, ..., validation = "none") {
   cohort <- cohortByName(sap, cohortName)
   changes <- cohortArguments(list(...))
-  if (!length(changes)) return(sap)
+  if (!length(changes)) return(validateSap(sap, validation = validation))
 
   # inclusions belong to the cohort, rather than its base parameters
   if ("inclusions" %in% names(changes)) {
@@ -122,12 +123,12 @@ updateCohort <- function(sap, cohortName, ...) {
   cohort$base_cohort[names(changes)] <- changes
   sap$cohorts[[cohortName]] <- cohort
 
-  return(sap)
+  return(validateSap(sap, validation = validation))
 }
 
 #' @rdname sapCohorts
 #' @export
-appendCohort <- function(sap, cohorts) {
+appendCohort <- function(sap, cohorts, validation = "none") {
   validateSapArgument(sap)
   if (!inherits(cohorts, "omop_sap_cohort")) {
     cli::cli_abort(c(
@@ -135,16 +136,16 @@ appendCohort <- function(sap, cohorts) {
       i = "Use {.fun createSapCohort} to create a cohort."
     ))
   }
-  if (!length(cohorts)) return(sap)
+  if (!length(cohorts)) return(validateSap(sap, validation = validation))
 
   sap$cohorts <- c(unclass(sap$cohorts), unclass(cohorts))
 
-  return(sap)
+  return(validateSap(sap, validation = validation))
 }
 
 #' @rdname sapCohorts
 #' @export
-removeCohort <- function(sap, cohortName) {
+removeCohort <- function(sap, cohortName, validation = "none") {
   validateSapArgument(sap)
   omopgenerics::assertCharacter(cohortName, minNumCharacter = 1)
 
@@ -155,7 +156,7 @@ removeCohort <- function(sap, cohortName) {
   remaining <- setdiff(names(sap$cohorts), cohortName)
   sap$cohorts <- unclass(sap$cohorts)[remaining]
 
-  return(sap)
+  return(validateSap(sap, validation = validation))
 }
 
 validateCohort <- function(x, version, call = parent.frame()) {

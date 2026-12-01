@@ -4,7 +4,7 @@
 \alias{removeDataSourceModification}
 \title{Remove data source modifications from a SAP by position}
 \usage{
-removeDataSourceModification(sap, modificationId)
+removeDataSourceModification(sap, modificationId, validation = "none")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
@@ -13,6 +13,10 @@ removeDataSourceModification(sap, modificationId)
 from \code{sap$data_source_modifications}. Positions refer to the original
 collection, before any removal; duplicates are removed once. Unknown
 positions are reported and skipped.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The updated \code{omop_sap} object. The input object is unchanged. Removing

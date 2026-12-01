@@ -4,7 +4,11 @@
 \alias{changeSapSchemaVersion}
 \title{Change the SAP schema version}
 \usage{
-changeSapSchemaVersion(sap, sapSchemaVersion = currentSapSchemaVersion())
+changeSapSchemaVersion(
+  sap,
+  sapSchemaVersion = currentSapSchemaVersion(),
+  validation = "none"
+)
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
@@ -12,6 +16,10 @@ changeSapSchemaVersion(sap, sapSchemaVersion = currentSapSchemaVersion())
 \item{sapSchemaVersion}{A valid SAP schema version, it must be a choice of
 \code{supportedSapSchemaVersions()}. Current recommended version:
 "0.1.0".}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The original \code{omop_sap} object when its version already matches.

@@ -220,6 +220,7 @@ createSapDataSource <- function(dataSourceName,
 #'   the name, acronym, and website URLs must be single strings. Optional fields can be cleared
 #'   with `NULL` or `NA_character_`; the name and acronym must remain non-empty
 #'   and non-missing.
+#' @inheritParams validateSap
 #'
 #' @details
 #' Updating `dataSourceAcronym` also renames the entry in `sap$data_sources`.
@@ -252,7 +253,8 @@ createSapDataSource <- function(dataSourceName,
 updateDataSource <- function(sap,
                              dataSourceName,
                              dataSourceField,
-                             dataSourceValue) {
+                             dataSourceValue,
+                             validation = "none") {
   # input check
   sap <- validateSapArgument(sap)
   omopgenerics::assertChoice(dataSourceName, names(sap$data_sources), length = 1)
@@ -268,7 +270,7 @@ updateDataSource <- function(sap,
   # Rebuild the collection so acronym changes are validated and renamed.
   sap$data_sources <- newSapDataSource(sources)
 
-  sap
+  validateSap(sap, validation = validation)
 }
 
 #' Append data sources to a SAP
@@ -277,6 +279,7 @@ updateDataSource <- function(sap,
 #' @param dataSources An `omop_sap_data_source` collection created with
 #'   [createSapDataSource()] or [newSapDataSource()]. It may contain one or more
 #'   data sources, or be empty.
+#' @inheritParams validateSap
 #'
 #' @details
 #' Existing and appended sources are validated and sorted by acronym.
@@ -304,7 +307,8 @@ updateDataSource <- function(sap,
 #' sap
 #'
 appendDataSource <- function(sap,
-                             dataSources) {
+                             dataSources,
+                             validation = "none") {
   # input validation
   sap <- validateSapArgument(sap)
   if (!inherits(dataSources, "omop_sap_data_source")) {
@@ -317,7 +321,7 @@ appendDataSource <- function(sap,
   # Combine and validate, rejecting duplicate acronyms.
   sap$data_sources <- c(sap$data_sources, dataSources)
 
-  sap
+  validateSap(sap, validation = validation)
 }
 
 #' Remove data sources from a SAP
@@ -325,6 +329,7 @@ appendDataSource <- function(sap,
 #' @param sap An `omop_sap` object.
 #' @param dataSourceName Non-empty character vector of data source acronyms to
 #'   remove, as listed in `names(sap$data_sources)`.
+#' @inheritParams validateSap
 #'
 #' @details
 #' Unknown acronyms produce an informational message and are skipped. Removing
@@ -351,7 +356,8 @@ appendDataSource <- function(sap,
 #' sap
 #'
 removeDataSource <- function(sap,
-                             dataSourceName) {
+                             dataSourceName,
+                             validation = "none") {
   sap <- validateSapArgument(sap)
   omopgenerics::assertCharacter(dataSourceName, minNumCharacter = 1)
   if (length(dataSourceName) == 0) {
@@ -366,7 +372,7 @@ removeDataSource <- function(sap,
     }
   }
   sap$data_sources <- newSapDataSource(sap$data_sources)
-  sap
+  validateSap(sap, validation = validation)
 }
 
 validateDataSourceDescription <- function(x,

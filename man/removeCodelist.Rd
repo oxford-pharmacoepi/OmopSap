@@ -4,13 +4,17 @@
 \alias{removeCodelist}
 \title{Remove codelists from a SAP}
 \usage{
-removeCodelist(sap, codelistName)
+removeCodelist(sap, codelistName, validation = "none")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
 
 \item{codelistName}{Character vector of codelist names to remove,
 as listed in \code{names(sap$codelists)}. Names must not be missing or empty.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
 }
 \value{
 The updated \code{omop_sap} object. The input object is unchanged.

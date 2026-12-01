@@ -6,24 +6,19 @@
 #'
 #' @param x A named R list containing the SAP fields.
 #' @inheritParams sapSchemaVersionDoc
-#' @param validate Whether to validate the complete SAP before returning it.
+#' @inheritParams validateSap
 #'
 #' @return An object of class `omop_sap`.
 #' @export
 #'
 newSap <- function(x,
                    sapSchemaVersion = currentSapSchemaVersion(),
-                   validate = TRUE) {
+                   validation = "message") {
   sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
-  omopgenerics::assertLogical(validate, length = 1)
 
   sap <- constructSap(x, version = sapSchemaVersion)
 
-  if (validate) {
-    validateSapReferences(sap)
-  }
-
-  sap
+  return(validateSap(sap, validation = validation))
 }
 
 constructSap <- function(x,
@@ -47,12 +42,6 @@ constructSap <- function(x,
   structure(x, class = c("omop_sap", "list"))
 }
 
-validateSapReferences <- function(sap) {
-  problems <- checkSap(sap, validation = "silent")
-  if (nrow(problems)) reportProblems(problems, validation = "error")
-  invisible(sap)
-}
-
 #' Create a complete SAP from its components
 #'
 #' @param study An `omop_sap_study` object.
@@ -70,10 +59,7 @@ validateSapReferences <- function(sap) {
 #'   collection of inclusion criteria.
 #' @param analyses A named `omop_sap_analysis` collection, or a named list
 #'   accepted by [newSapAnalysis()]. Each analysis name must be unique.
-#' @param validate Whether to check the complete SAP, including references.
-#'   Component input and value validation always run. With `FALSE`, unresolved
-#'   references are permitted while assembling the SAP. Use `newSap()` with
-#'   `validate = TRUE` or [checkSap()] to check them before exporting.
+#' @inheritParams validateSap
 #'
 #' @return An object of class `omop_sap`.
 #' @export
@@ -119,7 +105,7 @@ createSap <- function(study,
                       codelists = list(),
                       cohorts = list(),
                       analyses = list(),
-                      validate = TRUE) {
+                      validation = "message") {
   # input validation is done inside `newSap()`
   list(
     study = study,
@@ -129,7 +115,7 @@ createSap <- function(study,
     cohorts = cohorts,
     analyses = analyses
   ) |>
-    newSap(validate = validate)
+    newSap(validation = validation)
 }
 
 #' @export
