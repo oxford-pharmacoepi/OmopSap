@@ -10,8 +10,8 @@ createCohortInclusion(inclusionType, ...)
 \item{inclusionType}{Inclusion type, one of:
 "require_age", "require_sex".}
 
-\item{...}{Named parameters, in camel case or snake case. See the required
-parameters for each type below.}
+\item{...}{Named parameters, in camel case or snake case. See the parameters
+and defaults for each type below.}
 }
 \value{
 An \code{omop_sap_cohort_inclusion} collection containing one criterion.
@@ -21,15 +21,16 @@ Create an inclusion criterion with the arguments for its \code{inclusionType}.
 Use \code{sapTypeInfo("cohort_inclusion")} to list available types and
 \code{sapTypeInfo("cohort_inclusion", "require_age")} to see a type's arguments,
 accepted inputs, and defaults. The same information is listed below.
-Arguments without a default are required.
+Arguments without a default are required; omitted arguments with defaults
+use those values.
 }
 \details{
 Parameters are defined in \code{cohort_inclusion.csv}.
 \subsection{\code{require_age}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
    \code{ageRange} \tab \code{interval} \tab Required \tab Age range in years. \cr
-   \code{indexDate} \tab \code{character1} \tab Required \tab Date column used to calculate age. \cr
-   \code{atFirst} \tab \code{logical1} \tab Required \tab Apply only at each subject's first cohort entry. \cr
+   \code{indexDate} \tab \code{character1} \tab \code{"cohort_start_date"} \tab Date column used to calculate age. \cr
+   \code{atFirst} \tab \code{logical1} \tab \code{FALSE} \tab Apply only at each subject's first cohort entry. \cr
 }
 
 }
@@ -45,8 +46,7 @@ Parameters are defined in \code{cohort_inclusion.csv}.
 library(shinySAP)
 
 age <- createCohortInclusion(
-  "require_age", ageRange = c(18, 65),
-  indexDate = "cohort_start_date", atFirst = TRUE
+  "require_age", ageRange = c(18, 65)
 )
 sex <- createCohortInclusion("require_sex", sex = "Female")
 inclusions <- c(age, sex)

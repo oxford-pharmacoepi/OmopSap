@@ -35,8 +35,7 @@ sap <- createSap(
 )
 sap <- sap |>
   appendCohortInclusion("deaths", createCohortInclusion(
-    "require_age", ageRange = c(18, Inf),
-    indexDate = "cohort_start_date", atFirst = TRUE
+    "require_age", ageRange = c(18, Inf)
   ))
 sap$cohorts$deaths$inclusions
 

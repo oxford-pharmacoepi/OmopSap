@@ -11,7 +11,7 @@ newCohortInclusion(x, sapSchemaVersion = currentSapSchemaVersion())
 \code{omop_sap_cohort_inclusion} collection. Each inclusion contains
 \code{inclusion_type} and the parameters declared for its type in
 \code{cohort_inclusion.csv}. Camel case parameter names are accepted and stored
-in snake case.}
+in snake case. Omitted parameters use their defaults from the CSV.}
 
 \item{sapSchemaVersion}{A valid SAP schema version, it must be a choice of
 \code{supportedSapSchemaVersions()}. Current recommended version:
@@ -35,8 +35,7 @@ shifts subsequent positions down by one. An empty list means no criteria.
 library(shinySAP)
 
 inclusions <- newCohortInclusion(list(
-  inclusion_type = "require_age", age_range = c(18, 65),
-  index_date = "cohort_start_date", at_first = TRUE
+  inclusion_type = "require_age", age_range = c(18, 65)
 ))
 inclusions
 

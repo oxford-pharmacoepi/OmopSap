@@ -10,7 +10,7 @@
 #'   `omop_sap_cohort_inclusion` collection. Each inclusion contains
 #'   `inclusion_type` and the parameters declared for its type in
 #'   `cohort_inclusion.csv`. Camel case parameter names are accepted and stored
-#'   in snake case.
+#'   in snake case. Omitted parameters use their defaults from the CSV.
 #' @inheritParams sapSchemaVersionDoc
 #'
 #' @details
@@ -26,8 +26,7 @@
 #' library(shinySAP)
 #'
 #' inclusions <- newCohortInclusion(list(
-#'   inclusion_type = "require_age", age_range = c(18, 65),
-#'   index_date = "cohort_start_date", at_first = TRUE
+#'   inclusion_type = "require_age", age_range = c(18, 65)
 #' ))
 #' inclusions
 #'
@@ -56,12 +55,13 @@ newCohortInclusion <- function(x, sapSchemaVersion = currentSapSchemaVersion()) 
 #' Use `sapTypeInfo("cohort_inclusion")` to list available types and
 #' `sapTypeInfo("cohort_inclusion", "require_age")` to see a type's arguments,
 #' accepted inputs, and defaults. The same information is listed below.
-#' Arguments without a default are required.
+#' Arguments without a default are required; omitted arguments with defaults
+#' use those values.
 #'
 #' @param inclusionType Inclusion type, one of:
 #' `r paste0("\"", schemaTypes("cohort_inclusion"), "\"", collapse = ", ")`.
-#' @param ... Named parameters, in camel case or snake case. See the required
-#'   parameters for each type below.
+#' @param ... Named parameters, in camel case or snake case. See the parameters
+#'   and defaults for each type below.
 #'
 #' @details
 #' Parameters are defined in `cohort_inclusion.csv`.
@@ -77,8 +77,7 @@ newCohortInclusion <- function(x, sapSchemaVersion = currentSapSchemaVersion()) 
 #' library(shinySAP)
 #'
 #' age <- createCohortInclusion(
-#'   "require_age", ageRange = c(18, 65),
-#'   indexDate = "cohort_start_date", atFirst = TRUE
+#'   "require_age", ageRange = c(18, 65)
 #' )
 #' sex <- createCohortInclusion("require_sex", sex = "Female")
 #' inclusions <- c(age, sex)
@@ -174,8 +173,7 @@ updateCohortInclusion <- function(sap, cohortName, inclusionId, ...) {
 #' )
 #' sap <- sap |>
 #'   appendCohortInclusion("deaths", createCohortInclusion(
-#'     "require_age", ageRange = c(18, Inf),
-#'     indexDate = "cohort_start_date", atFirst = TRUE
+#'     "require_age", ageRange = c(18, Inf)
 #'   ))
 #' sap$cohorts$deaths$inclusions
 #'
