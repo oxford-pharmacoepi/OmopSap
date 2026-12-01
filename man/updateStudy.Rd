@@ -14,7 +14,7 @@ and \code{description}).}
 
 \item{value}{The value to assign, validated using the same rules as
 \code{\link[=newStudySap]{newStudySap()}}. Character vectors for \code{title} and \code{description} are
-collapsed with newlines. Reset these fields with \code{"─"}, or clear authors
+collapsed with newlines. Reset these fields with \code{""}, or clear authors
 with \code{character()}. Values cannot contain \code{NULL} or \code{NA}.}
 
 \item{validation}{Reference checking and reporting: \code{"none"} skips reference

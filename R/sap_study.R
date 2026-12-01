@@ -30,17 +30,18 @@ newStudySap <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
 #'
 #' @param studyId Immutable study identifier, supplied as a single string.
 #' @param title Study title. Character vectors are collapsed with newlines.
-#'   Defaults to `"─"` when no title is supplied.
+#'   Defaults to `""` when no title is supplied.
 #' @param authors Character vector of study authors. Defaults to an empty
 #'   character vector.
 #' @param version Study version label, supplied as a single string containing
 #'   only numbers, `.` or `-`.
 #' @param description Study description. Character vectors are collapsed with
-#'   newlines. Defaults to `"─"` when no description is supplied.
+#'   newlines. Defaults to `""` when no description is supplied.
 #'
 #' @details
 #' Arguments cannot contain `NULL` or `NA`. To reset the title or description,
-#' use `"─"`; to clear the authors, use `character()`.
+#' use `""`; to clear the authors, use `character()`. Empty fields are displayed
+#' as a dash when printed.
 #'
 #' @return An object of class `omop_sap_study`.
 #' @export
@@ -63,10 +64,10 @@ newStudySap <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
 #' print(study, description = FALSE)
 #'
 createStudySap <- function(studyId,
-                           title = "─",
+                           title = "",
                            authors = character(),
                            version = "1.0.0",
-                           description = "─") {
+                           description = "") {
   list(
     study_id = studyId,
     title = title,
@@ -81,13 +82,14 @@ createStudySap <- function(studyId,
 print.omop_sap_study <- function(x, description = TRUE, ...) {
   xp <- x |>
     purrr::imap(\(x, nm) {
-      if (length(x) == 0) {
-        x <- "─"
+      if (nm == "authors") {
+        x <- paste0(x, collapse = " & ")
+      }
+      if (!nzchar(x)) {
+        x <- "\u2500"
       }
       if (nm == "version") {
-        x <- paste0("‘", as.character(x), "’")
-      } else if (nm == "authors") {
-        x <- paste0(x, collapse = " & ")
+        x <- paste0("\u2018", as.character(x), "\u2019")
       }
       x
     })
@@ -103,8 +105,8 @@ print.omop_sap_study <- function(x, description = TRUE, ...) {
 }
 cli_title <- function(title) {
   width <- max(0, cli::console_width() - nchar(title) - 7)
-  rule <- strrep("─", width)
-  cli::cli_inform("── {.pkg {title}} ──{rule}")
+  rule <- strrep("\u2500", width)
+  cli::cli_inform("\u2500\u2500 {.pkg {title}} \u2500\u2500{rule}")
 }
 
 #' @export
@@ -132,7 +134,7 @@ cli_title <- function(title) {
 #' and `description`).
 #' @param value The value to assign, validated using the same rules as
 #'   [newStudySap()]. Character vectors for `title` and `description` are
-#'   collapsed with newlines. Reset these fields with `"─"`, or clear authors
+#'   collapsed with newlines. Reset these fields with `""`, or clear authors
 #'   with `character()`. Values cannot contain `NULL` or `NA`.
 #' @inheritParams validateSap
 #'

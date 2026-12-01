@@ -137,11 +137,11 @@ cli_tit2 <- function(title, type, version) {
     subtitle <- ""
   }
 
-  rule <- strrep("─", max(0, width))
+  rule <- strrep("\u2500", max(0, width))
   cli::cli_inform(paste0(
-    "── {.pkg {title}}",
+    "\u2500\u2500 {.pkg {title}}",
     subtitle,
-    " [schema version: {.emph {version}}] ──{rule}"
+    " [schema version: {.emph {version}}] \u2500\u2500{rule}"
   ))
 }
 

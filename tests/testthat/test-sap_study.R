@@ -2,10 +2,10 @@ test_that("study constructors provide defaults and accept complete metadata", {
   study <- createStudySap("S1")
   expect_s3_class(study, "omop_sap_study")
   expect_identical(study$study_id, "S1")
-  expect_identical(study$title, "─")
+  expect_identical(study$title, "")
   expect_identical(study$authors, character())
   expect_identical(study$version, "1.0.0")
-  expect_identical(study$description, "─")
+  expect_identical(study$description, "")
 
   fields <- list(
     study_id = "S1", title = "A study", authors = c("Alice", "Bob"),
@@ -59,7 +59,7 @@ test_that("study fields can be edited and reset with validated assignments", {
   expect_error(study$title <- NULL, "title")
   expect_error(study["title"] <- list("A title"), "Use.*to edit individual study fields")
 
-  study$title <- "─"
+  study$title <- ""
   study$authors <- character()
   expect_identical(study, createStudySap("S1"))
 })
@@ -68,15 +68,20 @@ test_that("updateStudy changes selected metadata without changing its input", {
   sap <- createSap(createStudySap("S1", "Original title"), validation = "none")
   updated <- sap |>
     updateStudy("title", "Updated title") |>
+    updateStudy("description", "Updated description") |>
     updateStudy("authors", c("Alice", "Bob"))
 
-  expect_identical(updated$study, createStudySap("S1", "Updated title", c("Alice", "Bob")))
+  expect_identical(
+    updated$study,
+    createStudySap("S1", "Updated title", c("Alice", "Bob"), description = "Updated description")
+  )
   expect_identical(sap$study$title, "Original title")
   expect_identical(updated$data_sources, sap$data_sources)
   expect_s3_class(updated, "omop_sap")
 
   updated <- updated |>
-    updateStudy("title", "─") |>
+    updateStudy("title", "") |>
+    updateStudy("description", "") |>
     updateStudy("authors", character())
   expect_identical(updated$study, createStudySap("S1"))
 })
@@ -99,4 +104,8 @@ test_that("study printing shows metadata and can hide the description", {
 
   output <- capture_messages(print(study, description = FALSE))
   expect_false(any(grepl("Description|Details", output)))
+
+  output <- capture_messages(print(createStudySap("S1")))
+  expect_match(paste(output, collapse = "\n"), "Title: \u2500", fixed = TRUE)
+  expect_match(paste(output, collapse = "\n"), "Description: \u2500", fixed = TRUE)
 })
