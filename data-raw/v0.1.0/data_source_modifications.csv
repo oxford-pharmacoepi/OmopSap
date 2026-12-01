@@ -1,4 +1,4 @@
-type,parameter,value
-trim_observation_period,dateRange,date_range
-filter_type,table,omop_tables
-filter_type,typeConceptId,omop_type_concept_ids
+type,parameter,value,description
+trim_observation_period,dateRange,date_range,"Start and end dates for observation periods, e.g. `as.Date(c(""2010-01-01"", ""2020-12-31""))`. Use `NA` for either open bound."
+filter_type,table,omop_tables,"One or more OMOP clinical table names to restrict by type concept ID, e.g. `c(""condition_occurrence"", ""drug_exposure"")`."
+filter_type,typeConceptId,omop_type_concept_ids,"Positive whole-number OMOP type concept IDs to retain, e.g. `c(32817, 32840)`."

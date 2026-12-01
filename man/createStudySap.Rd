@@ -40,7 +40,8 @@ use \code{"─"}; to clear the authors, use \code{character()}.
 \examples{
 library(shinySAP)
 
-createStudySap("EUPAS00000000000")
+study <- createStudySap("EUPAS00000000000")
+study
 
 study <- createStudySap(
   studyId = "EUPAS00000000000",
@@ -49,7 +50,6 @@ study <- createStudySap(
   version = "1.2.10",
   description = "This study assesses the effectiveness of drug A in the UK."
 )
-
 study
 
 print(study, description = FALSE)

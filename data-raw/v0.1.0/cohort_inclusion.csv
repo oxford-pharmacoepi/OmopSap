@@ -1,0 +1,6 @@
+argument,type,type_id,description
+inclusion_type,cohort_inclusion_type,NA,NA
+age_range,interval,require_age,"Two ordered numbers defining the age range, e.g. `c(18, 65)`. Infinite bounds are allowed."
+index_date,character1,require_age,"The date column used to calculate age, e.g. `""cohort_start_date""`."
+at_first,logical1,require_age,"Apply the age requirement only at each subject's first cohort entry (`TRUE`), or at every entry (`FALSE`)."
+sex,sex1,require_sex,"One sex to retain: `""Male""` or `""Female""`."

@@ -41,7 +41,7 @@ chr_vec <- function(x) {
 }
 
 # Drop the NULL entries of a list, so an unauthored field never reaches the SAP.
-compact <- function(x) x[!vapply(x, is.null, logical(1))]
+compact <- function(x) purrr::discard(x, is.null)
 
 # A dateInput's `value`: a Date, or NULL to start the field genuinely blank.
 as_date_value <- function(x) {

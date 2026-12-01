@@ -1,9 +1,12 @@
+# Codelists use one path: adapt an upstream object, validate its entries, then
+# store a named collection. External classes carry their upstream validation;
+# validateCodelistEntry() checks this package's shared fields.
+
 #' Update codelists in a SAP
 #'
 #' @param sap An `omop_sap` object.
 #' @param ... One or more `codelist`, `codelist_with_details`, or
-#'   `concept_set_expression` objects created with \pkg{omopgenerics}, prepared
-#'   `omop_sap_codelist` collections, or lists containing these objects.
+#'   `concept_set_expression` objects created with \pkg{omopgenerics}.
 #'   Codelist names come from the objects; names assigned to arguments in `...`
 #'   are ignored.
 #'
@@ -12,39 +15,44 @@
 #' Other codelists are preserved. The resulting collection is sorted by name.
 #' Duplicate names within the supplied codelists are rejected. Supplying no
 #' codelists, or an empty collection, leaves the SAP unchanged.
+#' Column types follow the codelist rules described in [createSap()].
 #'
 #' @return The updated `omop_sap` object. The input objects are unchanged.
 #' @seealso [appendCodelist()], [removeCodelist()]
 #' @export
 #'
 #' @examples
+#' library(shinySAP)
+#' library(omopgenerics)
+#'
 #' sap <- createSap(
 #'   study = createStudySap("EUPAS1000000000"),
-#'   codelists = omopgenerics::newCodelist(list(example = 1L))
+#'   codelists = newCodelist(list(example = 1L))
 #' )
-#' sap <- updateCodelist(sap, omopgenerics::newCodelist(list(
-#'   example = c(2L, 3L), another = 4L
-#' )))
-#' sap$codelists$example$content
+#' sap
+#'
+#' newCodelists <- newCodelist(list(example = c(2L, 3L), another = 4L))
+#' newCodelists
+#'
+#' sap <- sap |>
+#'   updateCodelist(newCodelists)
+#' sap
+#' sap$codelists$example
 #'
 updateCodelist <- function(sap,
-                          ...) {
-  # validate sap
+                           ...) {
   validateSapArgument(sap)
-  codelists <- prepareCodelists(unname(list(...)), call = parent.frame())
+  codelists <- prepareCodelists(
+    unname(list(...)), call = parent.frame(), version = sap$sap_schema_version
+  )
 
   if (length(codelists) == 0L) return(sap)
 
-  # remove existing codelist
-  existing <- intersect(names(codelists), names(sap$codelists))
-  if (length(existing) > 0L) {
-    sap <- removeCodelist(sap, existing)
-  }
+  updated <- unclass(sap$codelists)
+  updated[names(codelists)] <- unclass(codelists)
+  sap$codelists <- structure(updated, class = c("omop_sap_codelist", "list"))
 
-  # update codelists
-  sap <- appendCodelist(sap, codelists)
-
-  return(sap)
+  sap
 }
 
 #' Append codelists to a SAP
@@ -56,54 +64,69 @@ updateCodelist <- function(sap,
 #' including names already present in the SAP, are rejected; use
 #' [updateCodelist()] to replace existing codelists. Supplying no codelists,
 #' or an empty collection, leaves the SAP unchanged.
+#' Column types follow the codelist rules described in [createSap()].
 #'
 #' @return The updated `omop_sap` object. The input objects are unchanged.
 #' @seealso [updateCodelist()], [removeCodelist()]
 #' @export
 #'
 #' @examples
+#' library(shinySAP)
+#' library(omopgenerics)
+#'
 #' sap <- createSap(study = createStudySap("EUPAS1000000000"))
-#' sap <- appendCodelist(
-#'   sap,
-#'   omopgenerics::newCodelist(list(first = c(1L, 2L))),
-#'   omopgenerics::newCodelist(list(second = 3L))
-#' )
-#' names(sap$codelists)
+#' sap
+#'
+#' sap <- sap |>
+#'   appendCodelist(
+#'     newCodelist(list(first = c(1L, 2L))),
+#'     newCodelist(list(second = 3L))
+#'   )
+#' sap
 #'
 appendCodelist <- function(sap,
-                          ...) {
-  # validate sap
+                           ...) {
   validateSapArgument(sap)
-  codelists <- prepareCodelists(unname(list(...)), call = parent.frame())
+  codelists <- prepareCodelists(
+    unname(list(...)), call = parent.frame(), version = sap$sap_schema_version
+  )
 
   if (length(codelists) == 0L) return(sap)
 
-  sap$codelists <- c(sap$codelists, codelists)
+  combined <- c(unclass(sap$codelists), unclass(codelists))
+  sap$codelists <- structure(combined, class = c("omop_sap_codelist", "list"))
 
-  return(sap)
+  sap
 }
 
 #' Remove codelists from a SAP
 #'
 #' @param sap An `omop_sap` object.
-#' @param codelistName Non-empty character vector of codelist names to remove,
+#' @param codelistName Character vector of codelist names to remove,
 #'   as listed in `names(sap$codelists)`. Names must not be missing or empty.
 #'
 #' @details
 #' Unknown names produce an informational message and are skipped. Removing
-#' all codelists leaves an empty `omop_sap_codelist` collection.
+#' all codelists leaves an empty `omop_sap_codelist` collection. Supplying
+#' `character()` reports that no codelists were removed and leaves the SAP unchanged.
 #'
 #' @return The updated `omop_sap` object. The input object is unchanged.
 #' @seealso [appendCodelist()], [updateCodelist()]
 #' @export
 #'
 #' @examples
+#' library(shinySAP)
+#' library(omopgenerics)
+#'
 #' sap <- createSap(
 #'   study = createStudySap("EUPAS1000000000"),
-#'   codelists = omopgenerics::newCodelist(list(first = 1L, second = 2L))
+#'   codelists = newCodelist(list(first = 1L, second = 2L))
 #' )
-#' sap <- removeCodelist(sap, c("first", "second"))
-#' sap$codelists
+#' sap
+#'
+#' sap <- sap |>
+#'   removeCodelist("first")
+#' sap
 #'
 removeCodelist <- function(sap,
                            codelistName) {
@@ -111,7 +134,7 @@ removeCodelist <- function(sap,
   validateSapArgument(sap)
   omopgenerics::assertCharacter(codelistName, minNumCharacter = 1)
   if (length(codelistName) == 0L) {
-    cli::cli_abort(c(x = "{.arg codelistName} must contain at least one name."))
+    cli::cli_inform(c("!" = "No codelists removed."))
   }
 
   for (nm in codelistName) {
@@ -121,72 +144,110 @@ removeCodelist <- function(sap,
       sap$codelists[[nm]] <- NULL
     }
   }
+
   if (length(sap$codelists) == 0L) {
     sap$codelists <- list()
   }
 
-  return(sap)
+  sap
 }
 
-prepareCodelists <- function(codelist, call = parent.frame()) {
+prepareCodelists <- function(codelist,
+                             call = parent.frame(),
+                             version = currentSapSchemaVersion()) {
+  # Each upstream class has its own adapter; all entries share validation below.
   if (inherits(codelist, "omop_sap_codelist")) {
-    return(codelist)
-  }
-  # input check
-  msg <- paste(
-    "`codelist` has to be a {.cls codelist}, {.cls codelist_with_details},",
-    "or {.cls concept_set_expression} object, or a list containing any",
-    "combination of these object types."
-  )
-  if (inherits(codelist, "codelist")) {
+    codelist <- unclass(codelist)
+  } else if (inherits(codelist, "codelist")) {
     codelist <- prepareCodelist(codelist)
   } else if (inherits(codelist, "codelist_with_details")) {
     codelist <- prepareCodelistWithDetails(codelist)
   } else if (inherits(codelist, "concept_set_expression")) {
     codelist <- prepareConceptSetExpression(codelist)
   } else if (inherits(codelist, "list")) {
-    codelist <- codelist |>
-      purrr::map(\(x) prepareCodelists(x, call = call)) |>
-      purrr::list_flatten(name_repair = "minimal")
-    # check names
-    dup <- sort(unique(names(codelist)[duplicated(names(codelist))]))
-    if (length(dup) > 0) {
+    codelist <- unname(codelist) |>
+      purrr::map(\(x) prepareCodelists(x, call = call, version = version)) |>
+      purrr::list_flatten(name_spec = "{inner}", name_repair = "minimal")
+  } else {
+    cli::cli_abort(c(x = paste(
+      "`codelist` has to be a {.cls codelist}, {.cls codelist_with_details},",
+      "or {.cls concept_set_expression} object, or a list containing any",
+      "combination of these object types."
+    )), call = call)
+  }
+
+  validateCodelistNames(codelist, call = call)
+  codelist <- purrr::map(codelist, \(entry) {
+    entry <- validateCodelistEntry(entry, call = call, version = version)
+    entry$content <- castCodelistColumns(entry$content)
+    return(entry)
+  })
+
+  codelist <- codelist[sort(names(codelist))]
+  structure(codelist, class = c("omop_sap_codelist", "list"))
+}
+
+prepareCodelist <- function(x) {
+  purrr::map(unclass(x), \(conceptIds) {
+    list(type = "codelist", content = dplyr::tibble(concept_id = conceptIds))
+  })
+}
+
+prepareCodelistWithDetails <- function(x) {
+  purrr::map(unclass(x), \(content) {
+    list(type = "codelist_with_details", content = content)
+  })
+}
+
+prepareConceptSetExpression <- function(x) {
+  purrr::map(unclass(x), \(content) {
+    list(type = "concept_set_expression", content = content)
+  })
+}
+
+castCodelistColumns <- function(table) {
+  purrr::imap(table, \(column, name) {
+    switch(
+      name,
+      concept_id = as.integer(column),
+      valid_start_date = as.Date(column),
+      valid_end_date = as.Date(column),
+      excluded = as.logical(column),
+      descendants = as.logical(column),
+      mapped = as.logical(column),
+      as.character(column)
+    )
+  }) |>
+    dplyr::as_tibble()
+}
+
+validateCodelistNames <- function(x, call = parent.frame()) {
+  omopgenerics::assertList(x, call = call)
+  if (length(x) > 0L) {
+    nms <- names(x)
+    if (is.null(nms) || anyNA(nms) || any(!nzchar(nms))) {
+      cli::cli_abort(c(x = "Codelists must have non-missing, non-empty names."), call = call)
+    }
+    dup <- sort(unique(nms[duplicated(nms)]))
+    if (length(dup) > 0L) {
       cli::cli_abort(c(x = "Duplicated names are not allowed for codelists: {dup}."), call = call)
     }
-  } else {
-    cli::cli_abort(c(x = msg), call = call)
   }
-  codelist <- codelist[sort(names(codelist))]
-  class(codelist) <- c("omop_sap_codelist", "list")
-  return(codelist)
+  invisible(x)
 }
-prepareCodelist <- function(x) {
-  names(x) |>
-    rlang::set_names() |>
-    purrr::map(\(nm) {
-      list(
-        type = "codelist",
-        content = dplyr::tibble(concept_id = x[[nm]])
-      )
-    })
-}
-prepareCodelistWithDetails <- function(x) {
-  unclass(x) |>
-    purrr::map(\(x) {
-      list(
-        type = "codelist_with_details",
-        content = x
-      )
-    })
-}
-prepareConceptSetExpression <- function(x) {
-  unclass(x) |>
-    purrr::map(\(x) {
-      list(
-        type = "concept_set_expression",
-        content = x
-      )
-    })
+
+validateCodelistEntry <- function(x,
+                                  call = parent.frame(),
+                                  version = currentSapSchemaVersion()) {
+  x <- validateInput(x, "omop_sap_codelist", call = call, version = version)
+
+  for (nm in names(x)) {
+    x[nm] <- list(validateObject(
+      x[[nm]], "omop_sap_codelist", nm, call = call, version = version
+    ))
+  }
+
+  x
 }
 
 #' @export
@@ -238,14 +299,13 @@ printNames <- function(x) {
 
 #' @export
 `[[<-.omop_sap_codelist` <- function(x, i, value) {
-  omopgenerics::assertCharacter(i, length = 1)
-  if (!inherits(value, "codelist") &
-      !inherits(value, "codelist_with_details") &
-      !inherits(value, "concept_set_expression") &
-      !is.null(value)) {
+  omopgenerics::assertCharacter(i, length = 1, minNumCharacter = 1)
+  types <- schemaTypes("codelist")
+  if (!is.null(value) && !purrr::some(types, function(type) inherits(value, type))) {
     cli::cli_abort(c(
-      x = "`value` must be a {.cls codelist}, {.cls codelist_with_details} or {.cls concept_set_expression} object.",
-      i = "You can use `omopgenerics::newCodelist()`, `omopgenerics::newCodelistWithDetails()` or `omopgenerics::newConceptSetExpression()`."
+      x = "`value` must be a supported codelist object ({.cls {types}}).",
+      i = paste("You can use `omopgenerics::newCodelist()`,",
+                "`omopgenerics::newCodelistWithDetails()` or `omopgenerics::newConceptSetExpression()`.")
     ))
   }
   if (!is.null(value)) {

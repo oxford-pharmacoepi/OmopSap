@@ -106,7 +106,7 @@ server <- function(input, output, session) {
   source_choices   <- sap_view(sap, function(s) item_choices(s$data_sources))
   codelist_choices <- sap_view(sap, function(s) item_choices(s$codelists))
   cohort_light     <- sap_view(sap, function(s) stats::setNames(
-    lapply(s$cohorts, function(x) list(name = x$name, type = x$type)),
+    purrr::map(s$cohorts, function(x) list(name = x$name, type = x$type)),
     shinySAP::sapComponentIds(s, "cohorts")))
   cohort_full      <- sap_view(sap, function(s) stats::setNames(
     s$cohorts, shinySAP::sapComponentIds(s, "cohorts")))

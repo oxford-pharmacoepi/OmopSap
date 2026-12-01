@@ -1,39 +1,412 @@
-#' Create a data-source modification component
+#' Construct an ordered collection of data source modifications
 #'
-#' @param id Immutable modification identifier.
-#' @param name Display name of the modification.
-#' @param type Data-source modification type.
-#' @param dataSourceId Identifier of the affected data source(s).
-#' @param parameters Type-specific modification parameters.
-#' @inheritParams createStudySap
+#' @description
+#' Construct modifications from lists. Use [createSapDataSourceModification()]
+#' to create a modification with named arguments and see the parameter tables
+#' for each type. `sapTypeInfo("data_source_modification", "filter_type")` shows
+#' the inputs for one type; omit the type to list all available modifications.
 #'
-#' @return An object of class `sap_data_source_modification`.
+#' @param x A named modification list, a list of modification lists, or an
+#'   `omop_sap_data_source_modification` collection. Each modification contains
+#'   `data_source_modification_type`, `data_source_name`, and the parameters
+#'   declared for its type in the versioned CSV definition. Camel case parameter
+#'   names are accepted and stored in snake case. Missing `data_source_name`
+#'   defaults to `character()`, meaning all data sources.
+#'
+#' @details
+#' The result is an unnamed, ordered collection. A modification's identifier is
+#' its position: use `x[[1]]` to read the first modification. Input collection
+#' names are discarded; repeated modifications remain separate. Combining
+#' collections preserves their order. Removing a modification shifts subsequent
+#' positions down by one. Use `x[[i]] <- value` to replace a step or append at
+#' `length(x) + 1`; use `x[[i]] <- NULL` to remove it. Named (`$`) assignment and
+#' subset (`[`) assignment are not supported.
+#'
+#' @return An object of class `omop_sap_data_source_modification`.
 #' @export
-newSapDataSourceModification <- function(id,
-                                         name = NULL,
-                                         type = NULL,
-                                         dataSourceId = character(),
-                                         parameters = list(),
-                                         validate = TRUE) {
-  assertId(id)
-  omopgenerics::assertList(parameters, named = TRUE, nm = "parameters")
-  if (isTRUE(validate)) {
-    assertId(name, "name")
-    omopgenerics::assertChoice(
-      type, schemaTypes("data_source_modification"), length = 1,
-      na = FALSE, null = FALSE, empty = FALSE, nm = "type"
-    )
-    omopgenerics::assertCharacter(dataSourceId, na = FALSE, nm = "dataSourceId")
-    parameters <- validateParameters(parameters, "data_source_modification", type)
+#'
+#' @examples
+#' library(shinySAP)
+#'
+#' modification <- newSapDataSourceModification(list(
+#'   data_source_modification_type = "trim_observation_period",
+#'   date_range = as.Date(c("2010-01-01", "2020-12-31"))
+#' ))
+#' modification
+#'
+#' modifications <- newSapDataSourceModification(list())
+#' modifications
+#'
+newSapDataSourceModification <- function(x) {
+  omopgenerics::assertList(x, na = TRUE)
+  if (inherits(x, "omop_sap_data_source_modification")) {
+    x <- unclass(x)
+  } else if (!purrr::every(x, is.list) && any(c(
+    "data_source_modification_type", "modification_type", "data_source_name"
+  ) %in% modificationArgumentNames(names(x)))) {
+    x <- list(x)
   }
-  structure(
-    list(
-      id = id,
-      name = name,
-      type = type,
-      data_source_id = dataSourceId,
-      parameters = parameters
-    ),
-    class = c("sap_data_source_modification", "list")
+  modifications <- purrr::map(x, validateDataSourceModification)
+  structure(unname(modifications), class = c("omop_sap_data_source_modification", "list"))
+}
+
+#' Create a SAP data source modification
+#'
+#' @description
+#' Create a modification with the arguments for its `modificationType`.
+#' Use `sapTypeInfo("data_source_modification")` to list available types and
+#' `sapTypeInfo("data_source_modification", "filter_type")` to see a type's
+#' arguments, accepted inputs, and defaults. The same information is listed
+#' below. Arguments without a default are required.
+#'
+#' @param modificationType Modification type, one of:
+#' `r paste0("\"", schemaTypes("data_source_modification"), "\"", collapse = ", ")`.
+#'   Parameters are defined in `data_source_modifications.csv`.
+#' @param dataSourceName Character vector of data source acronyms. Values must
+#'   be unique and non-empty. The default, `character()`, means all data sources.
+#' @param ... Named type-specific parameters, in camel case or snake case.
+#'   See the required parameters for each type below.
+#'
+#' @details
+#' Parameters are stored as fields of the modification, using snake case.
+#' Source acronyms, tables, and concept IDs are sorted for consistent storage;
+#' the order of modifications in a collection is preserved.
+#'
+#' `r parameterDocumentation("data_source_modification")`
+#'
+#' @return An `omop_sap_data_source_modification` collection containing one step.
+#' @seealso [newSapDataSourceModification()], [appendDataSourceModification()],
+#'   [updateDataSourceModification()], [removeDataSourceModification()]
+#' @export
+#'
+#' @examples
+#' library(shinySAP)
+#'
+#' trim <- createSapDataSourceModification(
+#'   "trim_observation_period", dateRange = c("2010-01-01", "2020-12-31")
+#' )
+#' trim
+#'
+#' filter <- createSapDataSourceModification(
+#'   "filter_type", dataSourceName = "EDS", table = "drug_exposure",
+#'   typeConceptId = c(32817L, 32818L)
+#' )
+#' filter
+#'
+#' modifications <- c(trim, filter)
+#' modifications
+#' modifications[[1]]
+#'
+createSapDataSourceModification <- function(modificationType,
+                                          dataSourceName = character(),
+                                          ...) {
+  parameters <- modificationArguments(list(...))
+  newSapDataSourceModification(c(list(
+    data_source_modification_type = modificationType,
+    data_source_name = dataSourceName
+  ), parameters))
+}
+
+#' Update a SAP data source modification by position
+#'
+#' @description
+#' Change the type, data sources, or parameters of an existing modification.
+#' See [createSapDataSourceModification()] for parameter tables, or use
+#' `sapTypeInfo("data_source_modification", "filter_type")` to inspect one type.
+#'
+#' @param sap An `omop_sap` object.
+#' @param modificationId A single positive whole number identifying an existing
+#'   modification by its position in `sap$data_source_modifications`.
+#' @param ... Named fields to change: `modificationType`, `dataSourceName`, or
+#'   type-specific parameters accepted by [createSapDataSourceModification()].
+#'   Snake case field names are also accepted. Unspecified fields are retained.
+#'   When changing type, old type-specific parameters are discarded and all
+#'   parameters required by the new type must be supplied.
+#'
+#' @return The updated `omop_sap` object. The input object is unchanged.
+#' @seealso [appendDataSourceModification()], [removeDataSourceModification()]
+#' @export
+#'
+#' @examples
+#' library(shinySAP)
+#'
+#' sap <- createSap(
+#'   study = createStudySap("EUPAS1000000000"),
+#'   dataSources = createSapDataSource("Example data source", "EDS"),
+#'   dataSourceModifications = createSapDataSourceModification(
+#'     "trim_observation_period", dateRange = c("2010-01-01", "2020-12-31")
+#'   )
+#' )
+#' sap
+#' sap$data_source_modifications
+#'
+#' sap <- sap |>
+#'   updateDataSourceModification(1, dataSourceName = "EDS")
+#' sap
+#' sap$data_source_modifications
+#'
+updateDataSourceModification <- function(sap, modificationId, ...) {
+  validateSapArgument(sap)
+  modifications <- newSapDataSourceModification(sap$data_source_modifications)
+  modificationId <- validateModificationPositions(modificationId, length(modifications))
+  changes <- modificationArguments(list(...))
+  if (!length(changes)) return(sap)
+
+  modification <- modifications[[modificationId]]
+  if ("data_source_modification_type" %in% names(changes) &&
+      !identical(changes$data_source_modification_type, modification$data_source_modification_type)) {
+    modification <- modification[c("data_source_modification_type", "data_source_name")]
+  }
+  modification[names(changes)] <- changes
+  modifications[[modificationId]] <- modification
+  sap$data_source_modifications <- modifications
+  sap
+}
+
+#' Append data source modifications to a SAP
+#'
+#' @description
+#' Add modifications created with [createSapDataSourceModification()] or
+#' [newSapDataSourceModification()] after the SAP's existing modifications.
+#' See [createSapDataSourceModification()] for available types and arguments.
+#'
+#' @param sap An `omop_sap` object.
+#' @param dataSourceModifications An `omop_sap_data_source_modification`
+#'   collection created with [createSapDataSourceModification()] or
+#'   [newSapDataSourceModification()]. It may contain zero, one, or more steps.
+#'
+#' @details
+#' New steps are appended in their supplied order. Repeated steps are retained.
+#' Appending an empty collection leaves the SAP unchanged.
+#'
+#' @return The updated `omop_sap` object. The input objects are unchanged.
+#' @seealso [updateDataSourceModification()], [removeDataSourceModification()]
+#' @export
+#'
+#' @examples
+#' library(shinySAP)
+#'
+#' sap <- createSap(study = createStudySap("EUPAS1000000000"))
+#' sap
+#'
+#' sap <- sap |>
+#'   appendDataSourceModification(createSapDataSourceModification(
+#'     "filter_type", table = "drug_exposure", typeConceptId = 32817L
+#'   ))
+#' sap
+#' sap$data_source_modifications
+#'
+appendDataSourceModification <- function(sap, dataSourceModifications) {
+  validateSapArgument(sap)
+  if (!inherits(dataSourceModifications, "omop_sap_data_source_modification")) {
+    cli::cli_abort(c(
+      x = "{.arg dataSourceModifications} must be an {.cls omop_sap_data_source_modification} collection.",
+      i = "Use {.fun createSapDataSourceModification} to create a modification."
+    ))
+  }
+  if (!length(dataSourceModifications)) return(sap)
+  sap$data_source_modifications <- c(
+    newSapDataSourceModification(sap$data_source_modifications), dataSourceModifications
   )
+  sap
+}
+
+#' Remove data source modifications from a SAP by position
+#'
+#' @description
+#' Remove one or more modifications from the SAP. See
+#' [createSapDataSourceModification()] for the types and arguments used to
+#' create replacement modifications.
+#'
+#' @param sap An `omop_sap` object.
+#' @param modificationId One or more positive whole-number positions to remove
+#'   from `sap$data_source_modifications`. Positions refer to the original
+#'   collection, before any removal; duplicates are removed once. Unknown
+#'   positions are reported and skipped.
+#'
+#' @return The updated `omop_sap` object. The input object is unchanged. Removing
+#'   every step leaves an empty `omop_sap_data_source_modification` collection.
+#' @seealso [appendDataSourceModification()], [updateDataSourceModification()]
+#' @export
+#'
+#' @examples
+#' library(shinySAP)
+#'
+#' sap <- createSap(
+#'   study = createStudySap("EUPAS1000000000"),
+#'   dataSourceModifications = createSapDataSourceModification(
+#'     "filter_type", table = "drug_exposure", typeConceptId = 32817L
+#'   )
+#' )
+#' sap
+#' sap$data_source_modifications
+#'
+#' sap <- sap |>
+#'   removeDataSourceModification(1)
+#' sap
+#' sap$data_source_modifications
+#'
+removeDataSourceModification <- function(sap, modificationId) {
+  validateSapArgument(sap)
+  modificationId <- validateModificationPositions(modificationId, multiple = TRUE)
+  modifications <- newSapDataSourceModification(sap$data_source_modifications)
+  missing <- setdiff(modificationId, seq_along(modifications))
+  if (length(missing)) {
+    cli::cli_inform(c("!" = "Modification positions {missing} do not exist in sap."))
+  }
+  present <- intersect(modificationId, seq_along(modifications))
+  if (!length(present)) return(sap)
+  sap$data_source_modifications <- structure(
+    unclass(modifications)[-present], class = class(modifications)
+  )
+  sap
+}
+
+modificationArgumentNames <- function(x) {
+  x <- tolower(gsub("([a-z0-9])([A-Z])", "\\1_\\2", x, perl = TRUE))
+  x[x == "modification_type"] <- "data_source_modification_type"
+  x
+}
+
+modificationArguments <- function(x, call = parent.frame()) {
+  omopgenerics::assertList(x, named = TRUE, na = TRUE, call = call)
+  if (length(x) && (anyNA(names(x)) || any(!nzchar(names(x))))) {
+    cli::cli_abort("Modification arguments must be named.", call = call)
+  }
+  names(x) <- modificationArgumentNames(names(x))
+  duplicates <- unique(names(x)[duplicated(names(x))])
+  if (length(duplicates)) {
+    cli::cli_abort("Duplicated modification fields: {duplicates}.", call = call)
+  }
+  x
+}
+
+validateDataSourceModification <- function(x, call = parent.frame()) {
+  x <- modificationArguments(x, call = call)
+  if (!"data_source_modification_type" %in% names(x)) {
+    cli::cli_abort("{.arg data_source_modification_type} is a compulsory field.", call = call)
+  }
+  fields <- componentValidationSchema("omop_sap_data_source_modification", call = call)
+  type <- x$data_source_modification_type
+  omopgenerics::assertChoice(type, unique(fields$type), length = 1, nm = "modificationType", call = call)
+  fields <- fields[fields$type == type, , drop = FALSE]
+  parameterNames <- modificationArgumentNames(fields$parameter)
+  expected <- c("data_source_modification_type", "data_source_name", parameterNames)
+  missing <- setdiff(parameterNames, names(x))
+  extra <- setdiff(names(x), expected)
+  if (length(missing)) {
+    missing <- gsub("_([a-z])", "\\U\\1", missing, perl = TRUE)
+    hint <- paste0('sapTypeInfo("data_source_modification", "', type, '")')
+    cli::cli_abort(c(
+      x = "Missing arguments for {.val {type}}: {.arg {missing}}.",
+      i = "Use {.code {hint}} to see the arguments and defaults."
+    ), call = call)
+  }
+  if (length(extra)) {
+    cli::cli_abort("Unexpected fields for {.val {type}}: {extra}.", call = call)
+  }
+  if (!"data_source_name" %in% names(x)) x$data_source_name <- character()
+  omopgenerics::assertCharacter(
+    x$data_source_name, unique = TRUE, minNumCharacter = 1, nm = "dataSourceName", call = call
+  )
+  x$data_source_name <- sort(unname(x$data_source_name))
+  for (index in seq_len(nrow(fields))) {
+    parameter <- parameterNames[[index]]
+    x[[parameter]] <- validateModificationParameter(
+      x[[parameter]], fields$value[[index]], parameter, call = call
+    )
+  }
+  x[expected]
+}
+
+validateModificationParameter <- function(x, type, nm, call = parent.frame()) {
+  if (type == "date_range") {
+    if (is.character(x)) {
+      dates <- tryCatch(as.Date(x), error = function(e) NULL)
+      if (is.null(dates) || any(!is.na(x) & is.na(dates))) {
+        cli::cli_abort("{.arg {nm}} must contain valid dates or NA for open bounds.", call = call)
+      }
+      x <- dates
+    }
+    x <- validateArgument(x, nm, type, call = call)
+    if (any(!is.na(x) & !is.finite(as.numeric(x)))) {
+      cli::cli_abort("{.arg {nm}} must contain finite dates or NA for open bounds.", call = call)
+    }
+    return(x)
+  }
+  if (type == "omop_tables") {
+    x <- validateArgument(x, nm, type, call = call)
+    omopgenerics::assertCharacter(x, empty = FALSE, unique = TRUE, nm = nm, call = call)
+    return(sort(unname(x)))
+  }
+  if (type == "omop_type_concept_ids") {
+    if (!is.numeric(x) || !length(x) || anyNA(x) ||
+        any(!is.finite(x) | x < 1 | x != floor(x) | x > .Machine$integer.max)) {
+      cli::cli_abort("{.arg {nm}} must contain positive whole-number OMOP concept IDs.", call = call)
+    }
+    return(sort(unique(as.integer(x))))
+  }
+  cli::cli_abort("Unknown data source modification value type {.val {type}}.", call = call)
+}
+
+validateModificationPositions <- function(x, size = NULL, multiple = FALSE,
+                                          nm = "modificationId", call = parent.frame()) {
+  if (!is.numeric(x) || !length(x) || anyNA(x) ||
+      any(!is.finite(x) | x < 1 | x != floor(x)) || (!multiple && length(x) != 1L)) {
+    cli::cli_abort("{.arg {nm}} must contain positive whole-number positions.", call = call)
+  }
+  if (!is.null(size) && any(x > size)) {
+    cli::cli_abort("{.arg {nm}} does not identify an existing modification position.", call = call)
+  }
+  unique(x)
+}
+
+#' @export
+print.omop_sap_data_source_modification <- function(x, ...) {
+  cli_title("Data Source Modifications")
+  if (!length(x)) {
+    cli::cli_inform(c("!" = "{.emph No Data Source Modifications included in this study.}"))
+  } else {
+    for (index in seq_along(x)) {
+      modification <- x[[index]]
+      sources <- modification$data_source_name
+      scope <- if (length(sources)) paste(sources, collapse = ", ") else "all data sources"
+      type <- modification$data_source_modification_type
+      cli::cli_inform(c("*" = "{index}. {.strong {type}} ({scope})"))
+    }
+  }
+  invisible(x)
+}
+
+#' @export
+`[[<-.omop_sap_data_source_modification` <- function(x, i, value) {
+  size <- length(x) + as.integer(!is.null(value))
+  validateModificationPositions(i, size, nm = "i")
+  if (!is.null(value)) {
+    value <- newSapDataSourceModification(value)
+    if (length(value) != 1L) {
+      cli::cli_abort("Only one data source modification can be assigned at a time.")
+    }
+    value <- value[[1]]
+  }
+  updated <- NextMethod()
+  structure(unname(unclass(updated)), class = class(x))
+}
+
+#' @export
+`$<-.omop_sap_data_source_modification` <- function(x, i, value) {
+  cli::cli_abort("Modifications have positional identifiers; use `[[` to edit a modification.")
+}
+
+#' @export
+`[<-.omop_sap_data_source_modification` <- function(x, i, value) {
+  cli::cli_abort("Use `[[` to edit individual data source modifications.")
+}
+
+#' @export
+`c.omop_sap_data_source_modification` <- function(...) {
+  unname(list(...)) |>
+    purrr::map(\(x) unclass(newSapDataSourceModification(x))) |>
+    purrr::list_flatten(name_repair = "minimal") |>
+    newSapDataSourceModification()
 }

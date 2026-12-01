@@ -145,7 +145,7 @@ denominator_outcome_ui <- function(ns, pf) bslib::layout_columns(
 # denominator / outcome cohort SET to use. Blank means all, the estimator's own
 # default. Free tokens, because the ids are assigned when the set is generated.
 cohort_ids_of_interest_ui <- function(ns, pf, keys = c("denominator", "outcome")) {
-  inputs <- lapply(keys, function(key) {
+  inputs <- purrr::map(keys, function(key) {
     id <- paste0(key, "_cohort_ids_of_interest")
     current <- chr_vec(pf(id, character(0)))
     shiny::selectizeInput(ns(id), sprintf("%s cohort ids of interest", tools::toTitleCase(key)),
@@ -183,15 +183,15 @@ strata_ui <- function(ns, pf, free = FALSE) shiny::tagList(
 # Selectize tokens -> the SAP's list of groups; NULL when there are none.
 parse_strata <- function(x) {
   toks <- chr_vec(x)
-  groups <- lapply(toks, function(tok) chr_vec(strsplit(tok, ",", fixed = TRUE)[[1]]))
-  groups <- groups[vapply(groups, length, integer(1)) > 0]
+  groups <- purrr::map(toks, function(tok) chr_vec(strsplit(tok, ",", fixed = TRUE)[[1]]))
+  groups <- groups[purrr::map_int(groups, length) > 0]
   vec_or_null(groups)
 }
 
 # The SAP's list of groups -> selectize tokens, for pf() on the way back in.
 strata_tokens <- function(groups) {
   if (!length(groups)) return(character(0))
-  vapply(groups, function(g) paste(as.character(unlist(g)), collapse = ", "), character(1))
+  purrr::map_chr(groups, function(g) paste(as.character(unlist(g)), collapse = ", "))
 }
 
 # A read-only echo of what the chosen denominator already fixes, so nobody

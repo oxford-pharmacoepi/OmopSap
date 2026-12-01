@@ -24,13 +24,21 @@ Existing and appended sources are validated and sorted by acronym.
 Duplicate acronyms, including duplicates of existing sources, are rejected.
 }
 \examples{
+library(shinySAP)
+
 sap <- createSap(study = createStudySap("EUPAS1000000000"))
-sap <- appendDataSource(sap, createSapDataSource("Example data source", "EDS"))
-sap <- appendDataSource(sap, c(
-  createSapDataSource("Another data source", "ADS"),
-  createSapDataSource("Third data source", "TDS")
-))
-names(sap$data_sources)
+sap
+
+sap <- sap |>
+  appendDataSource(createSapDataSource("Example data source", "EDS"))
+sap
+
+sap <- sap |>
+  appendDataSource(c(
+    createSapDataSource("Another data source", "ADS"),
+    createSapDataSource("Third data source", "TDS")
+  ))
+sap
 
 }
 \seealso{

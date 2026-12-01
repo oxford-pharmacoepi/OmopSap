@@ -9,7 +9,7 @@ removeCodelist(sap, codelistName)
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
 
-\item{codelistName}{Non-empty character vector of codelist names to remove,
+\item{codelistName}{Character vector of codelist names to remove,
 as listed in \code{names(sap$codelists)}. Names must not be missing or empty.}
 }
 \value{
@@ -20,15 +20,22 @@ Remove codelists from a SAP
 }
 \details{
 Unknown names produce an informational message and are skipped. Removing
-all codelists leaves an empty \code{omop_sap_codelist} collection.
+all codelists leaves an empty \code{omop_sap_codelist} collection. Supplying
+\code{character()} reports that no codelists were removed and leaves the SAP unchanged.
 }
 \examples{
+library(shinySAP)
+library(omopgenerics)
+
 sap <- createSap(
   study = createStudySap("EUPAS1000000000"),
-  codelists = omopgenerics::newCodelist(list(first = 1L, second = 2L))
+  codelists = newCodelist(list(first = 1L, second = 2L))
 )
-sap <- removeCodelist(sap, c("first", "second"))
-sap$codelists
+sap
+
+sap <- sap |>
+  removeCodelist("first")
+sap
 
 }
 \seealso{

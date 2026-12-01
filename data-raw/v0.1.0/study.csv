@@ -1,6 +1,6 @@
 argument,type
 study_id,character1
-title,character1
+title,text
 authors,character
 version,version
 description,text

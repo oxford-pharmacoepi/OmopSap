@@ -129,7 +129,7 @@ card_reader <- function(input, prefill) {
 card_parameters <- function(input, type, template, prefill) {
   if (!nzchar(type)) return(list())
   ids <- template_input_ids(template)
-  reported <- !length(ids) || any(vapply(ids, function(id) !is.null(input[[id]]), logical(1)))
+  reported <- !length(ids) || any(purrr::map_lgl(ids, function(id) !is.null(input[[id]])))
   if (reported) return(template$collect(input))
   component <- prefill$.component
   if (!is.null(component) && identical(as.character(component$type %||% ""), type)) {

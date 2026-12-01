@@ -67,8 +67,8 @@ review_server <- function(id, sap, problems = shiny::reactive(list()), app_dir =
         class = "alert alert-warning",
         shiny::tags$strong(sprintf("%d item(s) need attention before this SAP is complete:",
                             length(found))),
-        shiny::tags$ul(class = "mb-0 mt-2", lapply(found, function(p) {
-          shiny::tags$li(shiny::tags$strong(p$name), shiny::tags$ul(lapply(p$messages, shiny::tags$li)))
+        shiny::tags$ul(class = "mb-0 mt-2", purrr::map(found, function(p) {
+          shiny::tags$li(shiny::tags$strong(p$name), shiny::tags$ul(purrr::map(p$messages, shiny::tags$li)))
         }))
       )
     })
@@ -142,7 +142,7 @@ review_server <- function(id, sap, problems = shiny::reactive(list()), app_dir =
           "cohorts/instantiateCohorts.R" = file.path(study_dir, "cohorts", "instantiateCohorts.R"),
           "analyses/estimates.R"         = file.path(study_dir, "analyses", "estimates.R")
         )
-        contents <- lapply(paths, function(p) {
+        contents <- purrr::map(paths, function(p) {
           if (file.exists(p)) paste(readLines(p, warn = FALSE), collapse = "\n") else ""
         })
         study_files(contents)

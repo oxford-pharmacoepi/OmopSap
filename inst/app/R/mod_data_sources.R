@@ -99,10 +99,10 @@ data_sources_server <- function(id, sap) {
 item_choices <- function(items) {
   items <- Filter(function(x) !is.null(x$id), items %||% list())
   if (!length(items)) return(character(0))
-  ids <- vapply(items, function(x) as.character(x$id), character(1))
-  labels <- vapply(items, function(x) {
+  ids <- purrr::map_chr(items, function(x) as.character(x$id))
+  labels <- purrr::map_chr(items, function(x) {
     nm <- trimws(as.character(x$name %||% ""))
     if (nzchar(nm)) nm else as.character(x$id)
-  }, character(1))
+  })
   stats::setNames(ids, labels)
 }

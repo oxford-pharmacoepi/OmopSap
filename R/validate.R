@@ -1,61 +1,175 @@
-
-validateInput <- function(x, component, call = parent.frame()) {
-  omopgenerics::assertList(x, named = TRUE, call = call)
-
-  requiredFields <- componentValidationSchema(component, call = call)$argument
-  presentFields <- names(x)
-
-  # reject duplicated
-  duplicatedFields <- unique(presentFields[duplicated(presentFields)])
-  if (length(duplicatedFields) > 0) {
-    cli::cli_abort(c(x = "Duplicated fields in {.cls {component}}: {duplicatedFields}."), call = call)
+# Constructors and replacement methods share field and value validation.
+validateInput <- function(x, component, call = parent.frame(), section = NULL,
+                          version = currentSapSchemaVersion(),
+                          extra = c("ignore", "error"), typeId = NULL) {
+  extra <- match.arg(extra)
+  fields <- componentValidationSchema(component, call = call, version = version, typeId = typeId)
+  sectioned <- "section" %in% names(fields) && any(!is.na(fields$section))
+  outer <- sectioned && is.null(section)
+  if (outer) {
+    fields <- data.frame(argument = unique(fields$section), required = TRUE)
+  } else if (!is.null(section)) {
+    fields <- fields[!is.na(fields$section) & fields$section == section, , drop = FALSE]
+    if (!nrow(fields)) cli::cli_abort("Unknown section {.val {section}} for {.cls {component}}.", call = call)
+  } else {
+    fields <- fields[!grepl("\\.", fields$argument), , drop = FALSE]
+  }
+  omopgenerics::assertList(x, na = TRUE, call = call)
+  if (length(x) && (is.null(names(x)) || anyNA(names(x)) || any(!nzchar(names(x))))) {
+    cli::cli_abort("{.arg x} must be a named list with non-empty names.", call = call)
+  }
+  present <- names(x)
+  duplicates <- unique(present[duplicated(present)])
+  if (length(duplicates)) {
+    label <- if (outer) "Duplicated sections" else "Duplicated fields"
+    cli::cli_abort("{label} in {.cls {component}}: {duplicates}.", call = call)
   }
 
-  # reject missing
-  missingFields <- setdiff(requiredFields, presentFields)
-  if (length(missingFields) > 0) {
-    cli::cli_abort(c(x = "The following fields are not present in {.cls {component}}: {missingFields}."), call = call)
+  # Fill omitted arguments before checking required fields.
+  x <- unclass(x)
+  if ("default" %in% names(fields)) {
+    defaults <- !is.na(fields$default) & !(fields$argument %in% present)
+    x[fields$argument[defaults]] <- fields$default_value[defaults]
+    present <- names(x)
   }
-
-  # ignore extra
-  extraFields <- setdiff(presentFields, requiredFields)
-  if (length(extraFields) > 0) {
-    cli::cli_inform(c("!" = "Extra fields ignored in {.cls {component}}: {extraFields}."))
+  required <- if ("required" %in% names(fields)) fields$required else rep(TRUE, nrow(fields))
+  missing <- setdiff(fields$argument[required], present)
+  if (length(missing)) {
+    label <- if (outer) "Missing section" else if (!is.null(section)) "Missing field" else "Missing compulsory fields"
+    message <- c(x = "{label} in {.cls {component}}: {missing}.")
+    families <- c(omop_sap_base_cohort = "cohort", omop_sap_cohort_inclusion = "cohort_inclusion")
+    if (!is.null(typeId) && component %in% names(families)) {
+      missingArguments <- gsub("_([a-z])", "\\U\\1", missing, perl = TRUE)
+      hint <- paste0('sapTypeInfo("', families[[component]], '", "', typeId, '")')
+      message <- c(
+        x = "Missing arguments for {.val {typeId}}: {.arg {missingArguments}}.",
+        i = "Use {.code {hint}} to see the arguments and defaults."
+      )
+    }
+    cli::cli_abort(message, call = call)
   }
-
-  return(unclass(x[requiredFields]))
+  unexpected <- setdiff(present, fields$argument)
+  if (length(unexpected)) {
+    if (extra == "error") {
+      label <- if (outer) {
+        "Unexpected section"
+      } else if (!is.null(section)) {
+        "Unexpected field"
+      } else {
+        "Extra not allowed fields"
+      }
+      cli::cli_abort("{label} in {.cls {component}}: {unexpected}.", call = call)
+    }
+    cli::cli_inform(c("!" = "Extra fields ignored in {.cls {component}}: {unexpected}."))
+  }
+  for (name in setdiff(fields$argument, present)) x[name] <- list(NA_character_)
+  x[fields$argument]
 }
 
-componentValidationSchema <- function(component, call = parent.frame()) {
+componentValidationSchema <- function(component, call = parent.frame(),
+                                      version = currentSapSchemaVersion(), typeId = NULL) {
   omopgenerics::assertCharacter(component, length = 1, call = call)
-  sapSchema[[currentSapSchemaVersion()]][[component]]
+  omopgenerics::assertCharacter(version, length = 1, call = call)
+  if (is.null(sapSchema[[version]])) cli::cli_abort("Unknown SAP schema version: {.val {version}}.", call = call)
+  registry <- sapComponentRegistry[[version]]
+  aliases <- stats::setNames(registry$component, registry$object)
+  if (component %in% names(aliases)) component <- aliases[[component]]
+  fields <- sapSchema[[version]][[component]]
+  if (is.null(fields)) cli::cli_abort("Unknown SAP component {.val {component}}.", call = call)
+  # Modification CSVs declare type-specific parameters. Expose ordinary fields
+  # when a type is selected, retaining the raw table for type discovery.
+  if (identical(component, "omop_sap_data_source_modification") && !is.null(typeId)) {
+    omopgenerics::assertChoice(typeId, unique(fields$type), length = 1, nm = "modificationType", call = call)
+    selected <- fields[fields$type == typeId, , drop = FALSE]
+    fields <- data.frame(
+      argument = c("data_source_modification_type", "data_source_name", modificationArgumentNames(selected$parameter)),
+      type = c("modification_type", "source_names", selected$value), required = TRUE
+    )
+  }
+  if (!"argument" %in% names(fields)) return(fields)
+  if ("type_id" %in% names(fields)) {
+    common <- is.na(fields$type_id) | !nzchar(fields$type_id)
+    fields <- fields[common | fields$type_id %in% typeId, , drop = FALSE]
+  }
+  paths <- if ("section" %in% names(fields)) paste(fields$section, fields$argument) else fields$argument
+  if (anyDuplicated(paths)) cli::cli_abort("A field is defined more than once for {.cls {component}}.", call = call)
+  fields
 }
 
-validateObject <- function(x, component, argument, call = parent.frame(), section = NULL) {
-  fields <- componentValidationSchema(component, call = call)
-  if (!is.null(section)) {
-    fields <- fields[fields$section == section, , drop = FALSE]
+validateObject <- function(x,
+                           component,
+                           argument,
+                           call = parent.frame(),
+                           section = NULL,
+                           version = currentSapSchemaVersion(),
+                           typeId = NULL) {
+  omopgenerics::assertCharacter(argument, length = 1, call = call)
+  fields <- componentValidationSchema(component, call = call, version = version, typeId = typeId)
+  if (!is.null(section)) fields <- fields[!is.na(fields$section) & fields$section == section, , drop = FALSE]
+  field <- fields[fields$argument == argument, , drop = FALSE]
+  if (!nrow(field)) cli::cli_abort("Argument {.arg {argument}} does not exist for {.cls {component}}.", call = call)
+  if (nrow(field) != 1L) {
+    cli::cli_abort("Argument {.arg {argument}} is defined more than once for {.cls {component}}.", call = call)
   }
-  type <- fields |>
-    dplyr::filter(.data$argument == .env$argument) |>
-    dplyr::pull("type")
-
-  if (length(type) == 0) {
-    cli::cli_abort(c(x = "Argument {.arg {argument}} does not exist for {.cls {component}}."), call = call)
-  }
-
+  optional <- "required" %in% names(field) && !field$required[[1]]
+  if (optional && (is.null(x) || (is.character(x) && length(x) == 1L && is.na(x)))) return(NA_character_)
+  if (is.null(x)) cli::cli_abort("{.arg {argument}} must not be NULL.", call = call)
+  type <- field$type[[1]]
   fun <- validationFunction(type, call = call)
-
-  fun(x = x, nm = argument, call = call)
+  if ("version" %in% names(formals(fun))) {
+    x <- fun(x = x, nm = argument, call = call, version = version)
+  } else {
+    x <- fun(x = x, nm = argument, call = call)
+  }
+  if ("min_characters" %in% names(field) && !is.na(field$min_characters[[1]])) {
+    omopgenerics::assertCharacter(x, minNumCharacter = field$min_characters[[1]], nm = argument, call = call)
+  }
+  x
 }
+
 validationFunction <- function(type, call = parent.frame()) {
   omopgenerics::assertCharacter(type, length = 1, call = call)
-  switch (type,
+  validators <- list(
     character = validateCharacter,
     character1 = validateCharacter1,
     text = validateText,
-    version = validateVersion
+    version = validateVersion,
+    schemaversion = validateSchemaVersionValue,
+    datetime = validateDatetime,
+    study = validateStudy,
+    data_sources = validateDataSources,
+    codelists = validateCodelists,
+    data_source_modifications = validateModifications,
+    cohorts = validateCohorts,
+    base_cohort = validateBaseCohort,
+    cohort_inclusions = validateCohortInclusions,
+    cohort_type = validateCohortType,
+    cohort_inclusion_type = validateCohortInclusionType,
+    interval = validateInterval,
+    intervals = validateIntervals,
+    positive_integer = validatePositiveInteger,
+    logical1 = validateLogical1,
+    sex = validateSex,
+    sex1 = validateSex1,
+    cohort_exit = validateCohortExit,
+    cohort_overlap = validateCohortOverlap,
+    analyses = validateAnalyses,
+    codelist_type = validateCodelistType,
+    data_frame = validateDataFrame,
+    modification_type = validateModificationType,
+    source_names = validateSourceNames,
+    date_range = validateDateRange,
+    omop_tables = validateOmopTables,
+    omop_type_concept_ids = validateOmopTypeConceptIds,
+    id = validateId,
+    id_vector = validateCharacter,
+    type_id = validateCharacter1,
+    character_vector = validateCharacter,
+    object = validateNamedList
   )
+  fun <- validators[[type]]
+  if (is.null(fun)) cli::cli_abort("Unknown SAP value type {.val {type}}.", call = call)
+  fun
 }
 validateCharacter <- function(x, nm, call) {
   omopgenerics::assertCharacter(x, nm = nm, call = call)
@@ -64,83 +178,151 @@ validateCharacter1 <- function(x, nm, call) {
   omopgenerics::assertCharacter(x, length = 1, nm = nm, call = call)
 }
 validateText <- function(x, nm, call) {
-  if (is.character(x) && length(x) > 1) {
+  # Validate before collapsing so missing values cannot turn into literal 'NA'.
+  omopgenerics::assertCharacter(x, nm = nm, call = call)
+  if (length(x) > 1L) {
     cli::cli_inform(c(i = "{.arg {nm}} can only be length 1, collapsed using `\\n`."))
     x <- paste0(x, collapse = "\n")
   }
-  omopgenerics::assertCharacter(x, length = 1, nm = nm, call = call)
+  validateCharacter1(x, nm, call)
 }
 validateVersion <- function(x, nm, call) {
-  omopgenerics::assertCharacter(x, length = 1, nm = nm, call = call)
-  if (!grepl("^[0-9.-]+$", x)) {
-    cli::cli_abort(c(x = "{.arg {nm}} can only contain numbers and `.` or `-`."))
+  x <- validateCharacter1(x, nm, call)
+  if (!grepl("^[0-9.-]+$", x)) cli::cli_abort("{.arg {nm}} can only contain numbers and `.` or `-`.", call = call)
+  x
+}
+validateSchemaVersionValue <- function(x, nm, call) validateSapSchemaVersion(x, call = call)
+validateDatetime <- function(x, nm, call) {
+  x <- validateCharacter1(x, nm, call)
+  parsed <- suppressWarnings(as.POSIXct(x, format = "%Y-%m-%dT%H:%M:%S%z", tz = "UTC"))
+  if (!grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{4}$", x) || is.na(parsed)) {
+    cli::cli_abort("{.arg {nm}} must be a date-time with a timezone offset (YYYY-MM-DDTHH:MM:SS+0000).", call = call)
   }
-  return(x)
+  x
+}
+validateStudy <- function(x, nm, call, version) newStudySap(x, sapSchemaVersion = version)
+validateDataSources <- function(x, nm, call, version) newSapDataSource(x, sapSchemaVersion = version)
+validateCodelists <- function(x, nm, call, version) prepareCodelists(x, call = call, version = version)
+validateModifications <- function(x, nm, call, version) newSapDataSourceModification(x)
+validateCohorts <- function(x, nm, call, version) {
+  if (inherits(x, "omop_sap_cohort")) return(x)
+  return(newSapCohort(x, sapSchemaVersion = version))
+}
+validateCohortInclusions <- function(x, nm, call, version) {
+  if (inherits(x, "omop_sap_cohort_inclusion")) return(x)
+  return(newCohortInclusion(x, sapSchemaVersion = version))
+}
+validateCohortType <- function(x, nm, call, version) {
+  omopgenerics::assertChoice(x, schemaTypes("cohort", version = version), length = 1, nm = nm, call = call)
+}
+validateCohortInclusionType <- function(x, nm, call, version) {
+  omopgenerics::assertChoice(x, schemaTypes("cohort_inclusion", version = version), length = 1, nm = nm, call = call)
+}
+validateAnalyses <- function(x, nm, call, version) omopgenerics::assertList(x, nm = nm, call = call)
+validateCodelistType <- function(x, nm, call, version) {
+  omopgenerics::assertChoice(x, schemaTypes("codelist", version = version), length = 1, nm = nm, call = call)
+}
+validateDataFrame <- function(x, nm, call) {
+  if (!is.data.frame(x)) cli::cli_abort("{.arg {nm}} must be a data frame.", call = call)
+  x
+}
+validateModificationType <- function(x, nm, call) {
+  choices <- unique(componentValidationSchema("omop_sap_data_source_modification")$type)
+  omopgenerics::assertChoice(x, choices, length = 1, nm = nm, call = call)
+}
+validateSourceNames <- function(x, nm, call) {
+  omopgenerics::assertCharacter(x, unique = TRUE, minNumCharacter = 1, nm = nm, call = call)
+  sort(unname(x))
+}
+validateNamedList <- function(x, nm, call) {
+  omopgenerics::assertList(x, named = TRUE, na = TRUE, nm = nm, call = call)
+}
+validateId <- function(x, nm, call) {
+  omopgenerics::assertCharacter(x, length = 1, minNumCharacter = 1, nm = nm, call = call)
 }
 
-# TODO update the name when validateSap have been deprecated
 validateSapArgument <- function(sap, call = parent.frame()) {
   if (!inherits(sap, "omop_sap")) {
-    cli::cli_abort(c(
-      x = "`sap` must be an `omop_sap` object.",
-      i = "Use `createSap()` to create a valid `omop_sap` object."
-    ), call = call)
+    cli::cli_abort(c(x = "`sap` must be an `omop_sap` object.",
+                    i = "Use `createSap()` to create a valid `omop_sap` object."), call = call)
   }
   sap
 }
-
 validateSapSchemaVersion <- function(sapSchemaVersion, call = parent.frame()) {
-  if (is.null(sapSchemaVersion)) {
-    sapSchemaVersion <- currentSapSchemaVersion()
-  }
-  omopgenerics::assertChoice(
-    sapSchemaVersion,
-    choices = supportedSapSchemaVersions(),
-    length = 1
-  )
+  if (is.null(sapSchemaVersion)) sapSchemaVersion <- currentSapSchemaVersion()
+  omopgenerics::assertChoice(sapSchemaVersion, choices = supportedSapSchemaVersions(), length = 1, call = call)
 }
-
 validateArgument <- function(x, nm, type, call = parent.frame()) {
-  # different valdations
-  fun <- switch(type,
-                "date_range" = validateDateRange,
-                "omop_tables" = validateOmopTables)
-
-  # execute validation
-  fun(x = x, nm = nm, call = call)
+  validationFunction(type, call = call)(x = x, nm = nm, call = call)
 }
-
 validateDateRange <- function(x, nm, call = parent.frame()) {
-  # try to cast if character
-  x <- tryCatch({as.Date(x)}, error = \(e) x)
-
-  # prepare error
-  err <- c(
-    x = "{.var {nm}} must contain exactly two dates: a start date and an end date.",
-    i = "The start date must be on or before the end date.",
-    i = "Use NA for either date to leave that bound open."
-  )
-
-  if (!inherits(x, "Date")) {
-    cli::cli_abort(err, call = call)
+  if (is.character(x)) {
+    dates <- tryCatch(as.Date(x), error = function(e) NULL)
+    if (is.null(dates) || any(!is.na(x) & is.na(dates))) {
+      cli::cli_abort("{.arg {nm}} must contain valid dates or NA for open bounds.", call = call)
+    }
+    x <- dates
   }
-
-  if (length(x) != 2) {
-    cli::cli_abort(err, call = call)
+  if (!inherits(x, "Date") || length(x) != 2L ||
+      any(!is.na(x) & !is.finite(as.numeric(x))) || (!anyNA(x) && x[1] > x[2])) {
+    cli::cli_abort(c(x = "{.arg {nm}} must contain exactly two dates: a start date and an end date.",
+                    i = "The start date must be on or before the end date.",
+                    i = "Use NA for either date to leave that bound open."), call = call)
   }
-
-  if (!anyNA(x) && x[1] > x[2]) {
-    cli::cli_abort(err, call = call)
-  }
-
-  return(x)
+  x
 }
-
+validateInterval <- function(x, nm, call) {
+  omopgenerics::assertNumeric(x, length = 2, nm = nm, call = call)
+  if (x[1] > x[2]) {
+    cli::cli_abort("{.arg {nm}} must have its lower bound before or equal to its upper bound.", call = call)
+  }
+  x
+}
+validateIntervals <- function(x, nm, call) {
+  omopgenerics::assertList(x, nm = nm, call = call)
+  purrr::map(x, validateInterval, nm = nm, call = call)
+}
+validatePositiveInteger <- function(x, nm, call) {
+  omopgenerics::assertNumeric(x, min = 0, integerish = TRUE, length = 1, nm = nm, call = call)
+}
+validateLogical1 <- function(x, nm, call) {
+  omopgenerics::assertLogical(x, length = 1, nm = nm, call = call)
+}
+validateSex <- function(x, nm, call) {
+  omopgenerics::assertChoice(x, c("Both", "Male", "Female"), unique = TRUE, nm = nm, call = call)
+}
+validateSex1 <- function(x, nm, call) {
+  omopgenerics::assertChoice(x, c("Male", "Female"), length = 1, nm = nm, call = call)
+}
+validateCohortExit <- function(x, nm, call) {
+  omopgenerics::assertChoice(x, c("event_end_date", "event_start_date"), length = 1, nm = nm, call = call)
+}
+validateCohortOverlap <- function(x, nm, call) {
+  omopgenerics::assertChoice(x, c("merge", "extend"), length = 1, nm = nm, call = call)
+}
 validateOmopTables <- function(x, nm, call = parent.frame()) {
-  opts <- c(
-    "observation_period", "visit_occurrence", "visit_detail", "specimen",
-    "note", "condition_occurrence", "drug_exposure", "procedure_occurrence",
-    "device_exposure", "measurement", "observation", "death"
-  )
-  omopgenerics::assertChoice(x = x, choices = opts, nm = nm, call = call)
+  opts <- c("observation_period", "visit_occurrence", "visit_detail", "specimen",
+            "note", "condition_occurrence", "drug_exposure", "procedure_occurrence",
+            "device_exposure", "measurement", "observation", "death")
+  omopgenerics::assertChoice(x, choices = opts, nm = nm, call = call)
+  omopgenerics::assertCharacter(x, empty = FALSE, unique = TRUE, nm = nm, call = call)
+  sort(unname(x))
+}
+validateOmopTypeConceptIds <- function(x, nm, call = parent.frame()) {
+  if (!is.numeric(x) || !length(x) || anyNA(x) ||
+      any(!is.finite(x) | x < 1 | x != floor(x) | x > .Machine$integer.max)) {
+    cli::cli_abort("{.arg {nm}} must contain positive whole-number OMOP concept IDs.", call = call)
+  }
+  sort(unique(as.integer(x)))
+}
+validateDirectory <- function(x, nm = "path", call = parent.frame()) {
+  omopgenerics::assertCharacter(x, length = 1, minNumCharacter = 1, nm = nm, call = call)
+  if (!dir.exists(x)) {
+    cli::cli_inform(c("!" = "Directory does not exist, attempting to create."))
+    dir.create(path = x, showWarnings = FALSE, recursive = TRUE)
+    if (!dir.exists(x)) {
+      cli::cli_abort(c(x = "Directory could not be created."), call = call)
+    }
+  }
+  x
 }

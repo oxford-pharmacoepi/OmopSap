@@ -1,3 +1,18 @@
+# Development version
+
+* Add named SAP cohorts with four base types and ordered inclusion criteria.
+  Cohort and inclusion parameters are declared in CSV files. Constructors and
+  import defer codelist and target-cohort reference checks to the later pipeline.
+* Standardized SAP, study, codelist, and data-source validation around
+  `validateInput()` and `validateObject()`, including replacement and nested
+  objects. Component definitions are registered in versioned CSV files.
+* Standardize codelist columns: integer concept IDs, Date validity dates,
+  logical expression flags, and character for other columns. JSON stores column
+  names and rows; import reconstructs external objects through their constructors.
+* Study titles and descriptions use the documented text normalization rules;
+  missing study fields remain invalid. Optional data-source fields retain typed
+  missing values. Cohort, analysis, and Shiny API migration remains separate.
+
 # shinySAP 0.0.0.9000
 
 - The Shiny app now lives in `inst/app` and is launched with `shinySap()`. It

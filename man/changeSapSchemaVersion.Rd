@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils.R
 \name{changeSapSchemaVersion}
 \alias{changeSapSchemaVersion}
-\title{Change the SAP schema version of a sap obejct}
+\title{Change the SAP schema version}
 \usage{
 changeSapSchemaVersion(sap, sapSchemaVersion = currentSapSchemaVersion())
 }
@@ -14,8 +14,9 @@ changeSapSchemaVersion(sap, sapSchemaVersion = currentSapSchemaVersion())
 "0.1.0".}
 }
 \value{
-The original \code{sap} object addapted to the new schema.
+The original \code{omop_sap} object when its version already matches.
+Migrations between different schema versions are not yet implemented.
 }
 \description{
-Change the SAP schema version of a sap obejct
+Change the SAP schema version
 }

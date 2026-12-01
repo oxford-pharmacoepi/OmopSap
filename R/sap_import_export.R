@@ -1,0 +1,304 @@
+#' Import a SAP from a JSON file
+#'
+#' @param file Path to a JSON file written by [exportSap()].
+#'
+#' @return An `omop_sap` object. Its components are reconstructed and validated
+#'   using the schema version stored in the file.
+#' @export
+#'
+#' @examples
+#' library(shinySAP)
+#' library(omopgenerics)
+#'
+#' sap <- createSap(
+#'   study = createStudySap("EUPAS00000000"),
+#'   codelists = newCodelist(list(acetaminophen = c(1125315L, 1127078L)))
+#' )
+#'
+#' file <- exportSap(sap, path = tempdir())
+#' file.exists(file)
+#'
+#' importedSap <- importSap(file)
+#' importedSap
+#'
+importSap <- function(file) {
+  omopgenerics::assertCharacter(file, length = 1, minNumCharacter = 1)
+  if (!file.exists(file) || dir.exists(file)) {
+    cli::cli_abort("File does not exist or is not a regular file: {.path {file}}.")
+  }
+
+  # read file
+  txt <- readLines(file, encoding = "UTF-8", warn = FALSE) |>
+    paste(collapse = "\n")
+
+  # format as list
+  sap <- sapFromJson(txt)
+
+  # validate sap
+  sap <- newSap(sap, sapSchemaVersion = sap$sap_schema_version)
+
+  return(sap)
+}
+
+#' Export a SAP to a JSON file
+#'
+#' @param sap An `omop_sap` object.
+#' @param path Directory in which to save the file. Missing directories are
+#'   created, including parent directories.
+#'
+#' @return The file path, invisibly. The file is named
+#'   `sap_<study_id>_<version>.json`, with dots in the version replaced by dashes.
+#'   An existing file with the same name is replaced.
+#'
+#' @export
+#'
+#' @examples
+#' library(shinySAP)
+#' library(omopgenerics)
+#'
+#' sap <- createSap(
+#'   study = createStudySap("EUPAS00000000"),
+#'   codelists = newCodelist(list(acetaminophen = c(1125315L, 1127078L)))
+#' )
+#'
+#' file <- exportSap(sap, path = tempdir())
+#' file.exists(file)
+#'
+#' importedSap <- importSap(file)
+#' importedSap
+#'
+exportSap <- function(sap,
+                      path = getwd()) {
+  # input validation
+  sap <- validateSapArgument(sap)
+  path <- validateDirectory(path)
+
+  # path
+  file <- file.path(path, paste0(sapFileName(sap), ".json"))
+
+  # create json format
+  json <- sapToJson(sap)
+
+  # encode to utf8
+  json <- enc2utf8(json)
+
+  # write file
+  writeLines(json, con = file, useBytes = TRUE)
+
+  invisible(file)
+}
+
+sapFileName <- function(sap) {
+  # Keep study identifiers from introducing path separators into the file name.
+  id <- gsub("[^[:alnum:]_.-]", "_", sap$study$study_id)
+  paste0("sap_", id, "_", gsub(".", "-", sap$study$version, fixed = TRUE))
+}
+
+sapToJson <- function(sap) {
+  # unclass sap to bypass further validation
+  sap <- unclass(sap)
+
+  # prepare study
+  sap$study <- exportStudy(sap$study)
+
+  # prepare data_sources
+  sap$data_sources <- exportDataSources(sap$data_sources)
+
+  # prepare codelists
+  sap$codelists <- exportCodelists(sap$codelists)
+
+  # prepare cohorts
+  sap$cohorts <- exportCohorts(sap$cohorts, version = sap$sap_schema_version)
+
+  # prepare data source modifications
+  sap$data_source_modifications <- exportDataSourceModifications(sap$data_source_modifications)
+
+  # format to JSON format
+  jsonlite::toJSON(
+    x = sap,
+    auto_unbox = TRUE,
+    pretty = TRUE,
+    na = "null",
+    null = "null",
+    digits = NA
+  )
+}
+exportStudy <- function(study) {
+  study <- unclass(study)
+  study$authors <- I(study$authors)
+  return(study)
+}
+exportDataSources <- function(dataSources) {
+  dataSources <- unclass(dataSources)
+  if (length(dataSources) == 0) {
+    dataSources <- stats::setNames(list(), character())
+  }
+  return(dataSources)
+}
+exportCodelists <- function(codelists) {
+  codelists <- unclass(codelists) |>
+    purrr::map(\(entry) {
+      entry$content <- encodeCodelistTable(entry$content)
+      return(entry)
+    })
+  if (length(codelists) == 0) {
+    codelists <- stats::setNames(list(), character())
+  }
+  return(codelists)
+}
+exportCohorts <- function(cohorts, version) {
+  cohorts <- unclass(cohorts) |>
+    purrr::map(\(cohort) {
+      cohort$base_cohort <- exportCohortParameters(
+        cohort$base_cohort, "base_cohort", cohort$base_cohort$cohort_type, version
+      )
+      cohort$inclusions <- unclass(cohort$inclusions) |>
+        purrr::map(\(inclusion) {
+          exportCohortParameters(inclusion, "cohort_inclusion", inclusion$inclusion_type, version)
+        })
+      return(cohort)
+    })
+  if (length(cohorts) == 0) {
+    cohorts <- stats::setNames(list(), character())
+  }
+  return(cohorts)
+}
+exportCohortParameters <- function(x, component, typeId, version) {
+  x <- unclass(x)
+  fields <- componentValidationSchema(component, typeId = typeId, version = version)
+  for (index in seq_len(nrow(fields))) {
+    name <- fields$argument[[index]]
+    value <- x[[name]]
+    x[name] <- list(switch(
+      fields$type[[index]],
+      date_range = I(format(value, "%Y-%m-%d")),
+      interval = exportCohortInterval(value),
+      intervals = purrr::map(value, exportCohortInterval),
+      sex = I(value),
+      positive_integer = if (is.infinite(value)) as.character(value) else value,
+      value
+    ))
+  }
+  return(x)
+}
+exportCohortInterval <- function(x) {
+  purrr::map(x, \(value) {
+    if (is.infinite(value)) value <- as.character(value)
+    return(value)
+  })
+}
+exportDataSourceModifications <- function(dataSourceModifications) {
+  unclass(dataSourceModifications) |>
+    purrr::map(\(item) {
+      for (name in intersect(c("data_source_name", "table", "type_concept_id"), names(item))) {
+        item[[name]] <- I(item[[name]])
+      }
+      if ("date_range" %in% names(item)) {
+        item$date_range <- I(format(item$date_range, "%Y-%m-%d"))
+      }
+      item
+    })
+}
+
+sapFromJson <- function(json) {
+  # read json
+  sap <- jsonlite::fromJSON(json, simplifyVector = FALSE)
+
+  # prepare components
+  sap$study <- importStudy(sap$study)
+  sap$codelists <- importCodelists(sap$codelists)
+  sap$cohorts <- importCohorts(sap$cohorts, version = sap$sap_schema_version)
+  sap$data_source_modifications <- importDataSourceModifications(sap$data_source_modifications)
+
+  return(sap)
+}
+importStudy <- function(study) {
+  study$authors <- importVector(study$authors)
+  return(study)
+}
+importCodelists <- function(codelists) {
+  purrr::imap(codelists, \(entry, name) {
+    content <- decodeCodelistTable(entry$content)
+    content <- stats::setNames(list(content), name)
+
+    # reconstruct external objects with their own constructors
+    switch(
+      entry$type,
+      codelist = omopgenerics::newCodelist(purrr::map(content, "concept_id")),
+      codelist_with_details = omopgenerics::newCodelistWithDetails(content),
+      concept_set_expression = omopgenerics::newConceptSetExpression(content)
+    )
+  })
+}
+importCohorts <- function(cohorts, version) {
+  purrr::map(cohorts, \(cohort) {
+    cohort$base_cohort <- importCohortParameters(
+      cohort$base_cohort, "base_cohort", cohort$base_cohort$cohort_type, version
+    )
+    cohort$inclusions <- purrr::map(cohort$inclusions, \(inclusion) {
+      importCohortParameters(inclusion, "cohort_inclusion", inclusion$inclusion_type, version)
+    })
+    return(cohort)
+  })
+}
+importCohortParameters <- function(x, component, typeId, version) {
+  fields <- componentValidationSchema(component, typeId = typeId, version = version)
+  fields <- fields[fields$argument %in% names(x), , drop = FALSE]
+  for (index in seq_len(nrow(fields))) {
+    name <- fields$argument[[index]]
+    value <- x[[name]]
+    if (is.null(value)) next
+    x[name] <- list(switch(
+      fields$type[[index]],
+      date_range = as.Date(as.character(importVector(value))),
+      interval = as.numeric(importVector(value)),
+      intervals = purrr::map(value, \(interval) as.numeric(importVector(interval))),
+      sex = importVector(value),
+      positive_integer = as.numeric(value),
+      value
+    ))
+  }
+  return(x)
+}
+importDataSourceModifications <- function(dataSourceModifications) {
+  purrr::map(dataSourceModifications, \(item) {
+    for (name in intersect(c("data_source_name", "table", "type_concept_id"), names(item))) {
+      item[[name]] <- importVector(item[[name]])
+    }
+    if ("date_range" %in% names(item)) {
+      item$date_range <- importVector(item$date_range) |>
+        as.character() |>
+        as.Date()
+    }
+    return(item)
+  })
+}
+importVector <- function(x) {
+  # keep missing positions, such as an open date range boundary
+  x <- purrr::map(x, \(value) {
+    if (is.null(value)) value <- NA
+    return(value)
+  }) |>
+    unlist(use.names = FALSE)
+
+  if (is.null(x)) x <- character()
+  return(x)
+}
+
+encodeCodelistTable <- function(table) {
+  # retain column names even when there are no rows
+  return(list(columns = I(names(table)), rows = table))
+}
+decodeCodelistTable <- function(table) {
+  columnNames <- importVector(table$columns)
+  columns <- stats::setNames(columnNames, columnNames) |>
+    purrr::map(\(name) {
+      purrr::map(table$rows, name) |>
+        importVector()
+    })
+
+  table <- dplyr::as_tibble(columns) |>
+    castCodelistColumns()
+
+  return(table)
+}

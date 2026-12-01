@@ -34,23 +34,23 @@ supportedSapSchemaVersions <- function() {
   versions[order(numeric_version(versions), decreasing = TRUE)]
 }
 
-#' Change the SAP schema version of a sap obejct
+#' Change the SAP schema version
 #'
 #' @inheritParams sapDoc
 #' @inheritParams sapSchemaVersionDoc
 #'
-#' @returns The original `sap` object addapted to the new schema.
+#' @returns The original `omop_sap` object when its version already matches.
+#'   Migrations between different schema versions are not yet implemented.
 #' @export
 #'
 changeSapSchemaVersion <- function(sap,
                                    sapSchemaVersion = currentSapSchemaVersion()) {
   # input validation
-  sap <- .validateSap(sap)
-  sapVersion <- validateSapSchemaVersion(sapSchemaVersion)
-
-  # TODO implement version change when multiple SAP versions are supported
-  # currently there is just one version supported
-
+  sap <- validateSapArgument(sap)
+  sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
+  if (!identical(sapSchemaVersion, sap$sap_schema_version)) {
+    cli::cli_abort("Migration between different SAP schema versions is not yet implemented.")
+  }
   sap
 }
 
@@ -66,4 +66,20 @@ sapSchemaVersion <- function(sap) {
   sap <- validateSapArgument(sap)
 
   sap$sap_schema_version
+}
+
+schemaTypes <- function(object, version = currentSapSchemaVersion()) {
+  version <- validateSapSchemaVersion(version)
+  omopgenerics::assertCharacter(object, length = 1)
+  types <- sapTypes[[version]]
+  if (is.null(types)) {
+    cli::cli_abort("No type definitions for SAP schema version {.val {version}}.")
+  }
+  types$type_id[types$object == object]
+}
+
+`%||%` <- function(x, y) {
+  if (is.null(x) || length(x) == 0L ||
+      (is.atomic(x) && length(x) == 1L && is.na(x))) return(y)
+  x
 }

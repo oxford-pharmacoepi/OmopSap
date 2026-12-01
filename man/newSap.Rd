@@ -16,7 +16,7 @@ newSap(x, sapSchemaVersion = currentSapSchemaVersion(), validate = TRUE)
 \item{validate}{Whether to validate the complete SAP before returning it.}
 }
 \value{
-An object of class \code{sap}.
+An object of class \code{omop_sap}.
 }
 \description{
 This is a low-level constructor, please use \code{\link[=createSap]{createSap()}} for a user

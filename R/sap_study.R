@@ -6,22 +6,24 @@
 #'   `NULL` or `NA`. `study_id` and `version` must be single strings; `authors`
 #'   may be an empty character vector. Character vectors supplied for `title`
 #'   or `description` are collapsed with newlines, as in [createStudySap()].
+#' @inheritParams sapSchemaVersionDoc
 #'
 #' @return An object of class `omop_sap_study`.
 #' @export
 #'
-newStudySap <- function(x) {
-  x <- validateInput(x, "omop_sap_study")
+newStudySap <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
+  sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
+  x <- validateInput(x, "omop_sap_study", version = sapSchemaVersion)
 
   # validate object
   for (nm in names(x)) {
-    x[[nm]] <- validateObject(x[[nm]], "omop_sap_study", nm)
+    x[[nm]] <- validateObject(x[[nm]], "omop_sap_study", nm, version = sapSchemaVersion)
   }
 
   # add the class
   x <- structure(x, class = c("omop_sap_study", "list"))
 
-  return(x)
+  x
 }
 
 #' Create the study metadata component of a SAP
@@ -46,7 +48,8 @@ newStudySap <- function(x) {
 #' @examples
 #' library(shinySAP)
 #'
-#' createStudySap("EUPAS00000000000")
+#' study <- createStudySap("EUPAS00000000000")
+#' study
 #'
 #' study <- createStudySap(
 #'   studyId = "EUPAS00000000000",
@@ -55,7 +58,6 @@ newStudySap <- function(x) {
 #'   version = "1.2.10",
 #'   description = "This study assesses the effectiveness of drug A in the UK."
 #' )
-#'
 #' study
 #'
 #' print(study, description = FALSE)
@@ -87,21 +89,22 @@ print.omop_sap_study <- function(x, description = TRUE, ...) {
       } else if (nm == "authors") {
         x <- paste0(x, collapse = " & ")
       }
-      return(x)
+      x
     })
   cli_title("OMOP Study metadata")
   cli::cli_inform(c(
-    "*" = paste0("{.emph Study ID}: {.strong ", xp$study_id, "}"),
-    "*" = paste0("{.emph Title}: ", xp$title),
-    "*" = paste0("{.emph Authors}: ", xp$authors),
-    "*" = paste0("{.emph Version}: ", xp$version),
-    if (description) c("*" = paste0("{.emph Description}: ", xp$description))
+    "*" = "{.emph Study ID}: {.strong {xp$study_id}}",
+    "*" = "{.emph Title}: {xp$title}",
+    "*" = "{.emph Authors}: {xp$authors}",
+    "*" = "{.emph Version}: {xp$version}",
+    if (description) c("*" = "{.emph Description}: {xp$description}")
   ))
   invisible(x)
 }
 cli_title <- function(title) {
   width <- max(0, cli::console_width() - nchar(title) - 7)
-  cli::cli_inform(paste0("── {.pkg ", title, "} ──", strrep('─', width)))
+  rule <- strrep("─", width)
+  cli::cli_inform("── {.pkg {title}} ──{rule}")
 }
 
 #' @export
@@ -140,19 +143,23 @@ cli_title <- function(title) {
 #'
 #' # create study metadata
 #' study <- createStudySap(studyId = "EUPAS00000000")
+#' study
 #'
 #' # nearly empty SAP
 #' sap <- createSap(study = study)
 #' sap
 #'
 #' # update the title
-#' sap <- updateStudy(sap, "title", "Effectiveness of drug B")
+#' sap <- sap |>
+#'   updateStudy("title", "Effectiveness of drug B")
 #' sap
 #'
 updateStudy <- function(sap, field, value) {
   validateSapArgument(sap)
-
-  sap$study[[field]] <- value
-
+  version <- sap$sap_schema_version %||% currentSapSchemaVersion()
+  study <- newStudySap(sap$study, sapSchemaVersion = version)
+  study <- unclass(study)
+  study[field] <- list(validateObject(value, "omop_sap_study", field, version = version))
+  sap$study <- study
   sap
 }

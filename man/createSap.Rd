@@ -17,21 +17,31 @@ createSap(
 \arguments{
 \item{study}{An \code{omop_sap_study} object.}
 
-\item{dataSources}{List of \code{sap_data_source} objects.}
+\item{dataSources}{An \code{omop_sap_data_source} collection or data source
+descriptions accepted by \code{\link[=newSapDataSource]{newSapDataSource()}}.}
 
-\item{dataSourceModifications}{List of \code{sap_data_source_modification} objects.}
+\item{dataSourceModifications}{An ordered collection accepted by
+\code{\link[=newSapDataSourceModification]{newSapDataSourceModification()}}.}
 
-\item{codelists}{List of \code{sap_codelist} objects.}
+\item{codelists}{External \code{omopgenerics} codelist objects, a list of these
+objects, or a prepared \code{omop_sap_codelist} collection. Columns are cast to
+integer for \code{concept_id}, Date for \code{valid_start_date} and \code{valid_end_date},
+logical for \code{excluded}, \code{descendants}, and \code{mapped}, and character for all
+other columns.}
 
-\item{cohorts}{List of \code{sap_cohort} objects.}
+\item{cohorts}{A named \code{omop_sap_cohort} collection, or a named list accepted
+by \code{\link[=newSapCohort]{newSapCohort()}}. Each cohort contains one base cohort and an ordered
+collection of inclusion criteria.}
 
 \item{analyses}{List of \code{sap_analysis} objects.}
 
-\item{validate}{Whether to validate the complete SAP. With \code{FALSE} the
-document is assembled from drafts and \code{\link[=checkSap]{checkSap()}} reports its problems.}
+\item{validate}{Whether to check the complete SAP, including references.
+Component input and value validation always run. With \code{FALSE}, unresolved
+references are permitted while assembling the SAP. Use \code{newSap()} with
+\code{validate = TRUE} to check them before exporting.}
 }
 \value{
-An object of class \code{sap}.
+An object of class \code{omop_sap}.
 }
 \description{
 Create a complete SAP from its components
@@ -42,17 +52,33 @@ library(omopgenerics)
 
 # create study metadata
 study <- createStudySap(studyId = "EUPAS00000000")
+study
+
+# create data source
+dataSource <- createSapDataSource(
+  dataSourceName = "Example data",
+  dataSourceAcronym = "ED"
+)
 
 # create codelists
 codelists <- newCodelist(list(
   acetaminophen = c(1125315L, 1127078L, 1127433L, 19133768L, 40162522L)
 ))
+codelists
+
+# create cohorts
+cohorts <- createSapCohort(
+  cohortName = "acetaminophen_users",
+  cohortType = "concept",
+  conceptSet = "acetaminophen"
+)
 
 sap <- createSap(
   study = study,
-  codelists = codelists
+  dataSources = dataSource,
+  codelists = codelists,
+  cohorts = cohorts
 )
-
 sap
 
 }

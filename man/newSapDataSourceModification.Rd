@@ -2,31 +2,46 @@
 % Please edit documentation in R/sap_datasourcemodification.R
 \name{newSapDataSourceModification}
 \alias{newSapDataSourceModification}
-\title{Create a data-source modification component}
+\title{Construct an ordered collection of data source modifications}
 \usage{
-newSapDataSourceModification(
-  id,
-  name = NULL,
-  type = NULL,
-  dataSourceId = character(),
-  parameters = list(),
-  validate = TRUE
-)
+newSapDataSourceModification(x)
 }
 \arguments{
-\item{id}{Immutable modification identifier.}
-
-\item{name}{Display name of the modification.}
-
-\item{type}{Data-source modification type.}
-
-\item{dataSourceId}{Identifier of the affected data source(s).}
-
-\item{parameters}{Type-specific modification parameters.}
+\item{x}{A named modification list, a list of modification lists, or an
+\code{omop_sap_data_source_modification} collection. Each modification contains
+\code{data_source_modification_type}, \code{data_source_name}, and the parameters
+declared for its type in the versioned CSV definition. Camel case parameter
+names are accepted and stored in snake case. Missing \code{data_source_name}
+defaults to \code{character()}, meaning all data sources.}
 }
 \value{
-An object of class \code{sap_data_source_modification}.
+An object of class \code{omop_sap_data_source_modification}.
 }
 \description{
-Create a data-source modification component
+Construct modifications from lists. Use \code{\link[=createSapDataSourceModification]{createSapDataSourceModification()}}
+to create a modification with named arguments and see the parameter tables
+for each type. \code{sapTypeInfo("data_source_modification", "filter_type")} shows
+the inputs for one type; omit the type to list all available modifications.
+}
+\details{
+The result is an unnamed, ordered collection. A modification's identifier is
+its position: use \code{x[[1]]} to read the first modification. Input collection
+names are discarded; repeated modifications remain separate. Combining
+collections preserves their order. Removing a modification shifts subsequent
+positions down by one. Use \code{x[[i]] <- value} to replace a step or append at
+\code{length(x) + 1}; use \code{x[[i]] <- NULL} to remove it. Named (\code{$}) assignment and
+subset (\code{[}) assignment are not supported.
+}
+\examples{
+library(shinySAP)
+
+modification <- newSapDataSourceModification(list(
+  data_source_modification_type = "trim_observation_period",
+  date_range = as.Date(c("2010-01-01", "2020-12-31"))
+))
+modification
+
+modifications <- newSapDataSourceModification(list())
+modifications
+
 }

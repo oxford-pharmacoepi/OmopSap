@@ -4,7 +4,7 @@
 \alias{newSapDataSource}
 \title{Create a Data Source Description}
 \usage{
-newSapDataSource(x)
+newSapDataSource(x, sapSchemaVersion = currentSapSchemaVersion())
 }
 \arguments{
 \item{x}{A description of a data source, a list of descriptions, or an
@@ -13,6 +13,10 @@ existing \code{omop_sap_data_source} collection. Each description contains
 lists. The name and acronym are required; omitted optional fields are
 stored as \code{NA_character_}. Input list names are ignored: the collection is
 named and sorted by the validated data source acronyms, which must be unique.}
+
+\item{sapSchemaVersion}{A valid SAP schema version, it must be a choice of
+\code{supportedSapSchemaVersions()}. Current recommended version:
+"0.1.0".}
 }
 \value{
 An object of class \code{omop_sap_data_source}.
@@ -24,7 +28,7 @@ user friendly \code{omop_sap_data_source} constructor.
 \examples{
 library(shinySAP)
 
-newSapDataSource(list(
+source <- newSapDataSource(list(
   administrative_details = list(
     data_source_name = "Example data source",
     data_source_acronym = "EDS"
@@ -46,8 +50,9 @@ newSapDataSource(list(
     omop_quality_control = "Mapped data are checked using OMOP quality checks."
   )
 ))
+source
 
-newSapDataSource(list(
+sources <- newSapDataSource(list(
   list(
     administrative_details = list(
       data_source_name = "Test 1",
@@ -65,5 +70,6 @@ newSapDataSource(list(
     omop_standardisation = list()
   )
 ))
+sources
 
 }

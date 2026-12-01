@@ -28,13 +28,15 @@ library(shinySAP)
 
 # create study metadata
 study <- createStudySap(studyId = "EUPAS00000000")
+study
 
 # nearly empty SAP
 sap <- createSap(study = study)
 sap
 
 # update the title
-sap <- updateStudy(sap, "title", "Effectiveness of drug B")
+sap <- sap |>
+  updateStudy("title", "Effectiveness of drug B")
 sap
 
 }

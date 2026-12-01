@@ -23,6 +23,8 @@ Unknown acronyms produce an informational message and are skipped. Removing
 all sources leaves an empty \code{omop_sap_data_source} collection.
 }
 \examples{
+library(shinySAP)
+
 sap <- createSap(
   study = createStudySap("EUPAS1000000000"),
   dataSources = c(
@@ -30,8 +32,11 @@ sap <- createSap(
     createSapDataSource("Another data source", "ADS")
   )
 )
-sap <- removeDataSource(sap, c("EDS", "ADS"))
-sap$data_sources
+sap
+
+sap <- sap |>
+  removeDataSource("EDS")
+sap
 
 }
 \seealso{

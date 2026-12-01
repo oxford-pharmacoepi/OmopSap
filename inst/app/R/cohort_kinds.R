@@ -58,13 +58,20 @@ parse_bounds <- function(s) {
 
 # A textarea of one interval per line -> a list of numeric pairs (NULL if none).
 parse_bound_list <- function(x) {
-  pairs <- lapply(split_lines(x), parse_bounds)
-  pairs <- pairs[!vapply(pairs, is.null, logical(1))]
+  pairs <- purrr::map(split_lines(x), parse_bounds)
+  pairs <- purrr::discard(pairs, is.null)
   if (length(pairs)) pairs else NULL
 }
 
-# Delegate to the package so the validation logic and the UI share one implementation.
-format_bound_list <- shinySAP:::format_bound_list
+# Format intervals for text inputs and previews.
+format_bound_list <- function(pairs, open = "Inf") {
+  purrr::map_chr(pairs, function(pair) {
+    pair <- as.numeric(unlist(pair))
+    upper <- if (is.finite(pair[[2]])) format(pair[[2]]) else as.character(open)
+
+    return(paste0(format(pair[[1]]), ", ", upper))
+  })
+}
 
 # The registry ----------------------------------------------------------------
 
@@ -126,14 +133,14 @@ grouped_cohort_choices <- function(index) {
     nm <- trimws(as.character(index[[id]]$name %||% ""))
     if (nzchar(nm)) nm else id
   }
-  type_of <- vapply(names(index), function(id) as.character(index[[id]]$type %||% ""), character(1))
+  type_of <- purrr::map_chr(names(index), function(id) as.character(index[[id]]$type %||% ""))
   out <- list()
   for (i in seq_along(types)) {
     ids <- names(index)[type_of == types[[i]]]
-    if (length(ids)) out[[names(types)[[i]]]] <- stats::setNames(ids, vapply(ids, label_of, character(1)))
+    if (length(ids)) out[[names(types)[[i]]]] <- stats::setNames(ids, purrr::map_chr(ids, label_of))
   }
   untyped <- names(index)[!type_of %in% types]
-  if (length(untyped)) out[["No type chosen"]] <- stats::setNames(untyped, vapply(untyped, label_of, character(1)))
+  if (length(untyped)) out[["No type chosen"]] <- stats::setNames(untyped, purrr::map_chr(untyped, label_of))
   out
 }
 
@@ -267,7 +274,7 @@ denominator_cohort_set_ui <- function(cohort, lead = NULL) {
       style = "max-height: 18rem; overflow: auto;",
       class = "border rounded bg-body px-2 py-1",
       shiny::tags$ol(class = "mb-0 ps-5 font-monospace",
-                     lapply(set, function(x) shiny::tags$li(format_denominator_cohort(x))))
+                     purrr::map(set, function(x) shiny::tags$li(format_denominator_cohort(x))))
     )
   )
 }

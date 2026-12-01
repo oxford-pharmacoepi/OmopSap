@@ -46,12 +46,14 @@ sap <- createSap(
 sap
 
 # change geography field
-sap <- updateDataSource(sap, "EDS", "geography", c("England and Wales"))
+sap <- sap |>
+  updateDataSource("EDS", "geography", "England and Wales")
+sap
 sap$data_sources$EDS$data_collection$geography
 
-# change name of a data source
-sap <- updateDataSource(sap, "EDS", "dataSourceAcronym", "NEW")
-
+# change the acronym of a data source
+sap <- sap |>
+  updateDataSource("EDS", "dataSourceAcronym", "NEW")
 sap
 
 }

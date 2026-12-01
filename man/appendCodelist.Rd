@@ -10,8 +10,7 @@ appendCodelist(sap, ...)
 \item{sap}{An \code{omop_sap} object.}
 
 \item{...}{One or more \code{codelist}, \code{codelist_with_details}, or
-\code{concept_set_expression} objects created with \pkg{omopgenerics}, prepared
-\code{omop_sap_codelist} collections, or lists containing these objects.
+\code{concept_set_expression} objects created with \pkg{omopgenerics}.
 Codelist names come from the objects; names assigned to arguments in \code{...}
 are ignored.}
 }
@@ -26,15 +25,21 @@ Existing and appended codelists are sorted by name. Duplicate names,
 including names already present in the SAP, are rejected; use
 \code{\link[=updateCodelist]{updateCodelist()}} to replace existing codelists. Supplying no codelists,
 or an empty collection, leaves the SAP unchanged.
+Column types follow the codelist rules described in \code{\link[=createSap]{createSap()}}.
 }
 \examples{
+library(shinySAP)
+library(omopgenerics)
+
 sap <- createSap(study = createStudySap("EUPAS1000000000"))
-sap <- appendCodelist(
-  sap,
-  omopgenerics::newCodelist(list(first = c(1L, 2L))),
-  omopgenerics::newCodelist(list(second = 3L))
-)
-names(sap$codelists)
+sap
+
+sap <- sap |>
+  appendCodelist(
+    newCodelist(list(first = c(1L, 2L))),
+    newCodelist(list(second = 3L))
+  )
+sap
 
 }
 \seealso{

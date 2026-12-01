@@ -4,7 +4,7 @@
 \alias{newStudySap}
 \title{Construct study metadata from a list}
 \usage{
-newStudySap(x)
+newStudySap(x, sapSchemaVersion = currentSapSchemaVersion())
 }
 \arguments{
 \item{x}{A named list containing \code{study_id}, \code{title}, \code{authors}, \code{version},
@@ -12,6 +12,10 @@ and \code{description}. All five fields must be present and cannot contain
 \code{NULL} or \code{NA}. \code{study_id} and \code{version} must be single strings; \code{authors}
 may be an empty character vector. Character vectors supplied for \code{title}
 or \code{description} are collapsed with newlines, as in \code{\link[=createStudySap]{createStudySap()}}.}
+
+\item{sapSchemaVersion}{A valid SAP schema version, it must be a choice of
+\code{supportedSapSchemaVersions()}. Current recommended version:
+"0.1.0".}
 }
 \value{
 An object of class \code{omop_sap_study}.
