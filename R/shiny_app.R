@@ -20,7 +20,7 @@
 #' @param ... Further arguments to [shiny::runApp()], e.g. `port`.
 #' @return Whatever [shiny::runApp()] returns, invisibly.
 #' @export
-shinySap <- function(outputDir = getOption("shinySAP.output_dir", tools::R_user_dir("shinySAP", "data")),
+runSapApp <- function(outputDir = getOption("shinySAP.output_dir", tools::R_user_dir("shinySAP", "data")),
                      launch.browser = interactive(), # nolint: object_name_linter. (shiny::runApp's own name)
                      ...) {
   for (pkg in c("shiny", "bslib", "htmltools")) {

@@ -1,0 +1,179 @@
+---
+title: "Data source modifications"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Data source modifications}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, error = FALSE)
+options(width = 80)
+library(shinySAP)
+```
+
+Data source modifications describe preparation steps to apply before the study
+cohorts and analyses. They are stored in their supplied order because changing
+the order can change the result. This vignette creates the specifications in
+the SAP; constructing them does not modify a database.
+
+## Discover modification types
+
+Use `sapTypeInfo()` to list types or inspect the arguments for one type.
+
+```{r inspect-modification-types, message=TRUE}
+sapTypeInfo("data_source_modification")
+sapTypeInfo("data_source_modification", "filter_type")
+```
+
+The following tables are generated from the same public type information.
+`Required` means an argument must be supplied through `...`.
+
+```{r modification-type-table, echo=FALSE}
+modificationTypes <- suppressMessages(sapTypeInfo("data_source_modification"))
+knitr::kable(modificationTypes, col.names = c("Type", "Description"))
+```
+
+### Common arguments
+
+| Argument | Input | Default |
+|:--|:--|:--|
+| `modificationType` | One of the types listed above | Required |
+| `dataSourceName` | Character vector of data source acronyms | `character()` |
+| `...` | Named parameters for the chosen type | See below |
+
+`dataSourceName = character()` means all data sources. To restrict a step,
+supply the acronyms used in `sap$data_sources`. Existence of these references
+is checked by `checkSap()` after assembling the SAP.
+
+### Type-specific arguments
+
+```{r modification-parameter-tables, echo=FALSE, results='asis'}
+purrr::walk(modificationTypes$type, \(type) {
+  cat("\n\n#### `", type, "`\n\n", sep = "")
+  parameters <- suppressMessages(sapTypeInfo("data_source_modification", type)) |>
+    dplyr::mutate(default = dplyr::coalesce(.data$default, "Required"))
+  knitr::kable(
+    parameters,
+    col.names = c("Argument", "Input type", "Default", "Description")
+  ) |>
+    print()
+  cat("\n\n")
+})
+```
+
+A `date_range` is two ordered dates. An `NA` bound is open; both bounds may be
+open. Dates can be supplied as `Date` values or ISO date strings.
+`omop_tables` accepts one or more OMOP clinical table names, and
+`omop_type_concept_ids` accepts positive whole-number type concept IDs.
+
+For `table`, the supported names are `observation_period`, `visit_occurrence`,
+`visit_detail`, `specimen`, `note`, `condition_occurrence`, `drug_exposure`,
+`procedure_occurrence`, `device_exposure`, `measurement`, `observation`, and
+`death`.
+
+## Build an ordered collection
+
+Create each step with `createSapDataSourceModification()`, then combine the
+steps with `c()`. This example first restricts observation dates for all sources,
+then retains selected drug exposure record types in one source.
+
+```{r create-modifications, message=TRUE}
+trim <- createSapDataSourceModification(
+  modificationType = "trim_observation_period",
+  dateRange = as.Date(c("2010-01-01", "2020-12-31"))
+)
+
+filter <- createSapDataSourceModification(
+  modificationType = "filter_type",
+  dataSourceName = "EPCD",
+  table = "drug_exposure",
+  typeConceptId = 32817L
+)
+
+modifications <- c(trim, filter)
+modifications
+```
+
+The collection has no names. A step is identified by its position, starting at
+1. Repeated steps are retained. Source acronyms, tables, and concept IDs within
+a step are normalised and sorted; the steps themselves keep their order.
+
+```{r inspect-modification}
+modifications[[1]]
+```
+
+Type-specific parameters may be supplied in camel case or snake case. Stored
+fields use snake case, such as `date_range` and `type_concept_id`.
+
+## Add and edit steps in a SAP
+
+```{r add-modifications}
+sap <- createSap(
+  study = createSapStudy("EUPAS1000000000"),
+  dataSources = createSapDataSource("Example Primary Care Database", "EPCD"),
+  dataSourceModifications = modifications
+)
+
+sap <- sap |>
+  updateDataSourceModification(
+    modificationId = 1,
+    dateRange = as.Date(c("2015-01-01", NA))
+  )
+
+sap$data_source_modifications[[1]]
+```
+
+An update retains fields you do not supply. Changing `modificationType`
+discards the previous type's parameters, so supply all parameters required by
+the new type. The source selection is retained unless you also change it.
+
+Append steps with `appendDataSourceModification()`; they are added after the
+existing steps.
+
+```{r append-modification, message=TRUE}
+sap <- sap |>
+  appendDataSourceModification(createSapDataSourceModification(
+    "filter_type",
+    table = "condition_occurrence",
+    typeConceptId = 32817L
+  ))
+
+sap$data_source_modifications
+```
+
+Remove by position. If several positions are supplied, they refer to the
+collection before removal. Remaining steps move down, so review positions
+before making further edits.
+
+```{r remove-modification, message=TRUE}
+sap <- sap |>
+  removeDataSourceModification(modificationId = 2)
+
+sap$data_source_modifications
+checkSap(sap, validation = "error")
+```
+
+Editing functions default to `validation = "none"` for cross-component checks.
+Run `checkSap()` when the required data source descriptions have been added.
+
+## Construct from a list
+
+`newSapDataSourceModification()` accepts a single step or a list of steps.
+This can be useful when building specifications from existing R objects.
+
+```{r modification-from-list, message=TRUE}
+newSapDataSourceModification(list(
+  list(
+    data_source_modification_type = "trim_observation_period",
+    date_range = as.Date(c("2010-01-01", NA))
+  ),
+  list(
+    data_source_modification_type = "filter_type",
+    data_source_name = "EPCD",
+    table = "drug_exposure",
+    type_concept_id = 32817L
+  )
+))
+```

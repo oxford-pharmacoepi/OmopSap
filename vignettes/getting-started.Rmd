@@ -1,0 +1,328 @@
+---
+title: "Creating a SAP programmatically"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Creating a SAP programmatically}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
+options(width = 80)
+library(shinySAP)
+```
+
+A Statistical Analysis Plan (SAP) describes a study before its analyses are
+run. In shinySAP, the plan is an R object assembled from validated components
+and saved as a JSON file. This guide creates a complete example without a
+database connection.
+
+The example describes an incidence study of recorded diabetes in a fictional
+primary care database. Its codelist is deliberately small to illustrate the
+API; replace it with a reviewed definition for your study.
+
+## The components of a SAP
+
+| Component | What it contains | How entries are identified |
+| --- | --- | --- |
+| [Study](study.html) | Identifier, title, authors, version, description | One study per SAP |
+| [Data sources](data-sources.html) | Source descriptions and OMOP mapping details | Unique acronyms |
+| [Data source modifications](data-source-modifications.html) | Preparatory changes to selected sources | Ordered positions starting at 1 |
+| [Codelists](codelists.html) | Concept IDs or concept set expressions | Unique codelist names |
+| [Cohorts](cohorts.html) | One base definition and optional inclusion criteria | Unique cohort names; inclusions are ordered |
+| [Analyses](analyses.html) | Analysis type, cohort references, and settings | Unique analysis names |
+
+Only study metadata is required to start a SAP. Other components can be added
+as the protocol develops:
+
+```{r minimal-sap}
+sap <- createSap(createSapStudy("SAP-EXAMPLE"))
+names(sap)
+```
+
+The sections below construct each component separately and then combine them.
+
+## Describe the study and its data sources
+
+Use `createSapStudy()` to record the study metadata. The study identifier is
+separate from its title and version.
+
+```{r study}
+study <- createSapStudy(
+  studyId = "SAP-EXAMPLE",
+  title = "Incidence of recorded diabetes",
+  authors = c("First author", "Second author"),
+  version = "1.0.0",
+  description = c(
+    "Describe incident recorded diabetes among adults.",
+    "Report annual estimates in the participating data sources."
+  )
+)
+```
+
+Each data source needs a full name and an acronym. The acronym is the key
+used by modifications and analyses when selecting data sources.
+
+```{r data-sources}
+sources <- createSapDataSource(
+  dataSourceName = "Example primary care database",
+  dataSourceAcronym = "EDS",
+  geography = "United Kingdom",
+  population = "Adults registered at participating practices",
+  healthcareSettingTypeOfData = "Primary care electronic health records",
+  omopMapping = "Mapped to OMOP CDM v5.4."
+)
+```
+
+Combine multiple sources with `c(source1, source2)`. Their acronyms must be
+unique. Optional descriptive fields can be filled in later.
+
+## Define preparatory modifications
+
+Data source modifications form an ordered list of steps. Here we restrict the
+observation period to the study dates:
+
+```{r modifications}
+modifications <- createSapDataSourceModification(
+  modificationType = "trim_observation_period",
+  dataSourceName = "EDS",
+  dateRange = as.Date(c("2020-01-01", "2024-12-31"))
+)
+```
+
+`dataSourceName = character()`, the default, selects all defined data sources.
+To combine steps, use `c(step1, step2)` in the intended order. Positions are
+preserved because changing their order can change the result.
+
+## Supply codelists
+
+Codelists are defined by **omopgenerics**. Pass an object made by its
+constructors to shinySAP:
+
+```{r codelists}
+codelists <- omopgenerics::newCodelist(list(
+  diabetes = 201826L
+))
+```
+
+The names inside the codelist object become the names in the SAP. Objects
+created with `omopgenerics::newCodelistWithDetails()` and
+`omopgenerics::newConceptSetExpression()` are also supported. See the
+[codelist guide](codelists.html) for mixing these representations.
+
+## Define cohorts and inclusions
+
+Each cohort has exactly one base definition, chosen using `cohortType`, and
+zero or more ordered inclusion criteria. Use `sapTypeInfo()` to discover the
+available types and their arguments:
+
+```{r discover-cohorts}
+sapTypeInfo("cohort")
+sapTypeInfo("cohort", "concept")
+```
+
+Create an adult denominator population with at least one year of prior
+observation:
+
+```{r denominator}
+population <- createSapCohort(
+  cohortName = "population",
+  cohortType = "denominator",
+  cohortDateRange = as.Date(c("2020-01-01", "2024-12-31")),
+  ageGroup = list(c(18, 150)),
+  daysPriorObservation = 365
+)
+```
+
+Create a concept cohort that refers to the codelist by name. Its inclusion
+criterion restricts age at the first cohort entry:
+
+```{r cases}
+adult <- createSapCohortInclusion(
+  inclusionType = "require_age",
+  ageRange = c(18, 150),
+  indexDate = "cohort_start_date",
+  atFirst = TRUE
+)
+
+cases <- createSapCohort(
+  cohortName = "cases",
+  cohortType = "concept",
+  conceptSet = "diabetes",
+  exit = "event_start_date",
+  inclusions = adult
+)
+
+cohorts <- c(population, cases)
+```
+
+`"diabetes"` identifies a codelist; `"population"` and `"cases"` identify
+cohorts. These are separate collections, each with unique names. Named
+collections are sorted by name; inclusion criteria retain their supplied
+order.
+
+## Specify analyses
+
+An analysis has a unique name and an `analysisType`. Its other arguments
+depend on that type. For example, an incidence analysis refers to denominator
+and outcome cohorts by their SAP names:
+
+```{r analyses}
+analyses <- createSapAnalysis(
+  analysisName = "diabetes_incidence",
+  analysisType = "incidence",
+  dataSourceName = "EDS",
+  denominatorCohortName = "population",
+  outcomeCohortName = "cases",
+  interval = "years",
+  washout = 365
+)
+```
+
+Cohort reference arguments in analyses accept one or more names, for example
+`outcomeCohortName = c("cases", "other_outcome")`, provided those cohorts are
+defined in the assembled plan. `dataSourceName = character()` selects all
+sources. See the [analysis guide](analyses.html) for every supported type.
+
+Omitted type-specific arguments receive the defaults shown by
+`sapTypeInfo("analysis", "incidence")`. An argument marked **Required** must
+be supplied; a default of `NULL` is an optional value stored as `NULL`.
+
+## Assemble and inspect the plan
+
+Pass the components to `createSap()`:
+
+```{r assemble}
+sap <- createSap(
+  study = study,
+  dataSources = sources,
+  dataSourceModifications = modifications,
+  codelists = codelists,
+  cohorts = cohorts,
+  analyses = analyses
+)
+sap
+```
+
+The result is an `omop_sap` object. Read individual definitions with `$` or
+`[[`:
+
+```{r inspect}
+sap$cohorts$cases$base_cohort
+sap$cohorts$cases$inclusions[[1]]
+sap$analyses$diabetes_incidence$washout
+```
+
+Convenience constructors accept camel case arguments. Cohort, inclusion,
+modification, and analysis parameters supplied through `...` also accept
+snake case; stored fields use snake case. The `newSap*()` constructors are
+available when constructing components from lists.
+
+The object records a specification. These calls do not execute the
+modifications, generate cohorts, or calculate estimates.
+
+## Edit a plan
+
+Editing functions return the updated SAP, so assign the result back to an
+object. Updates retain unspecified fields. For example:
+
+```{r editing}
+sap <- sap |>
+  updateStudy("title", "Annual incidence of recorded diabetes") |>
+  updateDataSource("EDS", "geography", c("England", "Wales")) |>
+  updateCohort("population", daysPriorObservation = 730) |>
+  updateAnalysis("diabetes_incidence", washout = 730)
+```
+
+Use the corresponding `append*()` and `remove*()` functions to add or remove
+entries. Cohorts and analyses are selected by name; modifications and cohort
+inclusions are selected by position. The component guides show these operations
+in detail, including what happens when a type changes.
+
+Names are references, so changing or removing a name does not rewrite the
+other components that use it. Check the assembled plan after a sequence of
+edits.
+
+## Check references
+
+Constructors always validate individual fields and values. Reference checks
+are separate: `checkSap()` verifies that referenced source acronyms, codelists,
+and cohorts exist in the SAP.
+
+```{r checking}
+problems <- checkSap(sap, validation = "silent")
+problems
+```
+
+The returned tibble has `path` and `message` columns and one row per missing
+reference. It is returned invisibly, so assign it to inspect or filter the
+results. A plan without missing references returns zero rows.
+
+For example, removing a codelist leaves the concept cohort's reference
+unresolved:
+
+```{r missing-reference}
+draft <- removeCodelist(sap, "diabetes")
+problems <- checkSap(draft, validation = "silent")
+problems |>
+  dplyr::select("message")
+```
+
+The `validation` argument controls reference checks wherever it is available:
+
+| Value | Behaviour |
+| --- | --- |
+| `"none"` | Skip reference checks. |
+| `"silent"` | Check without reporting; `checkSap()` returns the problems. |
+| `"message"` | Check and report the result as messages. |
+| `"warning"` | Check and warn if references are missing. |
+| `"error"` | Check and stop if references are missing. |
+
+`createSap()`, `newSap()`, `importSap()`, and `checkSap()` default to
+`"message"`. Editing functions and `exportSap()` default to `"none"`, so a
+draft can be edited in several steps. Field and value validation remains
+active with every option. A successful reference check does not evaluate
+whether the study design is scientifically appropriate.
+
+## Save and read the SAP
+
+Export the complete plan after checking references:
+
+```{r export}
+path <- tempfile("shinySAP-")
+file <- exportSap(sap, path = path, validation = "error")
+basename(file)
+```
+
+The directory is created if needed. The filename uses the study identifier
+and study version. Exporting the same identifier and version to the same
+directory replaces the existing file; use a new study version or directory
+to keep a separate revision.
+
+Import restores the component classes and typed values:
+
+```{r import}
+importedSap <- importSap(file)
+identical(importedSap, sap)
+```
+
+The JSON includes `sap_schema_version` and `generated_at`. The schema version
+identifies the format; the study version labels your protocol revision.
+
+```{r schema}
+sapSchemaVersion(sap)
+supportedSapSchemaVersions()
+```
+
+`changeSapSchemaVersion()` currently accepts the existing version only;
+migrations between different schema versions are not implemented. Preserve
+the version stored in an exported file when sharing it.
+
+```{r cleanup, include = FALSE}
+unlink(path, recursive = TRUE)
+```
+
+For full argument tables and more examples, follow the component guides
+linked above. To extend the supported types, see
+[Extending shinySAP](developing-shinysap.html).

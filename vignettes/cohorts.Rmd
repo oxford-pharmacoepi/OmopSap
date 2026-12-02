@@ -1,0 +1,262 @@
+---
+title: "Cohorts and inclusion criteria"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cohorts and inclusion criteria}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, error = FALSE)
+options(width = 80)
+library(shinySAP)
+
+argumentTable <- function(component, type) {
+  sapTypeInfo(component, type) |>
+    dplyr::mutate(default = dplyr::coalesce(.data$default, "Required")) |>
+    knitr::kable(col.names = c("Argument", "Input type", "Default", "Description"))
+}
+```
+
+A cohort has a unique name, exactly one base cohort definition, and zero or
+more inclusion criteria. The base defines the initial population; criteria
+describe restrictions applied afterwards, in their supplied order. These are
+specifications stored in the SAP: creating them does not require a database or
+generate cohort records.
+
+See [Create a SAP programmatically](getting-started.html) for the complete
+workflow and [Codelists](codelists.html) for defining the concepts referenced by
+concept cohorts.
+
+## Create a cohort
+
+`createSapCohort()` creates a collection containing one named cohort. Combine
+collections with `c()`; cohort names must be unique within the SAP.
+
+```{r create-cohort, message=TRUE}
+population <- createSapCohort(
+  cohortName = "population",
+  cohortType = "denominator",
+  cohortDateRange = as.Date(c("2020-01-01", "2025-12-31")),
+  ageGroup = list(c(18, 64), c(65, 150)),
+  daysPriorObservation = 365
+)
+population
+```
+
+Arguments supplied through `...` depend on `cohortType`. Omitted arguments
+receive their documented defaults; `Required` in the tables below means that
+you must supply a value. Camel case and snake case parameter names are
+accepted, so `daysPriorObservation` and `days_prior_observation` are equivalent.
+Stored fields use snake case.
+
+## Base cohort types
+
+Discover the available types and their arguments in the console:
+
+```{r discover-cohort, message=TRUE}
+sapTypeInfo("cohort")
+sapTypeInfo("cohort", "concept")
+```
+
+### Denominator
+
+Use `"denominator"` to describe a population using calendar dates, age, sex,
+prior observation, and time at risk. All its additional arguments have defaults.
+
+```{r denominator-arguments, echo=FALSE}
+argumentTable("cohort", "denominator")
+```
+
+Common input types include:
+
+- A `date_range` is a vector of two ordered dates, supplied as `Date` values
+  or ISO date strings such as `c("2020-01-01", "2025-12-31")`. Use
+  `as.Date(c(NA, NA))` for open bounds, or leave one bound as `NA`.
+- An `interval` contains two ordered numbers, for example `c(0, Inf)`.
+- `intervals` is a list of such vectors, for example
+  `list(c(18, 64), c(65, 150))`.
+- `sex` accepts a subset of `c("Both", "Male", "Female")`.
+- `positive_integer` is one non-negative whole number, including zero or `Inf`.
+- `logical1` is a single `TRUE` or `FALSE`.
+
+### Target denominator
+
+Use `"target_denominator"` when the denominator is defined relative to another
+cohort. `targetCohort` is the name of that cohort in the SAP.
+
+```{r target-denominator}
+targetPopulation <- createSapCohort(
+  cohortName = "target_population",
+  cohortType = "target_denominator",
+  targetCohort = "acetaminophen_users",
+  daysPriorObservation = 365,
+  requirementsAtEntry = TRUE
+)
+```
+
+```{r target-denominator-arguments, echo=FALSE}
+argumentTable("cohort", "target_denominator")
+```
+
+### Concept cohort
+
+Use `"concept"` for a cohort defined by a codelist. `conceptSet` is the
+codelist's name in the SAP, rather than the codelist object itself.
+
+```{r concept-cohort}
+users <- createSapCohort(
+  cohortName = "acetaminophen_users",
+  cohortType = "concept",
+  conceptSet = "acetaminophen",
+  exit = "event_end_date",
+  overlap = "merge"
+)
+```
+
+```{r concept-arguments, echo=FALSE}
+argumentTable("cohort", "concept")
+```
+
+The constructor checks that `conceptSet` is a single string. Once the
+components are assembled, `checkSap()` checks that a codelist with that name
+exists. The same distinction applies to the `targetCohort` reference above.
+
+### Death cohort
+
+`"death"` has no additional base parameters. You can still add inclusion
+criteria to it.
+
+```{r death-cohort}
+deaths <- createSapCohort("deaths", "death")
+```
+
+## Add ordered inclusion criteria
+
+Use `createSapCohortInclusion()` to create one criterion and `c()` to combine
+criteria. Supply the collection to `inclusions` when creating a cohort.
+
+```{r create-inclusions, message=TRUE}
+inclusions <- c(
+  createSapCohortInclusion("require_age", ageRange = c(18, 150)),
+  createSapCohortInclusion("require_sex", sex = "Female")
+)
+
+users <- createSapCohort(
+  cohortName = "acetaminophen_users",
+  cohortType = "concept",
+  conceptSet = "acetaminophen",
+  inclusions = inclusions
+)
+users
+```
+
+Inclusion criteria are identified by their positions, starting at one. In
+this example, the age requirement is criterion 1 and the sex requirement is
+criterion 2. Their order is preserved; criteria do not have separate names.
+
+### Require age
+
+`ageRange` is required. `indexDate` defaults to `"cohort_start_date"`, and
+`atFirst` defaults to `FALSE`.
+
+```{r require-age-arguments, echo=FALSE}
+argumentTable("cohort_inclusion", "require_age")
+```
+
+### Require sex
+
+Supply exactly one of `"Male"` or `"Female"`.
+
+```{r require-sex-arguments, echo=FALSE}
+argumentTable("cohort_inclusion", "require_sex")
+```
+
+The same information is available interactively with
+`sapTypeInfo("cohort_inclusion", "require_age")` and
+`sapTypeInfo("cohort_inclusion", "require_sex")`.
+
+## Assemble and edit cohorts in a SAP
+
+Here all referenced cohorts and codelists are defined before the SAP is
+checked.
+
+```{r assemble-cohorts}
+codelists <- omopgenerics::newCodelist(list(
+  acetaminophen = c(1125315L, 1127078L, 1127433L, 19133768L, 40162522L)
+))
+
+sap <- createSap(
+  study = createSapStudy("EUPAS00000000"),
+  codelists = codelists,
+  cohorts = c(population, targetPopulation, users, deaths)
+)
+names(sap$cohorts)
+```
+
+Collections are sorted by cohort name. `appendCohort()` rejects duplicate
+names, `updateCohort()` edits an existing name, and `removeCohort()` removes
+one or more names.
+
+```{r edit-cohorts}
+sap <- sap |>
+  updateCohort("population", daysPriorObservation = 0) |>
+  appendCohort(createSapCohort("all_people", "denominator")) |>
+  removeCohort("all_people")
+
+sap$cohorts$population$base_cohort
+```
+
+An update retains unspecified parameters and the existing inclusion criteria.
+Changing `cohortType` replaces the base parameters with those for the new type;
+supply its required arguments in the same call. To replace all criteria at
+once, use `updateCohort(sap, "acetaminophen_users", inclusions = inclusions)`.
+
+Use positions to edit individual criteria:
+
+```{r edit-inclusions, message=TRUE}
+sap <- sap |>
+  updateCohortInclusion("acetaminophen_users", 1, ageRange = c(40, 150)) |>
+  appendCohortInclusion(
+    "deaths",
+    createSapCohortInclusion("require_age", ageRange = c(18, 150))
+  ) |>
+  removeCohortInclusion("acetaminophen_users", 2)
+
+sap$cohorts$acetaminophen_users$inclusions
+```
+
+Appending adds criteria at the end. Removing criteria preserves the order of
+those remaining and renumbers their positions consecutively from one.
+Changing `inclusionType` in `updateCohortInclusion()` discards that criterion's
+old parameters; supply the new type's required arguments in the same call.
+
+Editing functions validate individual inputs and default to
+`validation = "none"` for checks between components. Check the complete SAP
+after editing, or request `validation = "error"` in the final editing call.
+
+```{r check-cohorts}
+problems <- checkSap(sap, validation = "silent")
+problems
+```
+
+## Construct from existing lists
+
+For specifications already held in lists, use `newSapCohort()` and
+`newSapCohortInclusion()`. They apply the same validation and defaults as the
+convenience constructors.
+
+```{r cohorts-from-lists, message=TRUE}
+newSapCohort(list(
+  adults = list(
+    base_cohort = list(cohort_type = "denominator"),
+    inclusions = list(
+      list(inclusion_type = "require_age", age_range = c(18, 150))
+    )
+  )
+))
+```
+
+Cohorts can then be referenced by name in
+[analyses](analyses.html).

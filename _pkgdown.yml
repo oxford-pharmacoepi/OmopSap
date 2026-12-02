@@ -2,3 +2,82 @@ url: https://oxford-pharmacoepi.github.io/shinySAP/
 template:
   bootstrap: 5
 
+navbar:
+  structure:
+    left: [intro, reference, articles]
+    right: [search, github]
+  components:
+    intro:
+      text: Get started
+      href: articles/getting-started.html
+
+articles:
+  - title: Getting started
+    contents:
+      - getting-started
+  - title: SAP components
+    contents:
+      - study
+      - data-sources
+      - data-source-modifications
+      - codelists
+      - cohorts
+      - analyses
+  - title: Developers
+    contents:
+      - developing-shinysap
+
+reference:
+  - title: Create, check, and share a SAP
+    contents:
+      - createSap
+      - newSap
+      - checkSap
+      - sapTypeInfo
+      - exportSap
+      - importSap
+  - title: Study metadata
+    contents:
+      - createSapStudy
+      - newSapStudy
+      - updateStudy
+  - title: Data sources
+    contents:
+      - createSapDataSource
+      - newSapDataSource
+      - updateDataSource
+      - appendDataSource
+      - removeDataSource
+  - title: Data source modifications
+    contents:
+      - createSapDataSourceModification
+      - newSapDataSourceModification
+      - updateDataSourceModification
+      - appendDataSourceModification
+      - removeDataSourceModification
+  - title: Codelists
+    contents:
+      - appendCodelist
+      - updateCodelist
+      - removeCodelist
+  - title: Cohorts and inclusion criteria
+    contents:
+      - sapCohorts
+      - createSapCohortInclusion
+      - newSapCohortInclusion
+      - updateCohortInclusion
+      - appendCohortInclusion
+      - removeCohortInclusion
+  - title: Analyses
+    contents:
+      - sapAnalyses
+  - title: Schema versions
+    contents:
+      - currentSapSchemaVersion
+      - supportedSapSchemaVersions
+      - sapSchemaVersion
+      - changeSapSchemaVersion
+  - title: Shiny application
+    contents:
+      - runSapApp
+

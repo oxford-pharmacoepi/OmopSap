@@ -1,0 +1,291 @@
+---
+title: "Analyses"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Analyses}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, error = FALSE)
+options(width = 80)
+library(shinySAP)
+
+argumentTable <- function(type) {
+  sapTypeInfo("analysis", type) |>
+    dplyr::mutate(default = dplyr::coalesce(.data$default, "Required")) |>
+    knitr::kable(col.names = c("Argument", "Input type", "Default", "Description"))
+}
+```
+
+An analysis has a unique name, an analysis type, a selection of data sources,
+and parameters for that type. It refers to [cohorts](cohorts.html) by their
+names in the SAP. This vignette describes how to record those specifications;
+constructing a SAP does not run the analyses or require a database.
+
+See [Create a SAP programmatically](getting-started.html) for assembling and
+exporting a complete SAP.
+
+## Discover analysis types
+
+Use `sapTypeInfo()` to list types and inspect their arguments, accepted inputs,
+and defaults:
+
+```{r discover-analyses, message=TRUE}
+sapTypeInfo("analysis")
+sapTypeInfo("analysis", "incidence")
+```
+
+`createSapAnalysis()` creates a collection containing one analysis. The name
+identifies the analysis for subsequent editing and must be unique within the
+SAP. Combine multiple analyses with `c()`.
+
+```{r create-analysis, message=TRUE}
+incidence <- createSapAnalysis(
+  analysisName = "treatment_initiation",
+  analysisType = "incidence",
+  denominatorCohortName = "population",
+  outcomeCohortName = "acetaminophen_users",
+  interval = "years",
+  washout = 365
+)
+incidence
+```
+
+The cohort names can be specified before the cohorts have been created.
+Constructors validate the parameter values; `checkSap()` checks that the
+references exist once the components are assembled.
+
+## Common arguments and input types
+
+All analysis types accept these constructor arguments:
+
+| Argument | Meaning |
+| --- | --- |
+| `analysisName` | A single non-empty name, unique within `sap$analyses`. |
+| `analysisType` | One of the types described below. |
+| `dataSourceName` | Unique data source acronyms; `character()` selects all sources. |
+| `...` | Parameters for the selected analysis type. |
+
+`dataSourceName` refers to an acronym such as `"ED"`, rather than a source's
+full descriptive name. See [Data sources](data-sources.html). It defaults to
+`character()`, so the example above applies to all sources in the SAP.
+
+The parameter tables below list every type-specific argument. `Required`
+means you must supply a value; other arguments receive their displayed
+defaults. `NULL` is an actual default value, distinct from a required argument.
+Camel case and snake case parameter names are accepted; stored fields use
+snake case.
+
+These input types recur across the tables:
+
+| Input type | Accepted value |
+| --- | --- |
+| `cohort_names` | One or more unique, non-empty names of cohorts in the SAP. |
+| `character1` | A single character string. |
+| `logical1` | A single `TRUE` or `FALSE`. |
+| `integer` | A single whole number; `Inf` is allowed. |
+| `date` | A single `Date` or ISO date string, for example `as.Date("2025-12-31")`. |
+| `strata` | A list of non-empty character vectors naming grouping columns, for example `list("sex", c("sex", "age_group"))`. |
+| `time_interval` | `"weeks"`, `"months"`, `"quarters"`, `"years"`, or `"overall"`. |
+| `prevalence_interval` | `"weeks"`, `"months"`, `"quarters"`, or `"years"`. |
+| `time_point` | `"start"`, `"middle"`, or `"end"`. |
+| `level` | `"person"` or `"record"`. |
+
+Parameters whose default is `NULL` accept `NULL`. Other defaults do not imply
+that `NULL` is accepted. Column names such as those in `strata` are stored as
+supplied; they are not resolved against a database while constructing the SAP.
+
+## Incidence
+
+Specify one or more denominator cohorts. Outcome and censoring cohorts are
+optional; if supplied, their values must be cohort names in the SAP.
+
+```{r incidence-arguments, echo=FALSE}
+argumentTable("incidence")
+```
+
+For example, `denominatorCohortName = c("population", "older_population")`
+records multiple denominator cohorts in one analysis specification. The same
+vector syntax is available for other parameters with input type `cohort_names`.
+
+## Point prevalence
+
+Point prevalence has a `timePoint` parameter for selecting the point within
+each calendar interval.
+
+```{r point-prevalence}
+point <- createSapAnalysis(
+  analysisName = "point_use",
+  analysisType = "point_prevalence",
+  denominatorCohortName = "population",
+  outcomeCohortName = "acetaminophen_users",
+  interval = "years",
+  timePoint = "start"
+)
+```
+
+```{r point-prevalence-arguments, echo=FALSE}
+argumentTable("point_prevalence")
+```
+
+## Period prevalence
+
+Period prevalence includes options for complete database intervals, full
+contribution, and person or record level estimates.
+
+```{r period-prevalence}
+period <- createSapAnalysis(
+  analysisName = "period_use",
+  analysisType = "period_prevalence",
+  denominatorCohortName = "population",
+  outcomeCohortName = "acetaminophen_users",
+  interval = "years",
+  fullContribution = TRUE,
+  level = "person"
+)
+```
+
+```{r period-prevalence-arguments, echo=FALSE}
+argumentTable("period_prevalence")
+```
+
+## Single event survival
+
+Both target and outcome cohort names are required. Follow-up and censoring
+parameters describe when follow-up ends.
+
+```{r single-event-survival}
+survival <- createSapAnalysis(
+  analysisName = "mortality",
+  analysisType = "single_event_survival",
+  targetCohortName = "acetaminophen_users",
+  outcomeCohortName = "deaths",
+  followUpDays = 365,
+  censorOnDate = as.Date("2025-12-31")
+)
+```
+
+```{r single-event-survival-arguments, echo=FALSE}
+argumentTable("single_event_survival")
+```
+
+## Competing risk survival
+
+This type additionally requires `competingOutcomeCohortName`. The example
+records time to treatment initiation with death as the competing outcome.
+
+```{r competing-risk-survival}
+competing <- createSapAnalysis(
+  analysisName = "initiation_before_death",
+  analysisType = "competing_risk_survival",
+  targetCohortName = "population",
+  outcomeCohortName = "acetaminophen_users",
+  competingOutcomeCohortName = "deaths",
+  followUpDays = 365
+)
+```
+
+```{r competing-risk-survival-arguments, echo=FALSE}
+argumentTable("competing_risk_survival")
+```
+
+## Assemble analyses in a SAP
+
+The following SAP defines the codelist and cohorts used by the five analysis
+specifications above. All examples run without accessing patient data.
+
+```{r assemble-analyses, message=TRUE}
+cohorts <- c(
+  createSapCohort("population", "denominator"),
+  createSapCohort(
+    "acetaminophen_users", "concept", conceptSet = "acetaminophen"
+  ),
+  createSapCohort("deaths", "death")
+)
+
+sap <- createSap(
+  study = createSapStudy("EUPAS00000000"),
+  dataSources = c(
+    createSapDataSource("Example primary care data", "ED"),
+    createSapDataSource("Example hospital data", "HD")
+  ),
+  codelists = omopgenerics::newCodelist(list(
+    acetaminophen = c(1125315L, 1127078L, 1127433L, 19133768L, 40162522L)
+  )),
+  cohorts = cohorts,
+  analyses = c(incidence, point, period, survival, competing)
+)
+sap$analyses
+```
+
+Analyses are sorted by name. To select one source, edit `dataSourceName` using
+its acronym. All unspecified parameters are retained.
+
+```{r update-analysis}
+sap <- sap |>
+  updateAnalysis("treatment_initiation", dataSourceName = "ED", washout = 730)
+
+sap$analyses$treatment_initiation$data_source_name
+```
+
+## Add, change, and remove analyses
+
+`appendAnalysis()` adds analyses created with `createSapAnalysis()` or
+`newSapAnalysis()`. Duplicate names are rejected; use `updateAnalysis()` to
+change an existing entry.
+
+```{r edit-analyses}
+sap <- sap |>
+  appendAnalysis(createSapAnalysis(
+    "monthly_use", "point_prevalence",
+    denominatorCohortName = "population",
+    outcomeCohortName = "acetaminophen_users",
+    interval = "months", timePoint = "middle"
+  )) |>
+  updateAnalysis("monthly_use", timePoint = "end") |>
+  removeAnalysis("monthly_use")
+```
+
+Changing `analysisType` discards the previous type-specific parameters. Supply
+the required parameters for the new type in that same call. The data source
+selection is retained unless you change it explicitly.
+
+```{r change-analysis-type}
+sap <- sap |>
+  updateAnalysis(
+    "point_use",
+    analysisType = "period_prevalence",
+    denominatorCohortName = "population",
+    outcomeCohortName = "acetaminophen_users",
+    interval = "years"
+  )
+```
+
+Editing functions always validate individual inputs. Their default
+`validation = "none"` skips checks between components during editing; check
+the complete SAP afterwards, or use `validation = "error"` in the final
+editing call.
+
+```{r check-analyses}
+problems <- checkSap(sap, validation = "silent")
+problems
+```
+
+## Construct from an existing list
+
+`newSapAnalysis()` accepts a named list, using the same validation and defaults
+as `createSapAnalysis()`. Each list name becomes the analysis name. Omitting
+`data_source_name` selects all data sources.
+
+```{r analyses-from-lists, message=TRUE}
+newSapAnalysis(list(
+  mortality = list(
+    analysis_type = "single_event_survival",
+    target_cohort_name = "acetaminophen_users",
+    outcome_cohort_name = "deaths",
+    follow_up_days = 365
+  )
+))
+```

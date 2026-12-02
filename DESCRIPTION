@@ -21,7 +21,6 @@ Imports:
     omopgenerics,
     purrr,
     rlang,
-    stats,
     tools
 Suggests:
     bslib,
@@ -43,6 +42,7 @@ Suggests:
     zip
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0
+VignetteBuilder: knitr
 Depends: 
     R (>= 3.5)
 URL: https://oxford-pharmacoepi.github.io/shinySAP/
