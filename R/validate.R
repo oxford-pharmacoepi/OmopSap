@@ -171,6 +171,9 @@ validateObject <- function(x,
   if ("min_characters" %in% names(field) && !is.na(field$min_characters[[1]])) {
     omopgenerics::assertCharacter(x, minNumCharacter = field$min_characters[[1]], nm = argument, call = call)
   }
+  if (is.atomic(x)) {
+    x <- unname(x)
+  }
   return(x)
 }
 
@@ -257,8 +260,13 @@ validateSchemaVersionValue <- function(x, nm, call) {
 }
 validateDatetime <- function(x, nm, call) {
   x <- validateCharacter1(x, nm, call)
-  parsed <- suppressWarnings(as.POSIXct(x, format = "%Y-%m-%dT%H:%M:%S%z", tz = "UTC"))
-  if (!grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{4}$", x) || is.na(parsed)) {
+  clock <- substr(x, 1, 19)
+  parsed <- suppressWarnings(as.POSIXct(clock, format = "%Y-%m-%dT%H:%M:%S", tz = "UTC"))
+  pattern <- paste0(
+    "^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]",
+    "[+-]([01][0-9]|2[0-3])[0-5][0-9]$"
+  )
+  if (!grepl(pattern, x) || is.na(parsed) || format(parsed, "%Y-%m-%dT%H:%M:%S", tz = "UTC") != clock) {
     cli::cli_abort("{.arg {nm}} must be a date-time with a timezone offset (YYYY-MM-DDTHH:MM:SS+0000).", call = call)
   }
   return(x)
@@ -340,15 +348,23 @@ validateSapSchemaVersion <- function(sapSchemaVersion, call = parent.frame()) {
   omopgenerics::assertChoice(sapSchemaVersion, choices = supportedSapSchemaVersions(), length = 1, call = call)
 }
 validateArgument <- function(x, nm, type, call = parent.frame()) {
-  validationFunction(type, call = call)(x = x, nm = nm, call = call)
+  x <- validationFunction(type, call = call)(x = x, nm = nm, call = call)
+  if (is.atomic(x)) {
+    x <- unname(x)
+  }
+  return(x)
+}
+parseDate <- function(x, nm, call = parent.frame()) {
+  dates <- tryCatch(as.Date(x, format = "%Y-%m-%d"), error = function(e) NULL)
+  if (is.null(dates) || (is.character(x) &&
+      any(!is.na(x) & (is.na(dates) | format(dates, "%Y-%m-%d") != x)))) {
+    cli::cli_abort("{.arg {nm}} must contain valid dates in YYYY-MM-DD format or NA.", call = call)
+  }
+  return(unname(dates))
 }
 validateDateRange <- function(x, nm, call = parent.frame()) {
   if (is.character(x)) {
-    dates <- tryCatch(as.Date(x), error = function(e) NULL)
-    if (is.null(dates) || any(!is.na(x) & is.na(dates))) {
-      cli::cli_abort("{.arg {nm}} must contain valid dates or NA for open bounds.", call = call)
-    }
-    x <- dates
+    x <- parseDate(x, nm = nm, call = call)
   }
   if (!inherits(x, "Date") || length(x) != 2L ||
       any(!is.na(x) & !is.finite(as.numeric(x))) || (!anyNA(x) && x[1] > x[2])) {
@@ -363,11 +379,12 @@ validateInterval <- function(x, nm, call) {
   if (x[1] > x[2]) {
     cli::cli_abort("{.arg {nm}} must have its lower bound before or equal to its upper bound.", call = call)
   }
-  return(x)
+  return(unname(x))
 }
 validateIntervals <- function(x, nm, call) {
   omopgenerics::assertList(x, nm = nm, call = call)
-  purrr::map(x, validateInterval, nm = nm, call = call)
+  purrr::map(x, validateInterval, nm = nm, call = call) |>
+    unname()
 }
 validatePositiveInteger <- function(x, nm, call) {
   omopgenerics::assertNumeric(x, min = 0, integerish = TRUE, length = 1, nm = nm, call = call)
@@ -377,7 +394,7 @@ validateInteger <- function(x, nm, call) {
 }
 validateDate <- function(x, nm, call) {
   if (is.character(x)) {
-    x <- tryCatch(as.Date(x), error = function(e) NULL)
+    x <- parseDate(x, nm = nm, call = call)
   }
   if (!inherits(x, "Date") || length(x) != 1L || anyNA(x) || !is.finite(as.numeric(x))) {
     cli::cli_abort("{.arg {nm}} must be one valid date.", call = call)
@@ -388,7 +405,9 @@ validateStrata <- function(x, nm, call) {
   omopgenerics::assertList(x, nm = nm, call = call)
   x <- purrr::map(x, \(columns) {
     omopgenerics::assertCharacter(columns, empty = FALSE, minNumCharacter = 1, nm = nm, call = call)
-  })
+    return(unname(columns))
+  }) |>
+    unname()
   return(x)
 }
 validateTimeInterval <- function(x, nm, call) {

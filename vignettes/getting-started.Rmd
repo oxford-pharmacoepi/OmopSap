@@ -219,6 +219,10 @@ modification, and analysis parameters supplied through `...` also accept
 snake case; stored fields use snake case. The `newSap*()` constructors are
 available when constructing components from lists.
 
+Unused labels on parameter vectors and grouping lists are removed during
+construction. Collection names still identify data sources, codelists,
+cohorts, and analyses.
+
 The object records a specification. These calls do not execute the
 modifications, generate cohorts, or calculate estimates.
 

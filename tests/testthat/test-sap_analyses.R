@@ -84,4 +84,8 @@ test_that("analysis constructors validate required parameters and choices", {
                                 timePoint = "midpoint"), "time_point")
   expect_error(createSapAnalysis("period", "period_prevalence", denominatorCohortName = "population",
                                 level = "episode"), "level")
+  expect_error(createSapAnalysis(
+    "survival", "single_event_survival", targetCohortName = "population", outcomeCohortName = "death",
+    censorOnDate = "01/02/2024"
+  ), "censor_on_date")
 })

@@ -75,6 +75,9 @@ newSapCohort <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
   sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
   omopgenerics::assertList(x, na = TRUE)
   x <- unclass(x)
+  if (length(x) == 0) {
+    x <- list()
+  }
 
   # cohort names identify entries, as with codelists
   if (length(x) > 0) {
@@ -192,7 +195,7 @@ validateBaseCohort <- function(x, nm, call, version) {
   x <- x |>
     purrr::imap(\(value, nm) {
       if (nm == "cohort_type") {
-        return(value)
+        return(type)
       }
       validateObject(
         value, "omop_sap_base_cohort", nm,

@@ -263,7 +263,7 @@ validateCohortInclusion <- function(x, version, call = parent.frame()) {
   x <- x |>
     purrr::imap(\(value, nm) {
       if (nm == "inclusion_type") {
-        return(value)
+        return(type)
       }
       validateObject(
         value, "omop_sap_cohort_inclusion", nm,

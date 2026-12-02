@@ -3,6 +3,13 @@
 #' @param file Path to a JSON file written by [exportSap()].
 #' @inheritParams sapDoc
 #'
+#' @details
+#' Exporting and importing a constructed SAP preserves its component classes,
+#' values, integer and double storage, missing values, and the order of steps.
+#' Dates use `YYYY-MM-DD`; invalid or ambiguous date text is rejected instead
+#' of becoming a missing value. The `generated_at` timestamp remains a string
+#' with its original timezone offset (`YYYY-MM-DDTHH:MM:SS+0000`).
+#'
 #' @return An `omop_sap` object. Its components are reconstructed and validated
 #'   using the schema version stored in the file.
 #' @export
@@ -129,7 +136,8 @@ sapToJson <- function(sap) {
     pretty = TRUE,
     na = "null",
     null = "null",
-    digits = NA
+    digits = 17,
+    always_decimal = TRUE
   )
 }
 exportStudy <- function(study) {
@@ -285,18 +293,17 @@ importSapParameters <- function(x, component, typeId, version) {
       return(NULL)
     }
     switch(type,
-      date = as.Date(value),
-      date_range = as.Date(as.character(importVector(value))),
-      interval = as.numeric(importVector(value)),
-      intervals = purrr::map(value, \(interval) as.numeric(importVector(interval))),
+      date_range = as.character(importVector(value)),
+      interval = importNumeric(value),
+      intervals = purrr::map(value, importNumeric),
       sex = importVector(value),
       source_names = importVector(value),
       cohort_names = importVector(value),
       omop_tables = importVector(value),
       omop_type_concept_ids = importVector(value),
       strata = purrr::map(value, importVector),
-      integer = as.numeric(value),
-      positive_integer = as.numeric(value),
+      integer = importNumeric(value),
+      positive_integer = importNumeric(value),
       value
     )
   }) |>
@@ -324,6 +331,16 @@ importVector <- function(x) {
     x <- character()
   }
   return(x)
+}
+
+importNumeric <- function(x) {
+  purrr::map(x, \(value) {
+    if (is.character(value) && value %in% c("Inf", "-Inf")) {
+      value <- as.numeric(value)
+    }
+    return(value)
+  }) |>
+    importVector()
 }
 
 encodeCodelistTable <- function(table) {

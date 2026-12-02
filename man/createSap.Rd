@@ -58,6 +58,9 @@ Create a complete SAP from its components
 also accept raw lists. These are validated by \code{\link[=newSapStudy]{newSapStudy()}},
 \code{\link[=newSapDataSource]{newSapDataSource()}}, \code{\link[=newSapDataSourceModification]{newSapDataSourceModification()}}, \code{\link[=newSapCohort]{newSapCohort()}}, and
 \code{\link[=newSapAnalysis]{newSapAnalysis()}}, respectively.
+Unused names on parameter vectors and grouping lists are removed during
+construction. Names identifying data sources, codelists, cohorts, and
+analyses are retained.
 }
 \examples{
 library(shinySAP)

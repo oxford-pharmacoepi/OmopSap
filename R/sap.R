@@ -59,6 +59,9 @@ constructSap <- function(x,
 #' also accept raw lists. These are validated by [newSapStudy()],
 #' [newSapDataSource()], [newSapDataSourceModification()], [newSapCohort()], and
 #' [newSapAnalysis()], respectively.
+#' Unused names on parameter vectors and grouping lists are removed during
+#' construction. Names identifying data sources, codelists, cohorts, and
+#' analyses are retained.
 #'
 #' @return An object of class `omop_sap`.
 #' @export

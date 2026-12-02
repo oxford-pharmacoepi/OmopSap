@@ -83,6 +83,9 @@ newSapAnalysis <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
   sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
   omopgenerics::assertList(x, na = TRUE)
   x <- unclass(x)
+  if (length(x) == 0) {
+    x <- list()
+  }
 
   # analysis names identify entries, as with cohorts and codelists
   if (length(x) > 0) {
@@ -186,7 +189,7 @@ validateAnalysis <- function(x, version, call = parent.frame()) {
   x <- x |>
     purrr::imap(\(value, nm) {
       if (nm == "analysis_type") {
-        return(value)
+        return(type)
       }
       validateObject(
         value, "omop_sap_analysis", nm,

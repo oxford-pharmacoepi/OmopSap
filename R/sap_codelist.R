@@ -237,7 +237,7 @@ castCodelistColumns <- function(table) {
     dplyr::as_tibble() |>
     dplyr::mutate(
       dplyr::across(dplyr::any_of("concept_id"), as.integer),
-      dplyr::across(dplyr::any_of(dateColumns), as.Date),
+      dplyr::across(dplyr::any_of(dateColumns), \(x) parseDate(x, nm = dplyr::cur_column())),
       dplyr::across(dplyr::any_of(logicalColumns), as.logical),
       dplyr::across(-dplyr::any_of(c("concept_id", dateColumns, logicalColumns)), as.character)
     )

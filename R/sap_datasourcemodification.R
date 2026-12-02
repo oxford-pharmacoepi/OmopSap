@@ -304,6 +304,7 @@ validateDataSourceModification <- function(x, call = parent.frame()) {
   fields <- componentValidationSchema("omop_sap_data_source_modification", call = call)
   type <- x$data_source_modification_type
   omopgenerics::assertChoice(type, unique(fields$type), length = 1, nm = "modificationType", call = call)
+  x$data_source_modification_type <- unname(type)
   fields <- fields |>
     dplyr::filter(.data$type == .env$type)
   parameterNames <- modificationArgumentNames(fields$parameter)

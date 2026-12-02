@@ -122,6 +122,8 @@ keeps their types consistent when exporting and importing the SAP.
 Additional columns can hold descriptive metadata. For example, a numeric
 review score would be stored as character rather than retained as a numeric
 column. shinySAP does not add columns that are absent from the upstream object.
+Date strings must use `YYYY-MM-DD`. Invalid dates are rejected; use `NA` for
+missing dates.
 
 ## Append, replace, and remove
 

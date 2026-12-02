@@ -43,6 +43,14 @@ test_that("codelist columns are converted to the package's documented types", {
   expect_identical(detailed, original)
 })
 
+test_that("invalid codelist dates are rejected instead of becoming missing", {
+  detailed <- omopgenerics::newCodelistWithDetails(list(details = dplyr::tibble(
+    concept_id = c(1L, 2L), valid_end_date = c("2024-01-01", "2024-02-30")
+  )))
+
+  expect_error(createSap(createSapStudy("S1"), codelists = detailed), "valid_end_date")
+})
+
 test_that("codelists can be appended, replaced, and removed by name", {
   sap <- createSap(createSapStudy("S1"))
   plain <- omopgenerics::newCodelist(list(cases = c(1L, 2L)))

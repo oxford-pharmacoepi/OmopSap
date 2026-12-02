@@ -70,4 +70,7 @@ test_that("cohort constructors reject invalid public parameters", {
   expect_error(createSapCohort("population", "denominator", daysPriorObservation = -1), "days_prior_observation")
   expect_error(createSapCohort("population", "denominator", sex = "female"), "sex")
   expect_error(createSapCohort("cases", "concept", conceptSet = c("diabetes", "asthma")), "concept_set")
+  expect_error(createSapCohort(
+    "population", "denominator", cohortDateRange = c("2024-01-01", "2024-02-30")
+  ), "cohort_date_range")
 })

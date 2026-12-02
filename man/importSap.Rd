@@ -22,6 +22,13 @@ using the schema version stored in the file.
 \description{
 Import a SAP from a JSON file
 }
+\details{
+Exporting and importing a constructed SAP preserves its component classes,
+values, integer and double storage, missing values, and the order of steps.
+Dates use \code{YYYY-MM-DD}; invalid or ambiguous date text is rejected instead
+of becoming a missing value. The \code{generated_at} timestamp remains a string
+with its original timezone offset (\code{YYYY-MM-DDTHH:MM:SS+0000}).
+}
 \examples{
 library(shinySAP)
 library(omopgenerics)
