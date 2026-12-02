@@ -43,18 +43,23 @@
 updateCodelist <- function(sap,
                            ...,
                            validation = "none") {
+  # input validation
   validateSapArgument(sap)
   codelists <- prepareCodelists(
     unname(list(...)), call = parent.frame(), version = sap$sap_schema_version
   )
 
-  if (length(codelists) == 0L) return(validateSap(sap, validation = validation))
+  if (length(codelists) == 0L) {
+    return(validateSap(sap, validation = validation))
+  }
 
+  # replace matching codelists and add new ones
   updated <- unclass(sap$codelists)
   updated[names(codelists)] <- unclass(codelists)
   sap$codelists <- structure(updated, class = c("omop_sap_codelist", "list"))
 
-  validateSap(sap, validation = validation)
+  sap <- validateSap(sap, validation = validation)
+  return(sap)
 }
 
 #' Append codelists to a SAP
@@ -89,17 +94,22 @@ updateCodelist <- function(sap,
 appendCodelist <- function(sap,
                            ...,
                            validation = "none") {
+  # input validation
   validateSapArgument(sap)
   codelists <- prepareCodelists(
     unname(list(...)), call = parent.frame(), version = sap$sap_schema_version
   )
 
-  if (length(codelists) == 0L) return(validateSap(sap, validation = validation))
+  if (length(codelists) == 0L) {
+    return(validateSap(sap, validation = validation))
+  }
 
+  # combine codelists
   combined <- c(unclass(sap$codelists), unclass(codelists))
   sap$codelists <- structure(combined, class = c("omop_sap_codelist", "list"))
 
-  validateSap(sap, validation = validation)
+  sap <- validateSap(sap, validation = validation)
+  return(sap)
 }
 
 #' Remove codelists from a SAP
@@ -135,18 +145,19 @@ appendCodelist <- function(sap,
 removeCodelist <- function(sap,
                            codelistName,
                            validation = "none") {
-  # validate sap
+  # input validation
   validateSapArgument(sap)
   omopgenerics::assertCharacter(codelistName, minNumCharacter = 1)
   if (length(codelistName) == 0L) {
     cli::cli_inform(c("!" = "No codelists removed."))
   }
 
-  for (nm in codelistName) {
-    if (!nm %in% names(sap$codelists)) {
-      cli::cli_inform(c("!" = "{.var {nm}} does not exist in sap."))
+  # remove codelists
+  for (name in codelistName) {
+    if (!name %in% names(sap$codelists)) {
+      cli::cli_inform(c("!" = "{.var {name}} does not exist in sap."))
     } else {
-      sap$codelists[[nm]] <- NULL
+      sap$codelists[[name]] <- NULL
     }
   }
 
@@ -154,13 +165,14 @@ removeCodelist <- function(sap,
     sap$codelists <- list()
   }
 
-  validateSap(sap, validation = validation)
+  sap <- validateSap(sap, validation = validation)
+  return(sap)
 }
 
 prepareCodelists <- function(codelist,
                              call = parent.frame(),
                              version = currentSapSchemaVersion()) {
-  # Each upstream class has its own adapter; all entries share validation below.
+  # prepare upstream representations
   if (inherits(codelist, "omop_sap_codelist")) {
     codelist <- unclass(codelist)
   } else if (inherits(codelist, "codelist")) {
@@ -181,61 +193,71 @@ prepareCodelists <- function(codelist,
     )), call = call)
   }
 
+  # validate and cast shared fields
   validateCodelistNames(codelist, call = call)
-  codelist <- purrr::map(codelist, \(entry) {
-    entry <- validateCodelistEntry(entry, call = call, version = version)
-    entry$content <- castCodelistColumns(entry$content)
-    return(entry)
-  })
+  codelist <- codelist |>
+    purrr::map(\(entry) {
+      entry <- validateCodelistEntry(entry, call = call, version = version)
+      entry$content <- castCodelistColumns(entry$content)
+      return(entry)
+    })
 
+  # sort and add the class
   codelist <- codelist[sort(names(codelist))]
-  structure(codelist, class = c("omop_sap_codelist", "list"))
+  codelist <- structure(codelist, class = c("omop_sap_codelist", "list"))
+  return(codelist)
 }
 
 prepareCodelist <- function(x) {
-  purrr::map(unclass(x), \(conceptIds) {
-    list(type = "codelist", content = dplyr::tibble(concept_id = conceptIds))
-  })
+  x |>
+    unclass() |>
+    purrr::map(\(conceptIds) {
+      list(type = "codelist", content = dplyr::tibble(concept_id = conceptIds))
+    })
 }
 
 prepareCodelistWithDetails <- function(x) {
-  purrr::map(unclass(x), \(content) {
-    list(type = "codelist_with_details", content = content)
-  })
+  x |>
+    unclass() |>
+    purrr::map(\(content) {
+      list(type = "codelist_with_details", content = content)
+    })
 }
 
 prepareConceptSetExpression <- function(x) {
-  purrr::map(unclass(x), \(content) {
-    list(type = "concept_set_expression", content = content)
-  })
+  x |>
+    unclass() |>
+    purrr::map(\(content) {
+      list(type = "concept_set_expression", content = content)
+    })
 }
 
 castCodelistColumns <- function(table) {
-  purrr::imap(table, \(column, name) {
-    switch(
-      name,
-      concept_id = as.integer(column),
-      valid_start_date = as.Date(column),
-      valid_end_date = as.Date(column),
-      excluded = as.logical(column),
-      descendants = as.logical(column),
-      mapped = as.logical(column),
-      as.character(column)
+  dateColumns <- c("valid_start_date", "valid_end_date")
+  logicalColumns <- c("excluded", "descendants", "mapped")
+  table <- table |>
+    dplyr::as_tibble() |>
+    dplyr::mutate(
+      dplyr::across(dplyr::any_of("concept_id"), as.integer),
+      dplyr::across(dplyr::any_of(dateColumns), as.Date),
+      dplyr::across(dplyr::any_of(logicalColumns), as.logical),
+      dplyr::across(-dplyr::any_of(c("concept_id", dateColumns, logicalColumns)), as.character)
     )
-  }) |>
-    dplyr::as_tibble()
+  return(table)
 }
 
 validateCodelistNames <- function(x, call = parent.frame()) {
   omopgenerics::assertList(x, call = call)
   if (length(x) > 0L) {
-    nms <- names(x)
-    if (is.null(nms) || anyNA(nms) || any(!nzchar(nms))) {
+    codelistNames <- names(x)
+    if (is.null(codelistNames) || anyNA(codelistNames) || any(!nzchar(codelistNames))) {
       cli::cli_abort(c(x = "Codelists must have non-missing, non-empty names."), call = call)
     }
-    dup <- sort(unique(nms[duplicated(nms)]))
-    if (length(dup) > 0L) {
-      cli::cli_abort(c(x = "Duplicated names are not allowed for codelists: {dup}."), call = call)
+    duplicates <- codelistNames[duplicated(codelistNames)] |>
+      unique() |>
+      sort()
+    if (length(duplicates) > 0L) {
+      cli::cli_abort(c(x = "Duplicated names are not allowed for codelists: {duplicates}."), call = call)
     }
   }
   invisible(x)
@@ -246,36 +268,40 @@ validateCodelistEntry <- function(x,
                                   version = currentSapSchemaVersion()) {
   x <- validateInput(x, "omop_sap_codelist", call = call, version = version)
 
-  for (nm in names(x)) {
-    x[nm] <- list(validateObject(
-      x[[nm]], "omop_sap_codelist", nm, call = call, version = version
-    ))
-  }
+  x <- x |>
+    purrr::imap(\(value, field) {
+      validateObject(value, "omop_sap_codelist", field, call = call, version = version)
+    })
 
-  x
+  return(x)
 }
 
 #' @export
 print.omop_sap_codelist <- function(x, ...) {
-  nms <- names(x)
-  types <- unname(purrr::map_chr(x, "type"))
-  typs <- sort(unique(types))
+  codelistNames <- names(x)
+  types <- x |>
+    purrr::map_chr("type") |>
+    unname()
+  codelistTypes <- types |>
+    unique() |>
+    sort()
   titles <- list(
     codelist = "Codelists",
     codelist_with_details = "Codelists with details",
     concept_set_expression = "Concept set expressions"
   )
-  # shorten names
   cli_title("OMOP Codelists")
-  if (length(nms) == 0) {
+  if (length(codelistNames) == 0) {
     cli::cli_inform(c("i" = "{.emph No codelists included in this study.}"))
   }
-  for (typ in typs) {
-    cli::cli_inform(c("*" = "{sum(types == typ)} {.emph {titles[[typ]]}}:"))
-    printNames(nms[types == typ])
-  }
+  codelistTypes |>
+    purrr::walk(\(type) {
+      cli::cli_inform(c("*" = "{sum(types == type)} {.emph {titles[[type]]}}:"))
+      printNames(codelistNames[types == type])
+    })
   invisible(x)
 }
+
 printNames <- function(x) {
   width <- cli::console_width()
   widthPerName <- 31
@@ -306,7 +332,7 @@ printNames <- function(x) {
 `[[<-.omop_sap_codelist` <- function(x, i, value) {
   omopgenerics::assertCharacter(i, length = 1, minNumCharacter = 1)
   types <- schemaTypes("codelist")
-  if (!is.null(value) && !purrr::some(types, function(type) inherits(value, type))) {
+  if (!is.null(value) && !purrr::some(types, \(type) inherits(value, type))) {
     cli::cli_abort(c(
       x = "`value` must be a supported codelist object ({.cls {types}}).",
       i = paste("You can use `omopgenerics::newCodelist()`,",
@@ -325,7 +351,7 @@ printNames <- function(x) {
 #' @export
 `$<-.omop_sap_codelist` <- function(x, i, value) {
   x[[i]] <- value
-  x
+  return(x)
 }
 
 #' @export

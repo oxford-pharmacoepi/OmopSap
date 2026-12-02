@@ -76,12 +76,13 @@ newSapCohort <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
   x <- unclass(x)
 
   # cohort names identify entries, as with codelists
-  if (length(x)) {
+  if (length(x) > 0) {
     omopgenerics::assertCharacter(names(x), length = length(x), unique = TRUE, minNumCharacter = 1, nm = "cohortName")
   }
 
   # validate each cohort and keep a consistent name order
-  cohorts <- purrr::map(x, validateCohort, version = sapSchemaVersion)
+  cohorts <- x |>
+    purrr::map(\(cohort) validateCohort(cohort, version = sapSchemaVersion))
   cohorts <- cohorts[sort(names(cohorts))]
   cohorts <- structure(cohorts, class = c("omop_sap_cohort", "list"))
 
@@ -97,7 +98,8 @@ createSapCohort <- function(cohortName,
   omopgenerics::assertCharacter(cohortName, length = 1, minNumCharacter = 1)
   base <- c(list(cohort_type = cohortType), cohortArguments(list(...)))
   cohort <- list(base_cohort = base, inclusions = inclusions)
-  cohorts <- stats::setNames(list(cohort), cohortName)
+  cohorts <- list(cohort) |>
+    purrr::set_names(cohortName)
 
   return(newSapCohort(cohorts))
 }
@@ -107,7 +109,9 @@ createSapCohort <- function(cohortName,
 updateCohort <- function(sap, cohortName, ..., validation = "none") {
   cohort <- cohortByName(sap, cohortName)
   changes <- cohortArguments(list(...))
-  if (!length(changes)) return(validateSap(sap, validation = validation))
+  if (length(changes) == 0) {
+    return(validateSap(sap, validation = validation))
+  }
 
   # inclusions belong to the cohort, rather than its base parameters
   if ("inclusions" %in% names(changes)) {
@@ -136,7 +140,9 @@ appendCohort <- function(sap, cohorts, validation = "none") {
       i = "Use {.fun createSapCohort} to create a cohort."
     ))
   }
-  if (!length(cohorts)) return(validateSap(sap, validation = validation))
+  if (length(cohorts) == 0) {
+    return(validateSap(sap, validation = validation))
+  }
 
   sap$cohorts <- c(unclass(sap$cohorts), unclass(cohorts))
 
@@ -150,7 +156,7 @@ removeCohort <- function(sap, cohortName, validation = "none") {
   omopgenerics::assertCharacter(cohortName, minNumCharacter = 1)
 
   missing <- setdiff(cohortName, names(sap$cohorts))
-  if (length(missing)) {
+  if (length(missing) > 0) {
     cli::cli_inform(c("!" = "Cohort names {missing} do not exist in sap."))
   }
   remaining <- setdiff(names(sap$cohorts), cohortName)
@@ -161,12 +167,15 @@ removeCohort <- function(sap, cohortName, validation = "none") {
 
 validateCohort <- function(x, version, call = parent.frame()) {
   x <- cohortArguments(x, call = call)
-  if (!"inclusions" %in% names(x)) x$inclusions <- list()
+  if (!"inclusions" %in% names(x)) {
+    x$inclusions <- list()
+  }
   x <- validateInput(x, "omop_sap_cohort", version = version, extra = "error", call = call)
 
-  for (nm in names(x)) {
-    x[nm] <- list(validateObject(x[[nm]], "omop_sap_cohort", nm, version = version, call = call))
-  }
+  x <- x |>
+    purrr::imap(\(value, nm) {
+      validateObject(value, "omop_sap_cohort", nm, version = version, call = call)
+    })
 
   return(x)
 }
@@ -179,26 +188,37 @@ validateBaseCohort <- function(x, nm, call, version) {
     version = version, extra = "error", call = call
   )
 
-  for (nm in setdiff(names(x), "cohort_type")) {
-    x[nm] <- list(validateObject(
-      x[[nm]], "omop_sap_base_cohort", nm,
-      typeId = type, version = version, call = call
-    ))
-  }
+  x <- x |>
+    purrr::imap(\(value, nm) {
+      if (nm == "cohort_type") {
+        return(value)
+      }
+      validateObject(
+        value, "omop_sap_base_cohort", nm,
+        typeId = type, version = version, call = call
+      )
+    })
 
   return(x)
 }
 
 cohortArgumentNames <- function(x) {
-  return(tolower(gsub("([a-z0-9])([A-Z])", "\\1_\\2", x, perl = TRUE)))
-}
-cohortArguments <- function(x, call = parent.frame()) {
-  names(x) <- cohortArgumentNames(names(x))
-  duplicates <- unique(names(x)[duplicated(names(x))])
-  if (length(duplicates)) cli::cli_abort("Duplicated cohort fields: {duplicates}.", call = call)
+  x <- gsub("([a-z0-9])([A-Z])", "\\1_\\2", x, perl = TRUE) |>
+    tolower()
 
   return(x)
 }
+
+cohortArguments <- function(x, call = parent.frame()) {
+  names(x) <- cohortArgumentNames(names(x))
+  duplicates <- unique(names(x)[duplicated(names(x))])
+  if (length(duplicates) > 0) {
+    cli::cli_abort("Duplicated cohort fields: {duplicates}.", call = call)
+  }
+
+  return(x)
+}
+
 cohortByName <- function(sap, cohortName) {
   validateSapArgument(sap)
   omopgenerics::assertChoice(cohortName, names(sap$cohorts), length = 1, nm = "cohortName")
@@ -209,21 +229,24 @@ cohortByName <- function(sap, cohortName) {
 #' @export
 print.omop_sap_cohort <- function(x, ...) {
   cli_title("OMOP Cohorts")
-  if (!length(x)) {
+  if (length(x) == 0) {
     cli::cli_inform(c(i = "{.emph No cohorts included in this study.}"))
   }
-  for (name in names(x)) {
-    type <- x[[name]]$base_cohort$cohort_type
-    count <- length(x[[name]]$inclusions)
-    cli::cli_inform(c("*" = "{.strong {name}}: {type}, {count} inclusion criteria"))
-  }
+  x |>
+    unclass() |>
+    purrr::iwalk(\(cohort, name) {
+      type <- cohort$base_cohort$cohort_type
+      count <- length(cohort$inclusions)
+      cli::cli_inform(c("*" = "{.strong {name}}: {type}, {count} inclusion criteria"))
+    })
 
   invisible(x)
 }
 
 #' @export
 `c.omop_sap_cohort` <- function(...) {
-  cohorts <- unname(list(...)) |>
+  cohorts <- list(...) |>
+    unname() |>
     purrr::map(unclass) |>
     purrr::list_flatten(name_repair = "minimal")
 
@@ -234,7 +257,9 @@ print.omop_sap_cohort <- function(x, ...) {
 `[[<-.omop_sap_cohort` <- function(x, i, value) {
   omopgenerics::assertCharacter(i, length = 1, minNumCharacter = 1)
   if (inherits(value, "omop_sap_cohort")) {
-    if (length(value) != 1L) cli::cli_abort("Only one cohort can be assigned at a time.")
+    if (length(value) != 1L) {
+      cli::cli_abort("Only one cohort can be assigned at a time.")
+    }
     value <- value[[1]]
   }
   cohorts <- unclass(x)

@@ -139,7 +139,7 @@ exportStudy <- function(study) {
 exportDataSources <- function(dataSources) {
   dataSources <- unclass(dataSources)
   if (length(dataSources) == 0) {
-    dataSources <- stats::setNames(list(), character())
+    dataSources <- purrr::set_names(list(), character())
   }
   return(dataSources)
 }
@@ -150,7 +150,7 @@ exportCodelists <- function(codelists) {
       return(entry)
     })
   if (length(codelists) == 0) {
-    codelists <- stats::setNames(list(), character())
+    codelists <- purrr::set_names(list(), character())
   }
   return(codelists)
 }
@@ -167,7 +167,7 @@ exportCohorts <- function(cohorts, version) {
       return(cohort)
     })
   if (length(cohorts) == 0) {
-    cohorts <- stats::setNames(list(), character())
+    cohorts <- purrr::set_names(list(), character())
   }
   return(cohorts)
 }
@@ -177,19 +177,20 @@ exportAnalyses <- function(analyses, version) {
       exportSapParameters(analysis, "analysis", analysis$analysis_type, version)
     })
   if (length(analyses) == 0) {
-    analyses <- stats::setNames(list(), character())
+    analyses <- purrr::set_names(list(), character())
   }
   return(analyses)
 }
 exportSapParameters <- function(x, component, typeId, version) {
   x <- unclass(x)
-  fields <- componentValidationSchema(component, typeId = typeId, version = version)
-  for (index in seq_len(nrow(fields))) {
-    name <- fields$argument[[index]]
+  fields <- componentValidationSchema(component, typeId = typeId, version = version) |>
+    dplyr::filter(.data$argument %in% names(x))
+  parameters <- purrr::map2(fields$argument, fields$type, \(name, type) {
     value <- x[[name]]
-    if (is.null(value)) next
-    x[name] <- list(switch(
-      fields$type[[index]],
+    if (is.null(value)) {
+      return(NULL)
+    }
+    switch(type,
       date = format(value, "%Y-%m-%d"),
       date_range = I(format(value, "%Y-%m-%d")),
       interval = exportCohortInterval(value),
@@ -203,13 +204,18 @@ exportSapParameters <- function(x, component, typeId, version) {
       integer = if (is.infinite(value)) as.character(value) else value,
       positive_integer = if (is.infinite(value)) as.character(value) else value,
       value
-    ))
-  }
+    )
+  }) |>
+    purrr::set_names(fields$argument)
+  x[names(parameters)] <- parameters
+
   return(x)
 }
 exportCohortInterval <- function(x) {
   purrr::map(x, \(value) {
-    if (is.infinite(value)) value <- as.character(value)
+    if (is.infinite(value)) {
+      value <- as.character(value)
+    }
     return(value)
   })
 }
@@ -242,7 +248,7 @@ importStudy <- function(study) {
 importCodelists <- function(codelists) {
   purrr::imap(codelists, \(entry, name) {
     content <- decodeCodelistTable(entry$content)
-    content <- stats::setNames(list(content), name)
+    content <- purrr::set_names(list(content), name)
 
     # reconstruct external objects with their own constructors
     switch(
@@ -270,14 +276,14 @@ importAnalyses <- function(analyses, version) {
   })
 }
 importSapParameters <- function(x, component, typeId, version) {
-  fields <- componentValidationSchema(component, typeId = typeId, version = version)
-  fields <- fields[fields$argument %in% names(x), , drop = FALSE]
-  for (index in seq_len(nrow(fields))) {
-    name <- fields$argument[[index]]
+  fields <- componentValidationSchema(component, typeId = typeId, version = version) |>
+    dplyr::filter(.data$argument %in% names(x))
+  parameters <- purrr::map2(fields$argument, fields$type, \(name, type) {
     value <- x[[name]]
-    if (is.null(value)) next
-    x[name] <- list(switch(
-      fields$type[[index]],
+    if (is.null(value)) {
+      return(NULL)
+    }
+    switch(type,
       date = as.Date(value),
       date_range = as.Date(as.character(importVector(value))),
       interval = as.numeric(importVector(value)),
@@ -291,8 +297,11 @@ importSapParameters <- function(x, component, typeId, version) {
       integer = as.numeric(value),
       positive_integer = as.numeric(value),
       value
-    ))
-  }
+    )
+  }) |>
+    purrr::set_names(fields$argument)
+  x[names(parameters)] <- parameters
+
   return(x)
 }
 importDataSourceModifications <- function(dataSourceModifications, version) {
@@ -303,12 +312,16 @@ importDataSourceModifications <- function(dataSourceModifications, version) {
 importVector <- function(x) {
   # keep missing positions, such as an open date range boundary
   x <- purrr::map(x, \(value) {
-    if (is.null(value)) value <- NA
+    if (is.null(value)) {
+      value <- NA
+    }
     return(value)
   }) |>
     unlist(use.names = FALSE)
 
-  if (is.null(x)) x <- character()
+  if (is.null(x)) {
+    x <- character()
+  }
   return(x)
 }
 
@@ -318,7 +331,8 @@ encodeCodelistTable <- function(table) {
 }
 decodeCodelistTable <- function(table) {
   columnNames <- importVector(table$columns)
-  columns <- stats::setNames(columnNames, columnNames) |>
+  columns <- columnNames |>
+    purrr::set_names() |>
     purrr::map(\(name) {
       purrr::map(table$rows, name) |>
         importVector()

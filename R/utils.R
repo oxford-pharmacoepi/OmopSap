@@ -12,7 +12,7 @@
 #' currentSapSchemaVersion()
 #'
 currentSapSchemaVersion <- function() {
-  supportedSapSchemaVersions()[[1L]]
+  return(supportedSapSchemaVersions()[[1L]])
 }
 
 #' Supported SAP schema versions
@@ -31,7 +31,7 @@ currentSapSchemaVersion <- function() {
 #'
 supportedSapSchemaVersions <- function() {
   versions <- names(sapSchema)
-  versions[order(numeric_version(versions), decreasing = TRUE)]
+  return(versions[order(numeric_version(versions), decreasing = TRUE)])
 }
 
 #' Change the SAP schema version
@@ -67,21 +67,26 @@ sapSchemaVersion <- function(sap) {
   # input validation
   sap <- validateSapArgument(sap)
 
-  sap$sap_schema_version
+  return(sap$sap_schema_version)
 }
 
 schemaTypes <- function(object, version = currentSapSchemaVersion()) {
   version <- validateSapSchemaVersion(version)
   omopgenerics::assertCharacter(object, length = 1)
-  types <- sapTypes[[version]]
-  if (is.null(types)) {
+  if (is.null(sapTypes[[version]])) {
     cli::cli_abort("No type definitions for SAP schema version {.val {version}}.")
   }
-  types$type_id[types$object == object]
+  types <- sapTypes[[version]] |>
+    dplyr::filter(.data$object == !!object) |>
+    dplyr::pull("type_id")
+
+  return(types)
 }
 
 `%||%` <- function(x, y) {
   if (is.null(x) || length(x) == 0L ||
-      (is.atomic(x) && length(x) == 1L && is.na(x))) return(y)
-  x
+      (is.atomic(x) && length(x) == 1L && is.na(x))) {
+    return(y)
+  }
+  return(x)
 }

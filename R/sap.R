@@ -36,10 +36,11 @@ constructSap <- function(x,
   }
 
   x <- validateInput(x, "omop_sap", version = version, extra = "error", call = call)
-  for (nm in names(x)) {
-    x[nm] <- list(validateObject(x[[nm]], "omop_sap", nm, version = version, call = call))
-  }
-  structure(x, class = c("omop_sap", "list"))
+  x <- purrr::imap(x, \(value, nm) {
+    validateObject(value, "omop_sap", nm, version = version, call = call)
+  })
+
+  return(structure(x, class = c("omop_sap", "list")))
 }
 
 #' Create a complete SAP from its components
@@ -145,11 +146,11 @@ print.omop_sap <- function(x, ...) {
   }
   out <- unclass(x)
   out[i] <- list(value)
-  structure(out, class = class(x))
+  return(structure(out, class = class(x)))
 }
 
 #' @export
 `$<-.omop_sap` <- function(x, i, value) {
   x[[i]] <- value
-  x
+  return(x)
 }

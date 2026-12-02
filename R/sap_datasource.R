@@ -1,4 +1,3 @@
-
 # This should be an independent package at some point:
 # https://github.com/oxford-pharmacoepi/DataSourceDescriptions
 
@@ -66,17 +65,21 @@
 #' sources
 #'
 newSapDataSource <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
+  # input validation
   sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
   omopgenerics::assertList(x)
+
+  # collect data source descriptions
   if (inherits(x, "omop_sap_data_source")) {
     x <- unclass(x)
   } else {
-    sections <- unique(componentValidationSchema(
+    sections <- componentValidationSchema(
       "omop_sap_data_source", version = sapSchemaVersion
-    )$section)
-    containsDescriptions <- length(x) > 0 && purrr::every(x, function(value) {
-      is.list(value) && all(sections %in% names(value))
-    })
+    ) |>
+      dplyr::distinct(.data$section) |>
+      dplyr::pull("section")
+    containsDescriptions <- length(x) > 0 &&
+      purrr::every(x, \(value) is.list(value) && all(sections %in% names(value)))
     if (!containsDescriptions && any(sections %in% names(x))) {
       x <- list(x)
     }
@@ -84,7 +87,7 @@ newSapDataSource <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
 
   x <- validateDataSourceDescription(x, version = sapSchemaVersion)
 
-  x
+  return(x)
 }
 
 #' Create a SAP data source from descriptive fields
@@ -174,7 +177,7 @@ createSapDataSource <- function(dataSourceName,
                                 sourceLimitations = NULL,
                                 omopQualityControl = NULL,
                                 omopMapping = NULL) {
-  # Delegate validation and normalisation to the list constructor.
+  # construct and validate data source description
   list(
     administrative_details = list(
       data_source_name = dataSourceName,
@@ -255,7 +258,7 @@ updateDataSource <- function(sap,
                              dataSourceField,
                              dataSourceValue,
                              validation = "none") {
-  # input check
+  # input validation
   sap <- validateSapArgument(sap)
   omopgenerics::assertChoice(dataSourceName, names(sap$data_sources), length = 1)
   fields <- componentValidationSchema("omop_sap_data_source")
@@ -263,14 +266,16 @@ updateDataSource <- function(sap,
   omopgenerics::assertChoice(dataSourceField, fieldNames, length = 1)
 
   # find the data source and update it
-  field <- fields[match(dataSourceField, fieldNames), , drop = FALSE]
+  field <- fields |>
+    dplyr::slice(match(dataSourceField, fieldNames))
   sources <- unclass(sap$data_sources)
   sources[[dataSourceName]][[field$section]][field$argument] <- list(dataSourceValue)
 
-  # Rebuild the collection so acronym changes are validated and renamed.
+  # validate the collection and update acronym names
   sap$data_sources <- newSapDataSource(sources)
 
-  validateSap(sap, validation = validation)
+  sap <- validateSap(sap, validation = validation)
+  return(sap)
 }
 
 #' Append data sources to a SAP
@@ -318,10 +323,11 @@ appendDataSource <- function(sap,
     ))
   }
 
-  # Combine and validate, rejecting duplicate acronyms.
+  # combine and validate data sources
   sap$data_sources <- c(sap$data_sources, dataSources)
 
-  validateSap(sap, validation = validation)
+  sap <- validateSap(sap, validation = validation)
+  return(sap)
 }
 
 #' Remove data sources from a SAP
@@ -358,21 +364,24 @@ appendDataSource <- function(sap,
 removeDataSource <- function(sap,
                              dataSourceName,
                              validation = "none") {
+  # input validation
   sap <- validateSapArgument(sap)
   omopgenerics::assertCharacter(dataSourceName, minNumCharacter = 1)
   if (length(dataSourceName) == 0) {
     cli::cli_abort(c(x = "{.arg dataSourceName} must contain at least one acronym."))
   }
 
-  for (dsn in dataSourceName) {
-    if (!dsn %in% names(sap$data_sources)) {
-      cli::cli_inform(c("!" = "{.var {dsn}} does not exist in sap."))
+  # remove data sources
+  for (sourceName in dataSourceName) {
+    if (!sourceName %in% names(sap$data_sources)) {
+      cli::cli_inform(c("!" = "{.var {sourceName}} does not exist in sap."))
     } else {
-      sap$data_sources[[dsn]] <- NULL
+      sap$data_sources[[sourceName]] <- NULL
     }
   }
   sap$data_sources <- newSapDataSource(sap$data_sources)
-  validateSap(sap, validation = validation)
+  sap <- validateSap(sap, validation = validation)
+  return(sap)
 }
 
 validateDataSourceDescription <- function(x,
@@ -387,16 +396,17 @@ validateDataSourceDescription <- function(x,
       validateSingleDataSourceDescription(description, id, call = call, version = version)
     })
 
-  nms <- x |>
+  sourceNames <- x |>
     purrr::map_chr(\(description) {
       description$administrative_details$data_source_acronym
     })
 
-  if (length(nms) != length(unique(nms))) {
+  if (length(sourceNames) != length(unique(sourceNames))) {
     cli::cli_abort(c(x = "Data source acronyms must be unique."), call = call)
   }
 
-  names(x) <- nms
+  x <- x |>
+    purrr::set_names(sourceNames)
   x <- x[order(names(x))]
 
   # create sap data source
@@ -405,8 +415,9 @@ validateDataSourceDescription <- function(x,
     class = c("omop_sap_data_source", "list")
   )
 
-  x
+  return(x)
 }
+
 validateSingleDataSourceDescription <- function(description,
                                                 nm,
                                                 call = parent.frame(),
@@ -421,18 +432,20 @@ validateSingleDataSourceDescription <- function(description,
     description, "omop_sap_data_source", call = call, version = version, extra = "error"
   )
 
-  for (section in names(description)) {
-    description[[section]] <- validateDataSourceDescriptionSection(
-      nm = nm,
-      section = description[[section]],
-      sectionName = section,
-      call = call,
-      version = version
-    )
-  }
+  description <- description |>
+    purrr::imap(\(section, sectionName) {
+      validateDataSourceDescriptionSection(
+        nm = nm,
+        section = section,
+        sectionName = sectionName,
+        call = call,
+        version = version
+      )
+    })
 
-  description
+  return(description)
 }
+
 validateDataSourceDescriptionSection <- function(nm,
                                                  section,
                                                  sectionName,
@@ -454,18 +467,20 @@ validateDataSourceDescriptionSection <- function(nm,
     )
   })
 }
+
 #' @export
 print.omop_sap_data_source <- function(x, description = TRUE, ...) {
   cli_title("Data Sources")
   if (length(x) == 0) {
     cli::cli_inform(c("!" = "{.emph No Data Sources included in this study.}"))
   } else {
-    for (source in x) {
-      details <- source$administrative_details
-      cli::cli_inform(c(
-        "*" = "{details$data_source_name} ({.strong {details$data_source_acronym}})"
-      ))
-    }
+    x |>
+      purrr::walk(\(source) {
+        details <- source$administrative_details
+        cli::cli_inform(c(
+          "*" = "{details$data_source_name} ({.strong {details$data_source_acronym}})"
+        ))
+      })
   }
   invisible(x)
 }
@@ -491,7 +506,7 @@ print.omop_sap_data_source <- function(x, description = TRUE, ...) {
 #' @export
 `$<-.omop_sap_data_source` <- function(x, i, value) {
   x[[i]] <- value
-  x
+  return(x)
 }
 
 #' @export

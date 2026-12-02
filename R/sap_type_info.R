@@ -73,7 +73,7 @@ sapTypeInfo <- function(component,
     dplyr::as_tibble() |>
     dplyr::filter(.data$object == !!component) |>
     dplyr::select(type = "type_id", "label")
-  if (!is.null(type)) omopgenerics::assertChoice(type, types$type, length = 1)
+  omopgenerics::assertChoice(type, types$type, length = 1, null = TRUE)
 
   # display title
   title <- titles[[component]]
@@ -81,7 +81,7 @@ sapTypeInfo <- function(component,
 
   # List types before choosing which arguments to inspect.
   if (is.null(type)) {
-    purrr::walk2(types$type, types$label, function(type, label) {
+    purrr::walk2(types$type, types$label, \(type, label) {
       cli::cli_inform(c("*" = "{.strong {type}}: {label}"))
     })
     hint <- paste0('sapTypeInfo("', component, '", "', types$type[[1]], '")')
@@ -112,12 +112,12 @@ sapTypeInfo <- function(component,
     )
   )
   cli::cli_code(usage)
-  if (!nrow(parameters)) {
+  if (nrow(parameters) == 0) {
     cli::cli_inform(c(i = "{.emph No additional parameters.}"))
     return(invisible(parameters))
   }
   parameters |>
-    purrr::pwalk(function(argument, type, default, description) {
+    purrr::pwalk(\(argument, type, default, description) {
       default <- if (is.na(default)) "-Required-" else paste0("= ", default)
       cli::cli_inform(c(
         "*" = "{.strong {argument}} [{.emph {type}}] {default}",

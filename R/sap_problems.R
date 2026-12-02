@@ -84,7 +84,7 @@ validateSap <- function(sap, validation = "message") {
 
 sapProblems <- function(sap) {
   # modifications retain their ordered positions
-  modifications <- purrr::imap(sap$data_source_modifications, function(modification, index) {
+  modifications <- purrr::imap(sap$data_source_modifications, \(modification, index) {
     sapReferenceProblems(
       modification,
       "data_source_modification",
@@ -96,7 +96,7 @@ sapProblems <- function(sap) {
   })
 
   # cohorts contain a base definition and ordered inclusion criteria
-  cohorts <- purrr::imap(sap$cohorts, function(cohort, name) {
+  cohorts <- purrr::imap(sap$cohorts, \(cohort, name) {
     path <- paste0("cohorts[[", encodeString(name, quote = '"'), "]]")
     base <- sapReferenceProblems(
       cohort$base_cohort,
@@ -106,7 +106,7 @@ sapProblems <- function(sap) {
       paste0(path, "$base_cohort"),
       paste("Cohort", name)
     )
-    inclusions <- purrr::imap(cohort$inclusions, function(inclusion, index) {
+    inclusions <- purrr::imap(cohort$inclusions, \(inclusion, index) {
       sapReferenceProblems(
         inclusion,
         "cohort_inclusion",
@@ -120,7 +120,7 @@ sapProblems <- function(sap) {
   })
 
   # analyses are identified by their names
-  analyses <- purrr::imap(sap$analyses, function(analysis, name) {
+  analyses <- purrr::imap(sap$analyses, \(analysis, name) {
     sapReferenceProblems(
       analysis,
       "analysis",
@@ -148,7 +148,7 @@ sapReferenceProblems <- function(x, component, typeId, sap, path, context) {
     dplyr::as_tibble() |>
     dplyr::filter(.data$type %in% names(targets))
 
-  problems <- purrr::map2(fields$argument, fields$type, function(argument, type) {
+  problems <- purrr::map2(fields$argument, fields$type, \(argument, type) {
     target <- targets[[type]]
     label <- switch(target, data_sources = "data source", cohorts = "cohort", codelists = "codelist")
     fieldPath <- paste0(path, "$", argument)
@@ -158,38 +158,40 @@ sapReferenceProblems <- function(x, component, typeId, sap, path, context) {
       ""
     }
 
-    return(dplyr::tibble(reference = setdiff(as.character(x[[argument]]), names(sap[[target]]))) |>
+    dplyr::tibble(reference = setdiff(as.character(x[[argument]]), names(sap[[target]]))) |>
       dplyr::transmute(
         path = fieldPath,
         message = paste0(context, " has an undefined ", label, " (", .data$reference, ")", detail, ".")
-      ))
+      )
   })
 
   return(dplyr::bind_rows(problems))
 }
 
 reportProblems <- function(problems, validation) {
-  if (validation != "silent") {
-    if (nrow(problems) == 0) {
-      cli::cli_inform(c("v" = "No problems detected in SAP."))
-    } else {
-      # Reference names are text, including any braces used in those names.
-      details <- gsub("([{}])", "\\1\\1", problems$message)
-      message <- c("{nrow(problems)} problem{?s} found:", details)
-      symb <- switch(validation,
-        "message" = "i",
-        "warning" = "!",
-        "error" = "x"
-      )
-      names(message) <- c(symb, rep("*", nrow(problems)))
-      if (validation == "message") {
-        cli::cli_inform(message = message)
-      } else if (validation == "warning") {
-        cli::cli_warn(message = message)
-      } else if (validation == "error") {
-        cli::cli_abort(message = message)
-      }
-    }
+  if (validation == "silent") {
+    return(problems)
+  }
+  if (nrow(problems) == 0) {
+    cli::cli_inform(c("v" = "No problems detected in SAP."))
+    return(problems)
+  }
+
+  # Reference names are text, including any braces used in those names.
+  details <- gsub("([{}])", "\\1\\1", problems$message)
+  message <- c("{nrow(problems)} problem{?s} found:", details)
+  symbol <- switch(validation,
+    "message" = "i",
+    "warning" = "!",
+    "error" = "x"
+  )
+  names(message) <- c(symbol, rep("*", nrow(problems)))
+  if (validation == "message") {
+    cli::cli_inform(message = message)
+  } else if (validation == "warning") {
+    cli::cli_warn(message = message)
+  } else if (validation == "error") {
+    cli::cli_abort(message = message)
   }
   return(problems)
 }

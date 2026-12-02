@@ -12,18 +12,18 @@
 #' @export
 #'
 newStudySap <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
+  # input validation
   sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
   x <- validateInput(x, "omop_sap_study", version = sapSchemaVersion)
-
-  # validate object
-  for (nm in names(x)) {
-    x[[nm]] <- validateObject(x[[nm]], "omop_sap_study", nm, version = sapSchemaVersion)
-  }
+  x <- x |>
+    purrr::imap(\(value, field) {
+      validateObject(value, "omop_sap_study", field, version = sapSchemaVersion)
+    })
 
   # add the class
   x <- structure(x, class = c("omop_sap_study", "list"))
 
-  x
+  return(x)
 }
 
 #' Create the study metadata component of a SAP
@@ -80,26 +80,29 @@ createStudySap <- function(studyId,
 
 #' @export
 print.omop_sap_study <- function(x, description = TRUE, ...) {
-  xp <- x |>
-    purrr::imap(\(x, nm) {
-      if (nm == "authors") {
-        x <- paste0(x, collapse = " & ")
+  # format metadata for display
+  metadata <- x |>
+    purrr::imap(\(value, field) {
+      if (field == "authors") {
+        value <- paste0(value, collapse = " & ")
       }
-      if (!nzchar(x)) {
-        x <- "\u2500"
+      if (!nzchar(value)) {
+        value <- "\u2500"
       }
-      if (nm == "version") {
-        x <- paste0("\u2018", as.character(x), "\u2019")
+      if (field == "version") {
+        value <- paste0("\u2018", as.character(value), "\u2019")
       }
-      x
+      return(value)
     })
+
+  # print metadata
   cli_title("OMOP Study metadata")
   cli::cli_inform(c(
-    "*" = "{.emph Study ID}: {.strong {xp$study_id}}",
-    "*" = "{.emph Title}: {xp$title}",
-    "*" = "{.emph Authors}: {xp$authors}",
-    "*" = "{.emph Version}: {xp$version}",
-    if (description) c("*" = "{.emph Description}: {xp$description}")
+    "*" = "{.emph Study ID}: {.strong {metadata$study_id}}",
+    "*" = "{.emph Title}: {metadata$title}",
+    "*" = "{.emph Authors}: {metadata$authors}",
+    "*" = "{.emph Version}: {metadata$version}",
+    if (description) c("*" = "{.emph Description}: {metadata$description}")
   ))
   invisible(x)
 }
@@ -119,7 +122,7 @@ cli_title <- function(title) {
 #' @export
 `$<-.omop_sap_study` <- function(x, i, value) {
   x[[i]] <- value
-  x
+  return(x)
 }
 
 #' @export
@@ -158,11 +161,17 @@ cli_title <- function(title) {
 #' sap
 #'
 updateStudy <- function(sap, field, value, validation = "none") {
+  # input validation
   validateSapArgument(sap)
   version <- sap$sap_schema_version %||% currentSapSchemaVersion()
-  study <- newStudySap(sap$study, sapSchemaVersion = version)
-  study <- unclass(study)
+
+  # update study metadata
+  study <- sap$study |>
+    newStudySap(sapSchemaVersion = version) |>
+    unclass()
   study[field] <- list(validateObject(value, "omop_sap_study", field, version = version))
   sap$study <- study
-  validateSap(sap, validation = validation)
+
+  sap <- validateSap(sap, validation = validation)
+  return(sap)
 }

@@ -46,8 +46,12 @@ newSapDataSourceModification <- function(x) {
   ) %in% modificationArgumentNames(names(x)))) {
     x <- list(x)
   }
-  modifications <- purrr::map(x, validateDataSourceModification)
-  structure(unname(modifications), class = c("omop_sap_data_source_modification", "list"))
+  modifications <- x |>
+    purrr::map(validateDataSourceModification) |>
+    unname()
+  modifications <- structure(modifications, class = c("omop_sap_data_source_modification", "list"))
+
+  return(modifications)
 }
 
 #' Create a SAP data source modification
@@ -101,10 +105,12 @@ createSapDataSourceModification <- function(modificationType,
                                           dataSourceName = character(),
                                           ...) {
   parameters <- modificationArguments(list(...))
-  newSapDataSourceModification(c(list(
+  modification <- c(list(
     data_source_modification_type = modificationType,
     data_source_name = dataSourceName
-  ), parameters))
+  ), parameters)
+
+  return(newSapDataSourceModification(modification))
 }
 
 #' Update a SAP data source modification by position
@@ -151,7 +157,9 @@ updateDataSourceModification <- function(sap, modificationId, ..., validation = 
   modifications <- newSapDataSourceModification(sap$data_source_modifications)
   modificationId <- validateModificationPositions(modificationId, length(modifications))
   changes <- modificationArguments(list(...))
-  if (!length(changes)) return(validateSap(sap, validation = validation))
+  if (length(changes) == 0) {
+    return(validateSap(sap, validation = validation))
+  }
 
   modification <- modifications[[modificationId]]
   if ("data_source_modification_type" %in% names(changes) &&
@@ -161,7 +169,8 @@ updateDataSourceModification <- function(sap, modificationId, ..., validation = 
   modification[names(changes)] <- changes
   modifications[[modificationId]] <- modification
   sap$data_source_modifications <- modifications
-  validateSap(sap, validation = validation)
+
+  return(validateSap(sap, validation = validation))
 }
 
 #' Append data source modifications to a SAP
@@ -206,11 +215,14 @@ appendDataSourceModification <- function(sap, dataSourceModifications, validatio
       i = "Use {.fun createSapDataSourceModification} to create a modification."
     ))
   }
-  if (!length(dataSourceModifications)) return(validateSap(sap, validation = validation))
+  if (length(dataSourceModifications) == 0) {
+    return(validateSap(sap, validation = validation))
+  }
   sap$data_source_modifications <- c(
     newSapDataSourceModification(sap$data_source_modifications), dataSourceModifications
   )
-  validateSap(sap, validation = validation)
+
+  return(validateSap(sap, validation = validation))
 }
 
 #' Remove data source modifications from a SAP by position
@@ -254,34 +266,40 @@ removeDataSourceModification <- function(sap, modificationId, validation = "none
   modificationId <- validateModificationPositions(modificationId, multiple = TRUE)
   modifications <- newSapDataSourceModification(sap$data_source_modifications)
   missing <- setdiff(modificationId, seq_along(modifications))
-  if (length(missing)) {
+  if (length(missing) > 0) {
     cli::cli_inform(c("!" = "Modification positions {missing} do not exist in sap."))
   }
   present <- intersect(modificationId, seq_along(modifications))
-  if (!length(present)) return(validateSap(sap, validation = validation))
+  if (length(present) == 0) {
+    return(validateSap(sap, validation = validation))
+  }
   sap$data_source_modifications <- structure(
     unclass(modifications)[-present], class = class(modifications)
   )
-  validateSap(sap, validation = validation)
+
+  return(validateSap(sap, validation = validation))
 }
 
 modificationArgumentNames <- function(x) {
-  x <- tolower(gsub("([a-z0-9])([A-Z])", "\\1_\\2", x, perl = TRUE))
+  x <- gsub("([a-z0-9])([A-Z])", "\\1_\\2", x, perl = TRUE) |>
+    tolower()
   x[x == "modification_type"] <- "data_source_modification_type"
-  x
+
+  return(x)
 }
 
 modificationArguments <- function(x, call = parent.frame()) {
   omopgenerics::assertList(x, named = TRUE, na = TRUE, call = call)
-  if (length(x) && (anyNA(names(x)) || any(!nzchar(names(x))))) {
+  if (length(x) > 0 && (anyNA(names(x)) || any(!nzchar(names(x))))) {
     cli::cli_abort("Modification arguments must be named.", call = call)
   }
   names(x) <- modificationArgumentNames(names(x))
   duplicates <- unique(names(x)[duplicated(names(x))])
-  if (length(duplicates)) {
+  if (length(duplicates) > 0) {
     cli::cli_abort("Duplicated modification fields: {duplicates}.", call = call)
   }
-  x
+
+  return(x)
 }
 
 validateDataSourceModification <- function(x, call = parent.frame()) {
@@ -292,12 +310,13 @@ validateDataSourceModification <- function(x, call = parent.frame()) {
   fields <- componentValidationSchema("omop_sap_data_source_modification", call = call)
   type <- x$data_source_modification_type
   omopgenerics::assertChoice(type, unique(fields$type), length = 1, nm = "modificationType", call = call)
-  fields <- fields[fields$type == type, , drop = FALSE]
+  fields <- fields |>
+    dplyr::filter(.data$type == !!type)
   parameterNames <- modificationArgumentNames(fields$parameter)
   expected <- c("data_source_modification_type", "data_source_name", parameterNames)
   missing <- setdiff(parameterNames, names(x))
   extra <- setdiff(names(x), expected)
-  if (length(missing)) {
+  if (length(missing) > 0) {
     missing <- gsub("_([a-z])", "\\U\\1", missing, perl = TRUE)
     hint <- paste0('sapTypeInfo("data_source_modification", "', type, '")')
     cli::cli_abort(c(
@@ -305,49 +324,55 @@ validateDataSourceModification <- function(x, call = parent.frame()) {
       i = "Use {.code {hint}} to see the arguments and defaults."
     ), call = call)
   }
-  if (length(extra)) {
+  if (length(extra) > 0) {
     cli::cli_abort("Unexpected fields for {.val {type}}: {extra}.", call = call)
   }
-  if (!"data_source_name" %in% names(x)) x$data_source_name <- character()
+  if (!"data_source_name" %in% names(x)) {
+    x$data_source_name <- character()
+  }
   omopgenerics::assertCharacter(
     x$data_source_name, unique = TRUE, minNumCharacter = 1, nm = "dataSourceName", call = call
   )
   x$data_source_name <- sort(unname(x$data_source_name))
-  for (index in seq_len(nrow(fields))) {
-    parameter <- parameterNames[[index]]
-    x[[parameter]] <- validateArgument(
-      x[[parameter]], nm = parameter, type = fields$value[[index]], call = call
-    )
-  }
-  x[expected]
+  x[parameterNames] <- purrr::map2(parameterNames, fields$value, \(parameter, type) {
+    validateArgument(x[[parameter]], nm = parameter, type = type, call = call)
+  })
+
+  return(x[expected])
 }
 
 validateModificationPositions <- function(x, size = NULL, multiple = FALSE,
                                           nm = "modificationId", call = parent.frame()) {
-  if (!is.numeric(x) || !length(x) || anyNA(x) ||
+  if (!is.numeric(x) || length(x) == 0 || anyNA(x) ||
       any(!is.finite(x) | x < 1 | x != floor(x)) || (!multiple && length(x) != 1L)) {
     cli::cli_abort("{.arg {nm}} must contain positive whole-number positions.", call = call)
   }
   if (!is.null(size) && any(x > size)) {
     cli::cli_abort("{.arg {nm}} does not identify an existing modification position.", call = call)
   }
-  unique(x)
+
+  return(unique(x))
 }
 
 #' @export
 print.omop_sap_data_source_modification <- function(x, ...) {
   cli_title("Data Source Modifications")
-  if (!length(x)) {
+  if (length(x) == 0) {
     cli::cli_inform(c("!" = "{.emph No Data Source Modifications included in this study.}"))
-  } else {
-    for (index in seq_along(x)) {
-      modification <- x[[index]]
+  }
+  x |>
+    unclass() |>
+    purrr::iwalk(\(modification, index) {
       sources <- modification$data_source_name
-      scope <- if (length(sources)) paste(sources, collapse = ", ") else "all data sources"
+      if (length(sources) > 0) {
+        scope <- paste(sources, collapse = ", ")
+      } else {
+        scope <- "all data sources"
+      }
       type <- modification$data_source_modification_type
       cli::cli_inform(c("*" = "{index}. {.strong {type}} ({scope})"))
-    }
-  }
+    })
+
   invisible(x)
 }
 
@@ -363,7 +388,8 @@ print.omop_sap_data_source_modification <- function(x, ...) {
     value <- value[[1]]
   }
   updated <- NextMethod()
-  structure(unname(unclass(updated)), class = class(x))
+
+  return(structure(unname(unclass(updated)), class = class(x)))
 }
 
 #' @export
@@ -378,8 +404,11 @@ print.omop_sap_data_source_modification <- function(x, ...) {
 
 #' @export
 `c.omop_sap_data_source_modification` <- function(...) {
-  unname(list(...)) |>
+  modifications <- list(...) |>
+    unname() |>
     purrr::map(\(x) unclass(newSapDataSourceModification(x))) |>
     purrr::list_flatten(name_repair = "minimal") |>
     newSapDataSourceModification()
+
+  return(modifications)
 }

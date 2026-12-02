@@ -85,7 +85,7 @@ newSapAnalysis <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
   x <- unclass(x)
 
   # analysis names identify entries, as with cohorts and codelists
-  if (length(x)) {
+  if (length(x) > 0) {
     omopgenerics::assertCharacter(
       names(x), length = length(x), unique = TRUE,
       minNumCharacter = 1, nm = "analysisName"
@@ -93,7 +93,8 @@ newSapAnalysis <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
   }
 
   # validate each analysis and keep a consistent name order
-  analyses <- purrr::map(x, validateAnalysis, version = sapSchemaVersion)
+  analyses <- x |>
+    purrr::map(\(analysis) validateAnalysis(analysis, version = sapSchemaVersion))
   analyses <- analyses[sort(names(analyses))]
   analyses <- structure(analyses, class = c("omop_sap_analysis", "list"))
 
@@ -111,7 +112,8 @@ createSapAnalysis <- function(analysisName,
     analysis_type = analysisType,
     data_source_name = dataSourceName
   ), analysisArguments(list(...)))
-  analyses <- stats::setNames(list(analysis), analysisName)
+  analyses <- list(analysis) |>
+    purrr::set_names(analysisName)
 
   return(newSapAnalysis(analyses))
 }
@@ -123,7 +125,9 @@ updateAnalysis <- function(sap, analysisName, ..., validation = "none") {
   omopgenerics::assertChoice(analysisName, names(sap$analyses), length = 1, nm = "analysisName")
   analysis <- sap$analyses[[analysisName]]
   changes <- analysisArguments(list(...))
-  if (!length(changes)) return(validateSap(sap, validation = validation))
+  if (length(changes) == 0) {
+    return(validateSap(sap, validation = validation))
+  }
 
   # keep existing parameters unless the analysis type changes
   if ("analysis_type" %in% names(changes) &&
@@ -146,7 +150,9 @@ appendAnalysis <- function(sap, analyses, validation = "none") {
       i = "Use {.fun createSapAnalysis} to create an analysis."
     ))
   }
-  if (!length(analyses)) return(validateSap(sap, validation = validation))
+  if (length(analyses) == 0) {
+    return(validateSap(sap, validation = validation))
+  }
 
   sap$analyses <- c(unclass(sap$analyses), unclass(analyses))
 
@@ -160,7 +166,7 @@ removeAnalysis <- function(sap, analysisName, validation = "none") {
   omopgenerics::assertCharacter(analysisName, minNumCharacter = 1)
 
   missing <- setdiff(analysisName, names(sap$analyses))
-  if (length(missing)) {
+  if (length(missing) > 0) {
     cli::cli_inform(c("!" = "Analysis names {missing} do not exist in sap."))
   }
   remaining <- setdiff(names(sap$analyses), analysisName)
@@ -177,23 +183,33 @@ validateAnalysis <- function(x, version, call = parent.frame()) {
     version = version, extra = "error", call = call
   )
 
-  for (nm in setdiff(names(x), "analysis_type")) {
-    x[nm] <- list(validateObject(
-      x[[nm]], "omop_sap_analysis", nm,
-      typeId = type, version = version, call = call
-    ))
-  }
+  x <- x |>
+    purrr::imap(\(value, nm) {
+      if (nm == "analysis_type") {
+        return(value)
+      }
+      validateObject(
+        value, "omop_sap_analysis", nm,
+        typeId = type, version = version, call = call
+      )
+    })
 
   return(x)
 }
 
 analysisArgumentNames <- function(x) {
-  return(tolower(gsub("([a-z0-9])([A-Z])", "\\1_\\2", x, perl = TRUE)))
+  x <- gsub("([a-z0-9])([A-Z])", "\\1_\\2", x, perl = TRUE) |>
+    tolower()
+
+  return(x)
 }
+
 analysisArguments <- function(x, call = parent.frame()) {
   names(x) <- analysisArgumentNames(names(x))
   duplicates <- unique(names(x)[duplicated(names(x))])
-  if (length(duplicates)) cli::cli_abort("Duplicated analysis fields: {duplicates}.", call = call)
+  if (length(duplicates) > 0) {
+    cli::cli_abort("Duplicated analysis fields: {duplicates}.", call = call)
+  }
 
   return(x)
 }
@@ -201,20 +217,23 @@ analysisArguments <- function(x, call = parent.frame()) {
 #' @export
 print.omop_sap_analysis <- function(x, ...) {
   cli_title("OMOP Analyses")
-  if (!length(x)) {
+  if (length(x) == 0) {
     cli::cli_inform(c(i = "{.emph No analyses included in this study.}"))
   }
-  for (name in names(x)) {
-    type <- x[[name]]$analysis_type
-    cli::cli_inform(c("*" = "{.strong {name}}: {type}"))
-  }
+  x |>
+    unclass() |>
+    purrr::iwalk(\(analysis, name) {
+      type <- analysis$analysis_type
+      cli::cli_inform(c("*" = "{.strong {name}}: {type}"))
+    })
 
   invisible(x)
 }
 
 #' @export
 `c.omop_sap_analysis` <- function(...) {
-  analyses <- unname(list(...)) |>
+  analyses <- list(...) |>
+    unname() |>
     purrr::map(unclass) |>
     purrr::list_flatten(name_repair = "minimal")
 
@@ -225,7 +244,9 @@ print.omop_sap_analysis <- function(x, ...) {
 `[[<-.omop_sap_analysis` <- function(x, i, value) {
   omopgenerics::assertCharacter(i, length = 1, minNumCharacter = 1)
   if (inherits(value, "omop_sap_analysis")) {
-    if (length(value) != 1L) cli::cli_abort("Only one analysis can be assigned at a time.")
+    if (length(value) != 1L) {
+      cli::cli_abort("Only one analysis can be assigned at a time.")
+    }
     value <- value[[1]]
   }
   analyses <- unclass(x)

@@ -42,8 +42,10 @@ newCohortInclusion <- function(x, sapSchemaVersion = currentSapSchemaVersion()) 
   }
 
   # validate each criterion using its type-specific fields
-  x <- purrr::map(x, validateCohortInclusion, version = sapSchemaVersion)
-  x <- structure(unname(x), class = c("omop_sap_cohort_inclusion", "list"))
+  x <- x |>
+    purrr::map(\(inclusion) validateCohortInclusion(inclusion, version = sapSchemaVersion)) |>
+    unname()
+  x <- structure(x, class = c("omop_sap_cohort_inclusion", "list"))
 
   return(x)
 }
@@ -127,7 +129,9 @@ updateCohortInclusion <- function(sap, cohortName, inclusionId, ..., validation 
   inclusions <- unclass(cohort$inclusions)
   inclusionId <- validateInclusionPositions(inclusionId, length(inclusions))
   changes <- cohortArguments(list(...))
-  if (!length(changes)) return(validateSap(sap, validation = validation))
+  if (length(changes) == 0) {
+    return(validateSap(sap, validation = validation))
+  }
 
   # keep existing parameters unless the type changes
   inclusion <- inclusions[[inclusionId]]
@@ -187,7 +191,9 @@ appendCohortInclusion <- function(sap, cohortName, inclusions, validation = "non
       i = "Use {.fun createCohortInclusion} to create inclusion criteria."
     ))
   }
-  if (!length(inclusions)) return(validateSap(sap, validation = validation))
+  if (length(inclusions) == 0) {
+    return(validateSap(sap, validation = validation))
+  }
 
   cohort$inclusions <- c(unclass(cohort$inclusions), unclass(inclusions))
   sap$cohorts[[cohortName]] <- cohort
@@ -234,11 +240,13 @@ removeCohortInclusion <- function(sap, cohortName, inclusionId, validation = "no
   inclusions <- unclass(cohort$inclusions)
 
   missing <- setdiff(inclusionId, seq_along(inclusions))
-  if (length(missing)) {
+  if (length(missing) > 0) {
     cli::cli_inform(c("!" = "Inclusion positions {missing} do not exist in cohort {.val {cohortName}}."))
   }
   present <- intersect(inclusionId, seq_along(inclusions))
-  if (!length(present)) return(validateSap(sap, validation = validation))
+  if (length(present) == 0) {
+    return(validateSap(sap, validation = validation))
+  }
 
   cohort$inclusions <- inclusions[-present]
   sap$cohorts[[cohortName]] <- cohort
@@ -256,19 +264,23 @@ validateCohortInclusion <- function(x, version, call = parent.frame()) {
     x, "omop_sap_cohort_inclusion", typeId = type,
     version = version, extra = "error", call = call
   )
-  for (nm in setdiff(names(x), "inclusion_type")) {
-    x[nm] <- list(validateObject(
-      x[[nm]], "omop_sap_cohort_inclusion", nm,
-      typeId = type, version = version, call = call
-    ))
-  }
+  x <- x |>
+    purrr::imap(\(value, nm) {
+      if (nm == "inclusion_type") {
+        return(value)
+      }
+      validateObject(
+        value, "omop_sap_cohort_inclusion", nm,
+        typeId = type, version = version, call = call
+      )
+    })
 
   return(x)
 }
 
 validateInclusionPositions <- function(x, size = NULL, multiple = FALSE,
                                         nm = "inclusionId", call = parent.frame()) {
-  if (!is.numeric(x) || !length(x) || anyNA(x) ||
+  if (!is.numeric(x) || length(x) == 0 || anyNA(x) ||
       any(!is.finite(x) | x < 1 | x != floor(x)) || (!multiple && length(x) != 1L)) {
     cli::cli_abort("{.arg {nm}} must contain positive whole-number positions.", call = call)
   }
@@ -282,23 +294,28 @@ validateInclusionPositions <- function(x, size = NULL, multiple = FALSE,
 #' @export
 print.omop_sap_cohort_inclusion <- function(x, ...) {
   cli_title("Cohort Inclusion Criteria")
-  if (!length(x)) {
+  if (length(x) == 0) {
     cli::cli_inform(c(i = "{.emph No inclusion criteria.}"))
   }
-  for (index in seq_along(x)) {
-    type <- x[[index]]$inclusion_type
-    cli::cli_inform(c("*" = "{index}. {.strong {type}}"))
-  }
+  x |>
+    unclass() |>
+    purrr::iwalk(\(inclusion, index) {
+      type <- inclusion$inclusion_type
+      cli::cli_inform(c("*" = "{index}. {.strong {type}}"))
+    })
 
   invisible(x)
 }
 
 #' @export
 `c.omop_sap_cohort_inclusion` <- function(...) {
-  unname(list(...)) |>
+  inclusions <- list(...) |>
+    unname() |>
     purrr::map(unclass) |>
     purrr::list_flatten(name_repair = "minimal") |>
     newCohortInclusion()
+
+  return(inclusions)
 }
 
 #' @export

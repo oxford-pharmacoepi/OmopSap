@@ -12,11 +12,14 @@ parameterDocumentation <- function(component) {
   fields <- typeParameterInfo(component, version)
 
   sections <- purrr::map_chr(schemaTypes(component, version = version), \(type) {
-    parameters <- fields[fields$type_id %in% type, ]
+    parameters <- fields |>
+      dplyr::filter(.data$type_id %in% !!type)
     heading <- paste0("### `", type, "`\n\n")
-    if (!nrow(parameters)) return(paste0(heading, "No additional parameters."))
+    if (nrow(parameters) == 0) {
+      return(paste0(heading, "No additional parameters."))
+    }
 
-    defaults <- ifelse(is.na(parameters$default), "Required", paste0("`", parameters$default, "`"))
+    defaults <- dplyr::if_else(is.na(parameters$default), "Required", paste0("`", parameters$default, "`"))
     rows <- paste0(
       "| `", parameters$argument, "` | `", parameters$type, "` | ", defaults, " | ", parameters$description, " |"
     )
