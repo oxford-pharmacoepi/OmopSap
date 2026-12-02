@@ -50,7 +50,7 @@ The collection is sorted by acronym, and duplicate acronyms are rejected.
 library(shinySAP)
 
 sap <- createSap(
-  study = createStudySap("EUPAS1000000000"),
+  study = createSapStudy("EUPAS1000000000"),
   dataSources = createSapDataSource("Example data source", "EDS")
 )
 sap

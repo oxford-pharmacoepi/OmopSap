@@ -9,7 +9,7 @@
 #'   `concept_set_expression` objects created with \pkg{omopgenerics}.
 #'   Codelist names come from the objects; names assigned to arguments in `...`
 #'   are ignored.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @details
 #' Codelists with matching names are replaced in full, and new names are added.
@@ -27,7 +27,7 @@
 #' library(omopgenerics)
 #'
 #' sap <- createSap(
-#'   study = createStudySap("EUPAS1000000000"),
+#'   study = createSapStudy("EUPAS1000000000"),
 #'   codelists = newCodelist(list(example = 1L))
 #' )
 #' sap
@@ -81,7 +81,7 @@ updateCodelist <- function(sap,
 #' library(shinySAP)
 #' library(omopgenerics)
 #'
-#' sap <- createSap(study = createStudySap("EUPAS1000000000"))
+#' sap <- createSap(study = createSapStudy("EUPAS1000000000"))
 #' sap
 #'
 #' sap <- sap |>
@@ -117,7 +117,7 @@ appendCodelist <- function(sap,
 #' @param sap An `omop_sap` object.
 #' @param codelistName Character vector of codelist names to remove,
 #'   as listed in `names(sap$codelists)`. Names must not be missing or empty.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @details
 #' Unknown names produce an informational message and are skipped. Removing
@@ -133,7 +133,7 @@ appendCodelist <- function(sap,
 #' library(omopgenerics)
 #'
 #' sap <- createSap(
-#'   study = createStudySap("EUPAS1000000000"),
+#'   study = createSapStudy("EUPAS1000000000"),
 #'   codelists = newCodelist(list(first = 1L, second = 2L))
 #' )
 #' sap

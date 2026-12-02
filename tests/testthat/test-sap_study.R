@@ -1,5 +1,5 @@
 test_that("study constructors provide defaults and accept complete metadata", {
-  study <- createStudySap("S1")
+  study <- createSapStudy("S1")
   expect_s3_class(study, "omop_sap_study")
   expect_identical(study$study_id, "S1")
   expect_identical(study$title, "")
@@ -12,30 +12,30 @@ test_that("study constructors provide defaults and accept complete metadata", {
     version = "1.2-3", description = "Study details"
   )
   expect_identical(
-    newStudySap(fields),
-    createStudySap("S1", "A study", c("Alice", "Bob"), "1.2-3", "Study details")
+    newSapStudy(fields),
+    createSapStudy("S1", "A study", c("Alice", "Bob"), "1.2-3", "Study details")
   )
 })
 
 test_that("study constructors validate required fields and values", {
-  expect_error(createStudySap(), "studyId")
-  expect_error(createStudySap(c("S1", "S2")), "study_id")
-  expect_error(createStudySap("S1", authors = NA_character_), "authors")
-  expect_error(createStudySap("S1", version = "version 1"), "can only contain numbers")
-  expect_error(createStudySap("S1", title = c("Title", NA_character_)), "NA")
-  expect_error(newStudySap(list(study_id = "S1")), "Missing")
+  expect_error(createSapStudy(), "studyId")
+  expect_error(createSapStudy(c("S1", "S2")), "study_id")
+  expect_error(createSapStudy("S1", authors = NA_character_), "authors")
+  expect_error(createSapStudy("S1", version = "version 1"), "can only contain numbers")
+  expect_error(createSapStudy("S1", title = c("Title", NA_character_)), "NA")
+  expect_error(newSapStudy(list(study_id = "S1")), "Missing")
 
-  fields <- unclass(createStudySap("S1"))
+  fields <- unclass(createSapStudy("S1"))
   expect_message(
-    study <- newStudySap(c(fields, list(extra = "value"))),
+    study <- newSapStudy(c(fields, list(extra = "value"))),
     "Extra fields ignored.*extra"
   )
-  expect_identical(study, createStudySap("S1"))
+  expect_identical(study, createSapStudy("S1"))
 })
 
 test_that("study text vectors are collapsed into paragraphs", {
   expect_message(
-    study <- createStudySap("S1", title = c("First", "Second")),
+    study <- createSapStudy("S1", title = c("First", "Second")),
     "title.*collapsed"
   )
   expect_identical(study$title, "First\nSecond")
@@ -47,7 +47,7 @@ test_that("study text vectors are collapsed into paragraphs", {
 })
 
 test_that("study fields can be edited and reset with validated assignments", {
-  study <- createStudySap("S1")
+  study <- createSapStudy("S1")
   study$title <- "Updated title"
   study[["authors"]] <- c("Alice", "Bob")
   expect_identical(study$title, "Updated title")
@@ -61,11 +61,11 @@ test_that("study fields can be edited and reset with validated assignments", {
 
   study$title <- ""
   study$authors <- character()
-  expect_identical(study, createStudySap("S1"))
+  expect_identical(study, createSapStudy("S1"))
 })
 
 test_that("updateStudy changes selected metadata without changing its input", {
-  sap <- createSap(createStudySap("S1", "Original title"), validation = "none")
+  sap <- createSap(createSapStudy("S1", "Original title"), validation = "none")
   updated <- sap |>
     updateStudy("title", "Updated title") |>
     updateStudy("description", "Updated description") |>
@@ -73,7 +73,7 @@ test_that("updateStudy changes selected metadata without changing its input", {
 
   expect_identical(
     updated$study,
-    createStudySap("S1", "Updated title", c("Alice", "Bob"), description = "Updated description")
+    createSapStudy("S1", "Updated title", c("Alice", "Bob"), description = "Updated description")
   )
   expect_identical(sap$study$title, "Original title")
   expect_identical(updated$data_sources, sap$data_sources)
@@ -83,11 +83,11 @@ test_that("updateStudy changes selected metadata without changing its input", {
     updateStudy("title", "") |>
     updateStudy("description", "") |>
     updateStudy("authors", character())
-  expect_identical(updated$study, createStudySap("S1"))
+  expect_identical(updated$study, createSapStudy("S1"))
 })
 
 test_that("updateStudy rejects unknown fields and invalid values", {
-  sap <- createSap(createStudySap("S1"), validation = "none")
+  sap <- createSap(createSapStudy("S1"), validation = "none")
   expect_error(updateStudy(list(), "title", "A study"), "omop_sap")
   expect_error(updateStudy(sap, "unknown", "value"), "does not exist")
   expect_error(updateStudy(sap, "title", 123), "title")
@@ -95,7 +95,7 @@ test_that("updateStudy rejects unknown fields and invalid values", {
 })
 
 test_that("study printing shows metadata and can hide the description", {
-  study <- createStudySap("S1", "A study", c("Alice", "Bob"), description = "Details")
+  study <- createSapStudy("S1", "A study", c("Alice", "Bob"), description = "Details")
   output <- capture_messages(printed <- expect_invisible(print(study)))
   expect_identical(printed, study)
   expect_match(paste(output, collapse = "\n"), "Study ID: S1", fixed = TRUE)
@@ -105,7 +105,7 @@ test_that("study printing shows metadata and can hide the description", {
   output <- capture_messages(print(study, description = FALSE))
   expect_false(any(grepl("Description|Details", output)))
 
-  output <- capture_messages(print(createStudySap("S1")))
+  output <- capture_messages(print(createSapStudy("S1")))
   expect_match(paste(output, collapse = "\n"), "Title: \u2500", fixed = TRUE)
   expect_match(paste(output, collapse = "\n"), "Description: \u2500", fixed = TRUE)
 })

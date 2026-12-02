@@ -6,7 +6,7 @@
 #'
 #' @param x A named R list containing the SAP fields.
 #' @inheritParams sapSchemaVersionDoc
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @return An object of class `omop_sap`.
 #' @export
@@ -60,7 +60,7 @@ constructSap <- function(x,
 #'   collection of inclusion criteria.
 #' @param analyses A named `omop_sap_analysis` collection, or a named list
 #'   accepted by [newSapAnalysis()]. Each analysis name must be unique.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @return An object of class `omop_sap`.
 #' @export
@@ -70,7 +70,7 @@ constructSap <- function(x,
 #' library(omopgenerics)
 #'
 #' # create study metadata
-#' study <- createStudySap(studyId = "EUPAS00000000")
+#' study <- createSapStudy(studyId = "EUPAS00000000")
 #' study
 #'
 #' # create data source

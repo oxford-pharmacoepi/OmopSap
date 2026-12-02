@@ -31,7 +31,7 @@ create replacement modifications.
 library(shinySAP)
 
 sap <- createSap(
-  study = createStudySap("EUPAS1000000000"),
+  study = createSapStudy("EUPAS1000000000"),
   dataSourceModifications = createSapDataSourceModification(
     "filter_type", table = "drug_exposure", typeConceptId = 32817L
   )

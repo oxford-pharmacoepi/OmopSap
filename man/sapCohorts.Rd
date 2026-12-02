@@ -35,7 +35,7 @@ empty list.}
 "denominator", "target_denominator", "concept", "death".}
 
 \item{inclusions}{An ordered collection created with
-\code{\link[=createCohortInclusion]{createCohortInclusion()}}.}
+\code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}}.}
 
 \item{...}{Named base cohort parameters in camel case or snake case.
 Omitted parameters use the defaults shown below.
@@ -129,7 +129,7 @@ population <- createSapCohort(
 )
 population
 
-sap <- createSap(createStudySap("EUPAS00000000"), cohorts = population)
+sap <- createSap(createSapStudy("EUPAS00000000"), cohorts = population)
 sap <- sap |>
   appendCohort(createSapCohort("deaths", "death")) |>
   updateCohort("population", daysPriorObservation = 0) |>

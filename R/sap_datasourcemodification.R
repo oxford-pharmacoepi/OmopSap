@@ -128,7 +128,7 @@ createSapDataSourceModification <- function(modificationType,
 #'   Snake case field names are also accepted. Unspecified fields are retained.
 #'   When changing type, old type-specific parameters are discarded and all
 #'   parameters required by the new type must be supplied.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @return The updated `omop_sap` object. The input object is unchanged.
 #' @seealso [appendDataSourceModification()], [removeDataSourceModification()]
@@ -138,7 +138,7 @@ createSapDataSourceModification <- function(modificationType,
 #' library(shinySAP)
 #'
 #' sap <- createSap(
-#'   study = createStudySap("EUPAS1000000000"),
+#'   study = createSapStudy("EUPAS1000000000"),
 #'   dataSources = createSapDataSource("Example data source", "EDS"),
 #'   dataSourceModifications = createSapDataSourceModification(
 #'     "trim_observation_period", dateRange = c("2010-01-01", "2020-12-31")
@@ -184,7 +184,7 @@ updateDataSourceModification <- function(sap, modificationId, ..., validation = 
 #' @param dataSourceModifications An `omop_sap_data_source_modification`
 #'   collection created with [createSapDataSourceModification()] or
 #'   [newSapDataSourceModification()]. It may contain zero, one, or more steps.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @details
 #' New steps are appended in their supplied order. Repeated steps are retained.
@@ -197,7 +197,7 @@ updateDataSourceModification <- function(sap, modificationId, ..., validation = 
 #' @examples
 #' library(shinySAP)
 #'
-#' sap <- createSap(study = createStudySap("EUPAS1000000000"))
+#' sap <- createSap(study = createSapStudy("EUPAS1000000000"))
 #' sap
 #'
 #' sap <- sap |>
@@ -237,7 +237,7 @@ appendDataSourceModification <- function(sap, dataSourceModifications, validatio
 #'   from `sap$data_source_modifications`. Positions refer to the original
 #'   collection, before any removal; duplicates are removed once. Unknown
 #'   positions are reported and skipped.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @return The updated `omop_sap` object. The input object is unchanged. Removing
 #'   every step leaves an empty `omop_sap_data_source_modification` collection.
@@ -248,7 +248,7 @@ appendDataSourceModification <- function(sap, dataSourceModifications, validatio
 #' library(shinySAP)
 #'
 #' sap <- createSap(
-#'   study = createStudySap("EUPAS1000000000"),
+#'   study = createSapStudy("EUPAS1000000000"),
 #'   dataSourceModifications = createSapDataSourceModification(
 #'     "filter_type", table = "drug_exposure", typeConceptId = 32817L
 #'   )

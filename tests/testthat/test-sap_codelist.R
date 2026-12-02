@@ -8,7 +8,7 @@ test_that("createSap accepts all supported codelist types", {
   )))
 
   sap <- createSap(
-    createStudySap("S1"), codelists = list(plain, detailed, expression)
+    createSapStudy("S1"), codelists = list(plain, detailed, expression)
   )
 
   expect_s3_class(sap$codelists, "omop_sap_codelist")
@@ -31,7 +31,7 @@ test_that("codelist columns are converted to the package's documented types", {
   )))
   original <- detailed
 
-  sap <- createSap(createStudySap("S1"), codelists = detailed)
+  sap <- createSap(createSapStudy("S1"), codelists = detailed)
 
   expect_identical(sap$codelists$details$content, dplyr::tibble(
     concept_id = c(1L, 2L),
@@ -44,7 +44,7 @@ test_that("codelist columns are converted to the package's documented types", {
 })
 
 test_that("codelists can be appended, replaced, and removed by name", {
-  sap <- createSap(createStudySap("S1"))
+  sap <- createSap(createSapStudy("S1"))
   plain <- omopgenerics::newCodelist(list(cases = c(1L, 2L)))
   detailed <- omopgenerics::newCodelistWithDetails(list(comparator = dplyr::tibble(
     concept_id = 3L, concept_name = "Comparator"
@@ -69,7 +69,7 @@ test_that("codelists can be appended, replaced, and removed by name", {
 })
 
 test_that("updateCodelist also adds new names and empty updates preserve the SAP", {
-  sap <- createSap(createStudySap("S1"))
+  sap <- createSap(createSapStudy("S1"))
   codes <- omopgenerics::newCodelist(list(cases = 1L))
 
   expect_identical(updateCodelist(sap, codes), appendCodelist(sap, codes))
@@ -79,9 +79,9 @@ test_that("updateCodelist also adds new names and empty updates preserve the SAP
 
 test_that("codelist operations reject unsupported inputs and duplicate names", {
   codes <- omopgenerics::newCodelist(list(cases = 1L))
-  sap <- createSap(createStudySap("S1"), codelists = codes)
+  sap <- createSap(createSapStudy("S1"), codelists = codes)
 
-  expect_error(createSap(createStudySap("S1"), codelists = 1), "codelist")
+  expect_error(createSap(createSapStudy("S1"), codelists = 1), "codelist")
   expect_error(appendCodelist(sap, codes), "Duplicated names.*cases")
   expect_error(updateCodelist(sap, codes, codes), "Duplicated names.*cases")
   expect_error(removeCodelist(sap, 1), "codelistName")
@@ -91,7 +91,7 @@ test_that("codelist operations reject unsupported inputs and duplicate names", {
 
 test_that("codelist collections support combining and single-entry assignment", {
   codes <- omopgenerics::newCodelist(list(cases = 1L))
-  sap <- createSap(createStudySap("S1"), codelists = codes)
+  sap <- createSap(createSapStudy("S1"), codelists = codes)
   detailed <- omopgenerics::newCodelistWithDetails(list(comparator = dplyr::tibble(
     concept_id = 2L, concept_name = "Comparator"
   )))

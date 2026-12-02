@@ -30,7 +30,7 @@ Duplicate acronyms, including duplicates of existing sources, are rejected.
 \examples{
 library(shinySAP)
 
-sap <- createSap(study = createStudySap("EUPAS1000000000"))
+sap <- createSap(study = createSapStudy("EUPAS1000000000"))
 sap
 
 sap <- sap |>

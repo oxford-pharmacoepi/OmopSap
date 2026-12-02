@@ -45,7 +45,7 @@
 #' @return Invisibly, a tibble with `type` and `label` when `type = NULL`,
 #'   or `argument`, `type`, `default`, and `description` for a selected type.
 #'   In the returned argument table, `NA` in `default` means required.
-#' @seealso [createSapCohort()], [createCohortInclusion()],
+#' @seealso [createSapCohort()], [createSapCohortInclusion()],
 #'   [createSapDataSourceModification()], [createSapAnalysis()]
 #' @importFrom dplyr .data
 #' @export
@@ -100,7 +100,7 @@ sapTypeInfo <- function(component,
       ", inclusions = list(), ...)"
     ),
     cohort_inclusion = paste0(
-      "createCohortInclusion(inclusionType = ", quotedType, ", ...)"
+      "createSapCohortInclusion(inclusionType = ", quotedType, ", ...)"
     ),
     data_source_modification = paste0(
       "createSapDataSourceModification(modificationType = ", quotedType,

@@ -1,7 +1,7 @@
 #' Import a SAP from a JSON file
 #'
 #' @param file Path to a JSON file written by [exportSap()].
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @return An `omop_sap` object. Its components are reconstructed and validated
 #'   using the schema version stored in the file.
@@ -12,7 +12,7 @@
 #' library(omopgenerics)
 #'
 #' sap <- createSap(
-#'   study = createStudySap("EUPAS00000000"),
+#'   study = createSapStudy("EUPAS00000000"),
 #'   codelists = newCodelist(list(acetaminophen = c(1125315L, 1127078L)))
 #' )
 #'
@@ -46,7 +46,7 @@ importSap <- function(file, validation = "message") {
 #' @param sap An `omop_sap` object.
 #' @param path Directory in which to save the file. Missing directories are
 #'   created, including parent directories.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @return The file path, invisibly. The file is named
 #'   `sap_<study_id>_<version>.json`, with dots in the version replaced by dashes.
@@ -59,7 +59,7 @@ importSap <- function(file, validation = "message") {
 #' library(omopgenerics)
 #'
 #' sap <- createSap(
-#'   study = createStudySap("EUPAS00000000"),
+#'   study = createSapStudy("EUPAS00000000"),
 #'   codelists = newCodelist(list(acetaminophen = c(1125315L, 1127078L)))
 #' )
 #'

@@ -18,7 +18,7 @@
 #' @param cohortType Base cohort type, it can be either of:
 #' `r paste0("\"", schemaTypes("cohort"), "\"", collapse = ", ")`.
 #' @param inclusions An ordered collection created with
-#'   [createCohortInclusion()].
+#'   [createSapCohortInclusion()].
 #' @param cohorts A cohort collection created with [createSapCohort()].
 #' @param sap An `omop_sap` object.
 #' @param ... Named base cohort parameters in camel case or snake case.
@@ -27,7 +27,7 @@
 #'   previous base parameters; supply all parameters required by the new type.
 #'   Updates can also replace `inclusions`.
 #' @inheritParams sapSchemaVersionDoc
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @details
 #' Base parameters and their defaults are defined in `base_cohort.csv`.
@@ -59,7 +59,7 @@
 #' )
 #' population
 #'
-#' sap <- createSap(createStudySap("EUPAS00000000"), cohorts = population)
+#' sap <- createSap(createSapStudy("EUPAS00000000"), cohorts = population)
 #' sap <- sap |>
 #'   appendCohort(createSapCohort("deaths", "death")) |>
 #'   updateCohort("population", daysPriorObservation = 0) |>

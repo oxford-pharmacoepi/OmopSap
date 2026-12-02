@@ -34,7 +34,7 @@ See \code{\link[=createSapDataSourceModification]{createSapDataSourceModificatio
 library(shinySAP)
 
 sap <- createSap(
-  study = createStudySap("EUPAS1000000000"),
+  study = createSapStudy("EUPAS1000000000"),
   dataSources = createSapDataSource("Example data source", "EDS"),
   dataSourceModifications = createSapDataSourceModification(
     "trim_observation_period", dateRange = c("2010-01-01", "2020-12-31")

@@ -38,9 +38,9 @@ test_that("cohort collections combine, print and edit by unique name", {
 })
 
 test_that("cohort CRUD retains inclusions and resets parameters when the type changes", {
-  inclusions <- createCohortInclusion("require_sex", sex = "Female")
+  inclusions <- createSapCohortInclusion("require_sex", sex = "Female")
   sap <- createSap(
-    createStudySap("EUPAS00000000"),
+    createSapStudy("EUPAS00000000"),
     cohorts = createSapCohort("population", "denominator", inclusions = inclusions),
     validation = "none"
   )

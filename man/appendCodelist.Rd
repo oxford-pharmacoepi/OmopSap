@@ -35,7 +35,7 @@ Column types follow the codelist rules described in \code{\link[=createSap]{crea
 library(shinySAP)
 library(omopgenerics)
 
-sap <- createSap(study = createStudySap("EUPAS1000000000"))
+sap <- createSap(study = createSapStudy("EUPAS1000000000"))
 sap
 
 sap <- sap |>

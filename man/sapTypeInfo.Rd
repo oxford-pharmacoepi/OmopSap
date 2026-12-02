@@ -78,6 +78,6 @@ sapTypeInfo("analysis", "incidence")
 
 }
 \seealso{
-\code{\link[=createSapCohort]{createSapCohort()}}, \code{\link[=createCohortInclusion]{createCohortInclusion()}},
+\code{\link[=createSapCohort]{createSapCohort()}}, \code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}},
 \code{\link[=createSapDataSourceModification]{createSapDataSourceModification()}}, \code{\link[=createSapAnalysis]{createSapAnalysis()}}
 }

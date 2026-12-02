@@ -1,6 +1,6 @@
 test_that("minimal SAP files use the study identifier and version", {
   directory <- withr::local_tempdir()
-  sap <- createSap(createStudySap("EUPAS123", version = "1.2.3"))
+  sap <- createSap(createSapStudy("EUPAS123", version = "1.2.3"))
 
   expect_invisible(file <- exportSap(sap, path = directory))
 
@@ -31,7 +31,7 @@ test_that("files preserve codelist types, columns, missing values, and empty tab
     concept_id = 3L, excluded = FALSE, descendants = TRUE, mapped = FALSE
   )
   sap <- createSap(
-    createStudySap("S1"),
+    createSapStudy("S1"),
     codelists = list(
       omopgenerics::newCodelist(list(codes = c(1L, 2L), empty_codes = integer())),
       omopgenerics::newCodelistWithDetails(list(details = details, empty_details = details[0, ])),
@@ -45,7 +45,7 @@ test_that("files preserve codelist types, columns, missing values, and empty tab
 
 test_that("files preserve ordered steps and typed cohort and analysis parameters", {
   sap <- createSap(
-    createStudySap("S1"),
+    createSapStudy("S1"),
     dataSources = c(
       createSapDataSource("First source", "A"), createSapDataSource("Second source", "B")
     ),
@@ -67,8 +67,8 @@ test_that("files preserve ordered steps and typed cohort and analysis parameters
       createSapCohort(
         "cases", "concept", conceptSet = "diabetes",
         inclusions = c(
-          createCohortInclusion("require_age", ageRange = c(18, 65)),
-          createCohortInclusion("require_sex", sex = "Female")
+          createSapCohortInclusion("require_age", ageRange = c(18, 65)),
+          createSapCohortInclusion("require_sex", sex = "Female")
         )
       ),
       createSapCohort("death", "death")
@@ -91,7 +91,7 @@ test_that("files preserve ordered steps and typed cohort and analysis parameters
 
 test_that("UTF-8 text and author vectors survive files", {
   for (authors in list(character(), "Martí Català", c("Martí Català", "Zoë Example"))) {
-    sap <- createSap(createStudySap("S1", title = "Étude", authors = authors))
+    sap <- createSap(createSapStudy("S1", title = "Étude", authors = authors))
 
     imported <- importSap(exportSap(sap, path = withr::local_tempdir()))
     expect_identical(imported$study, sap$study)
@@ -100,7 +100,7 @@ test_that("UTF-8 text and author vectors survive files", {
 
 test_that("export creates missing directories and replaces an existing file", {
   directory <- file.path(withr::local_tempdir(), "new", "nested")
-  sap <- createSap(createStudySap("S1", title = "Original"))
+  sap <- createSap(createSapStudy("S1", title = "Original"))
 
   expect_message(file <- exportSap(sap, path = directory), "Directory does not exist")
   expect_identical(importSap(file)$study, sap$study)
@@ -112,7 +112,7 @@ test_that("export creates missing directories and replaces an existing file", {
 
 test_that("import and export can report incomplete SAP references", {
   sap <- createSap(
-    createStudySap("S1"),
+    createSapStudy("S1"),
     cohorts = createSapCohort("cases", "concept", conceptSet = "diabetes"),
     validation = "none"
   )
@@ -130,7 +130,7 @@ test_that("import and export reject invalid file and directory arguments", {
   directory <- withr::local_tempdir()
   file <- file.path(directory, "invalid.json")
   writeLines("not JSON", file)
-  sap <- createSap(createStudySap("S1"))
+  sap <- createSap(createSapStudy("S1"))
 
   expect_error(importSap(file))
   expect_error(importSap(file.path(directory, "missing.json")), "[Ff]ile.*exist")

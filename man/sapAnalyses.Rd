@@ -177,7 +177,7 @@ cohorts <- c(
   createSapCohort("cases", "death")
 )
 sap <- createSap(
-  createStudySap("EUPAS00000000"), cohorts = cohorts, analyses = incidence
+  createSapStudy("EUPAS00000000"), cohorts = cohorts, analyses = incidence
 )
 sap <- sap |>
   updateAnalysis("incidence", interval = "months") |>

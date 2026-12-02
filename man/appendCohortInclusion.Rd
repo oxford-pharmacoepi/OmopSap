@@ -12,7 +12,7 @@ appendCohortInclusion(sap, cohortName, inclusions, validation = "none")
 \item{cohortName}{Name of an existing cohort in the SAP.}
 
 \item{inclusions}{An \code{omop_sap_cohort_inclusion} collection created with
-\code{\link[=createCohortInclusion]{createCohortInclusion()}} or \code{\link[=newCohortInclusion]{newCohortInclusion()}}.}
+\code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}} or \code{\link[=newSapCohortInclusion]{newSapCohortInclusion()}}.}
 
 \item{validation}{Reference checking and reporting: \code{"none"} skips reference
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
@@ -22,9 +22,9 @@ checks, \code{"silent"} checks without output, \code{"message"} displays the res
 The updated \code{omop_sap} object.
 }
 \description{
-Add criteria created with \code{\link[=createCohortInclusion]{createCohortInclusion()}} or
-\code{\link[=newCohortInclusion]{newCohortInclusion()}} after the cohort's existing criteria. See
-\code{\link[=createCohortInclusion]{createCohortInclusion()}} for available types and their arguments.
+Add criteria created with \code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}} or
+\code{\link[=newSapCohortInclusion]{newSapCohortInclusion()}} after the cohort's existing criteria. See
+\code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}} for available types and their arguments.
 }
 \details{
 Criteria are appended in their supplied order. Repeated criteria are retained.
@@ -34,11 +34,11 @@ Appending an empty collection leaves the SAP unchanged.
 library(shinySAP)
 
 sap <- createSap(
-  study = createStudySap("EUPAS1000000000"),
+  study = createSapStudy("EUPAS1000000000"),
   cohorts = createSapCohort("deaths", "death")
 )
 sap <- sap |>
-  appendCohortInclusion("deaths", createCohortInclusion(
+  appendCohortInclusion("deaths", createSapCohortInclusion(
     "require_age", ageRange = c(18, Inf)
   ))
 sap$cohorts$deaths$inclusions

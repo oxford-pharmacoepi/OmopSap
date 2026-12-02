@@ -28,7 +28,7 @@
 #'   supply all parameters required by the new type. Updates can also change
 #'   `dataSourceName`, which is retained when changing type unless supplied.
 #' @inheritParams sapSchemaVersionDoc
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @details
 #' Analysis parameters and their defaults are defined in `analysis.csv`.
@@ -62,7 +62,7 @@
 #'   createSapCohort("cases", "death")
 #' )
 #' sap <- createSap(
-#'   createStudySap("EUPAS00000000"), cohorts = cohorts, analyses = incidence
+#'   createSapStudy("EUPAS00000000"), cohorts = cohorts, analyses = incidence
 #' )
 #' sap <- sap |>
 #'   updateAnalysis("incidence", interval = "months") |>

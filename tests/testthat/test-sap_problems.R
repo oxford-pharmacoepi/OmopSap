@@ -1,6 +1,6 @@
 test_that("a complete SAP has no missing references", {
   sap <- createSap(
-    createStudySap("S1"),
+    createSapStudy("S1"),
     dataSources = createSapDataSource("Example source", "EX"),
     dataSourceModifications = createSapDataSourceModification(
       "trim_observation_period", "EX", dateRange = as.Date(c(NA, NA))
@@ -27,7 +27,7 @@ test_that("a complete SAP has no missing references", {
 
 test_that("missing sources, codelists and cohorts are reported together", {
   sap <- createSap(
-    createStudySap("S1"),
+    createSapStudy("S1"),
     dataSourceModifications = createSapDataSourceModification(
       "trim_observation_period", "missing_source", dateRange = as.Date(c(NA, NA))
     ),
@@ -54,7 +54,7 @@ test_that("missing sources, codelists and cohorts are reported together", {
 
 test_that("reference checking honours every reporting mode", {
   sap <- createSap(
-    createStudySap("S1"),
+    createSapStudy("S1"),
     cohorts = createSapCohort("cases", "concept", conceptSet = "diabetes"),
     validation = "none"
   )
@@ -66,13 +66,10 @@ test_that("reference checking honours every reporting mode", {
   expect_message(checkSap(sap), "Cohort cases.*undefined codelist.*diabetes")
   expect_warning(checkSap(sap, validation = "warning"), "undefined codelist.*diabetes")
   expect_error(checkSap(sap, validation = "error"), "undefined codelist.*diabetes")
-  expect_identical(validateSap(sap, validation = "silent"), sap)
-  expect_message(validated <- validateSap(sap), "undefined codelist.*diabetes")
-  expect_identical(validated, sap)
 })
 
 test_that("constructors report references and editing checks are optional", {
-  study <- createStudySap("S1")
+  study <- createSapStudy("S1")
   cohorts <- createSapCohort("cases", "concept", conceptSet = "diabetes")
   expect_message(sap <- createSap(study, cohorts = cohorts), "undefined codelist.*diabetes")
   expect_message(newSap(unclass(sap)), "undefined codelist.*diabetes")
@@ -87,10 +84,9 @@ test_that("constructors report references and editing checks are optional", {
 })
 
 test_that("reference checks reject invalid public inputs", {
-  sap <- createSap(createStudySap("S1"), validation = "none")
+  sap <- createSap(createSapStudy("S1"), validation = "none")
 
   expect_error(checkSap(list()), "omop_sap")
-  expect_error(validateSap(list()), "omop_sap")
   expect_error(checkSap(sap, validation = "unknown"), "validation")
   expect_error(createSap(sap$study, validation = TRUE), "validation")
 })

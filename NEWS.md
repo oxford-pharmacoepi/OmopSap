@@ -1,5 +1,9 @@
 # Development version
 
+* Standardize constructor names as `newSapStudy()`, `createSapStudy()`,
+  `newSapCohortInclusion()`, and `createSapCohortInclusion()`. Rename the app
+  launcher to `runSapApp()`. `checkSap()` is the public reference checker;
+  `validateSap()` is now internal.
 * Add named SAP cohorts with four base types and ordered inclusion criteria.
   Cohort and inclusion parameters are declared in CSV files. Constructors and
   import defer codelist and target-cohort reference checks to the later pipeline.

@@ -264,7 +264,7 @@ validateDatetime <- function(x, nm, call) {
   return(x)
 }
 validateStudy <- function(x, nm, call, version) {
-  newStudySap(x, sapSchemaVersion = version)
+  newSapStudy(x, sapSchemaVersion = version)
 }
 validateDataSources <- function(x, nm, call, version) {
   newSapDataSource(x, sapSchemaVersion = version)
@@ -285,7 +285,7 @@ validateCohortInclusions <- function(x, nm, call, version) {
   if (inherits(x, "omop_sap_cohort_inclusion")) {
     return(x)
   }
-  return(newCohortInclusion(x, sapSchemaVersion = version))
+  return(newSapCohortInclusion(x, sapSchemaVersion = version))
 }
 validateCohortType <- function(x, nm, call, version) {
   omopgenerics::assertChoice(x, schemaTypes("cohort", version = version), length = 1, nm = nm, call = call)

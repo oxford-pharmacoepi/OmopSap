@@ -1,7 +1,7 @@
 #' Construct an ordered collection of cohort inclusion criteria
 #'
 #' @description
-#' Construct inclusion criteria from lists. Use [createCohortInclusion()] to
+#' Construct inclusion criteria from lists. Use [createSapCohortInclusion()] to
 #' create a criterion with named arguments and see the parameter tables for
 #' each type. `sapTypeInfo("cohort_inclusion", "require_age")` shows the inputs
 #' for one type; omit the type to list all available inclusion types.
@@ -19,18 +19,18 @@
 #' shifts subsequent positions down by one. An empty list means no criteria.
 #'
 #' @return An `omop_sap_cohort_inclusion` collection.
-#' @seealso [createCohortInclusion()]
+#' @seealso [createSapCohortInclusion()]
 #' @export
 #'
 #' @examples
 #' library(shinySAP)
 #'
-#' inclusions <- newCohortInclusion(list(
+#' inclusions <- newSapCohortInclusion(list(
 #'   inclusion_type = "require_age", age_range = c(18, 65)
 #' ))
 #' inclusions
 #'
-newCohortInclusion <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
+newSapCohortInclusion <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
   sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
   omopgenerics::assertList(x, na = TRUE)
 
@@ -78,25 +78,25 @@ newCohortInclusion <- function(x, sapSchemaVersion = currentSapSchemaVersion()) 
 #' @examples
 #' library(shinySAP)
 #'
-#' age <- createCohortInclusion(
+#' age <- createSapCohortInclusion(
 #'   "require_age", ageRange = c(18, 65)
 #' )
-#' sex <- createCohortInclusion("require_sex", sex = "Female")
+#' sex <- createSapCohortInclusion("require_sex", sex = "Female")
 #' inclusions <- c(age, sex)
 #' inclusions
 #'
-createCohortInclusion <- function(inclusionType, ...) {
+createSapCohortInclusion <- function(inclusionType, ...) {
   parameters <- cohortArguments(list(...))
   x <- c(list(inclusion_type = inclusionType), parameters)
 
-  return(newCohortInclusion(x))
+  return(newSapCohortInclusion(x))
 }
 
 #' Update a cohort inclusion criterion by position
 #'
 #' @description
 #' Change the type or parameters of an existing inclusion criterion. See
-#' [createCohortInclusion()] for parameter tables, or use
+#' [createSapCohortInclusion()] for parameter tables, or use
 #' `sapTypeInfo("cohort_inclusion", "require_age")` to inspect one type.
 #'
 #' @param sap An `omop_sap` object.
@@ -106,7 +106,7 @@ createCohortInclusion <- function(inclusionType, ...) {
 #' @param ... Named fields to change, in camel case or snake case. Unspecified
 #'   fields are retained. When changing `inclusionType`, old parameters are
 #'   discarded and all parameters required by the new type must be supplied.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @return The updated `omop_sap` object.
 #' @seealso [appendCohortInclusion()], [removeCohortInclusion()]
@@ -116,9 +116,9 @@ createCohortInclusion <- function(inclusionType, ...) {
 #' library(shinySAP)
 #'
 #' sap <- createSap(
-#'   study = createStudySap("EUPAS1000000000"),
+#'   study = createSapStudy("EUPAS1000000000"),
 #'   cohorts = createSapCohort("deaths", "death", inclusions =
-#'     createCohortInclusion("require_sex", sex = "Female"))
+#'     createSapCohortInclusion("require_sex", sex = "Female"))
 #' )
 #' sap <- sap |>
 #'   updateCohortInclusion("deaths", 1, sex = "Male")
@@ -152,15 +152,15 @@ updateCohortInclusion <- function(sap, cohortName, inclusionId, ..., validation 
 #' Append inclusion criteria to a cohort
 #'
 #' @description
-#' Add criteria created with [createCohortInclusion()] or
-#' [newCohortInclusion()] after the cohort's existing criteria. See
-#' [createCohortInclusion()] for available types and their arguments.
+#' Add criteria created with [createSapCohortInclusion()] or
+#' [newSapCohortInclusion()] after the cohort's existing criteria. See
+#' [createSapCohortInclusion()] for available types and their arguments.
 #'
 #' @param sap An `omop_sap` object.
 #' @param cohortName Name of an existing cohort in the SAP.
 #' @param inclusions An `omop_sap_cohort_inclusion` collection created with
-#'   [createCohortInclusion()] or [newCohortInclusion()].
-#' @inheritParams validateSap
+#'   [createSapCohortInclusion()] or [newSapCohortInclusion()].
+#' @inheritParams checkSap
 #'
 #' @details
 #' Criteria are appended in their supplied order. Repeated criteria are retained.
@@ -174,11 +174,11 @@ updateCohortInclusion <- function(sap, cohortName, inclusionId, ..., validation 
 #' library(shinySAP)
 #'
 #' sap <- createSap(
-#'   study = createStudySap("EUPAS1000000000"),
+#'   study = createSapStudy("EUPAS1000000000"),
 #'   cohorts = createSapCohort("deaths", "death")
 #' )
 #' sap <- sap |>
-#'   appendCohortInclusion("deaths", createCohortInclusion(
+#'   appendCohortInclusion("deaths", createSapCohortInclusion(
 #'     "require_age", ageRange = c(18, Inf)
 #'   ))
 #' sap$cohorts$deaths$inclusions
@@ -188,7 +188,7 @@ appendCohortInclusion <- function(sap, cohortName, inclusions, validation = "non
   if (!inherits(inclusions, "omop_sap_cohort_inclusion")) {
     cli::cli_abort(c(
       x = "{.arg inclusions} must be an {.cls omop_sap_cohort_inclusion} collection.",
-      i = "Use {.fun createCohortInclusion} to create inclusion criteria."
+      i = "Use {.fun createSapCohortInclusion} to create inclusion criteria."
     ))
   }
   if (length(inclusions) == 0) {
@@ -204,7 +204,7 @@ appendCohortInclusion <- function(sap, cohortName, inclusions, validation = "non
 #' Remove cohort inclusion criteria by position
 #'
 #' @description
-#' Remove one or more criteria from a cohort. See [createCohortInclusion()] for
+#' Remove one or more criteria from a cohort. See [createSapCohortInclusion()] for
 #' the inclusion types and arguments used to create replacement criteria.
 #'
 #' @param sap An `omop_sap` object.
@@ -212,7 +212,7 @@ appendCohortInclusion <- function(sap, cohortName, inclusions, validation = "non
 #' @param inclusionId One or more positive whole-number positions to remove.
 #'   Positions refer to the original collection; duplicates are removed once.
 #'   Unknown positions are reported and skipped.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @details
 #' Remaining criteria keep their order and are numbered consecutively from one.
@@ -226,9 +226,9 @@ appendCohortInclusion <- function(sap, cohortName, inclusions, validation = "non
 #' library(shinySAP)
 #'
 #' sap <- createSap(
-#'   study = createStudySap("EUPAS1000000000"),
+#'   study = createSapStudy("EUPAS1000000000"),
 #'   cohorts = createSapCohort("deaths", "death", inclusions =
-#'     createCohortInclusion("require_sex", sex = "Female"))
+#'     createSapCohortInclusion("require_sex", sex = "Female"))
 #' )
 #' sap <- sap |>
 #'   removeCohortInclusion("deaths", 1)
@@ -313,7 +313,7 @@ print.omop_sap_cohort_inclusion <- function(x, ...) {
     unname() |>
     purrr::map(unclass) |>
     purrr::list_flatten(name_repair = "minimal") |>
-    newCohortInclusion()
+    newSapCohortInclusion()
 
   return(inclusions)
 }
@@ -323,7 +323,7 @@ print.omop_sap_cohort_inclusion <- function(x, ...) {
   size <- length(x) + as.integer(!is.null(value))
   validateInclusionPositions(i, size, nm = "i")
   if (!is.null(value)) {
-    value <- newCohortInclusion(value)
+    value <- newSapCohortInclusion(value)
     if (length(value) != 1L) {
       cli::cli_abort("Only one inclusion criterion can be assigned at a time.")
     }

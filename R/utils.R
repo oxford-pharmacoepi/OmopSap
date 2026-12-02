@@ -38,7 +38,7 @@ supportedSapSchemaVersions <- function() {
 #'
 #' @inheritParams sapDoc
 #' @inheritParams sapSchemaVersionDoc
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @returns The original `omop_sap` object when its version already matches.
 #'   Migrations between different schema versions are not yet implemented.

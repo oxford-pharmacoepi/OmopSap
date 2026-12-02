@@ -106,7 +106,7 @@ sources <- c(source1, source2)
 sources
 
 sap <- createSap(
-  study = createStudySap(studyId = "EUPAS1000000000"),
+  study = createSapStudy(studyId = "EUPAS1000000000"),
   dataSources = sources
 )
 sap

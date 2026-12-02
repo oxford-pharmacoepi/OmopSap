@@ -5,13 +5,13 @@
 #'   and `description`. All five fields must be present and cannot contain
 #'   `NULL` or `NA`. `study_id` and `version` must be single strings; `authors`
 #'   may be an empty character vector. Character vectors supplied for `title`
-#'   or `description` are collapsed with newlines, as in [createStudySap()].
+#'   or `description` are collapsed with newlines, as in [createSapStudy()].
 #' @inheritParams sapSchemaVersionDoc
 #'
 #' @return An object of class `omop_sap_study`.
 #' @export
 #'
-newStudySap <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
+newSapStudy <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
   # input validation
   sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
   x <- validateInput(x, "omop_sap_study", version = sapSchemaVersion)
@@ -49,10 +49,10 @@ newStudySap <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
 #' @examples
 #' library(shinySAP)
 #'
-#' study <- createStudySap("EUPAS00000000000")
+#' study <- createSapStudy("EUPAS00000000000")
 #' study
 #'
-#' study <- createStudySap(
+#' study <- createSapStudy(
 #'   studyId = "EUPAS00000000000",
 #'   title = "Effectiveness of drug A",
 #'   authors = c("Martí Català", "Shihao Shenzhang", "Niko Moller-Grell"),
@@ -63,7 +63,7 @@ newStudySap <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
 #'
 #' print(study, description = FALSE)
 #'
-createStudySap <- function(studyId,
+createSapStudy <- function(studyId,
                            title = "",
                            authors = character(),
                            version = "1.0.0",
@@ -75,7 +75,7 @@ createStudySap <- function(studyId,
     version = version,
     description = description
   ) |>
-    newStudySap()
+    newSapStudy()
 }
 
 #' @export
@@ -136,10 +136,10 @@ cli_title <- function(title) {
 #' @param field One of the study fields (`study_id`, `title`, `authors`, `version`,
 #' and `description`).
 #' @param value The value to assign, validated using the same rules as
-#'   [newStudySap()]. Character vectors for `title` and `description` are
+#'   [newSapStudy()]. Character vectors for `title` and `description` are
 #'   collapsed with newlines. Reset these fields with `""`, or clear authors
 #'   with `character()`. Values cannot contain `NULL` or `NA`.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @return The updated `omop_sap` object. The input object is unchanged.
 #' @export
@@ -148,7 +148,7 @@ cli_title <- function(title) {
 #' library(shinySAP)
 #'
 #' # create study metadata
-#' study <- createStudySap(studyId = "EUPAS00000000")
+#' study <- createSapStudy(studyId = "EUPAS00000000")
 #' study
 #'
 #' # nearly empty SAP
@@ -167,7 +167,7 @@ updateStudy <- function(sap, field, value, validation = "none") {
 
   # update study metadata
   study <- sap$study |>
-    newStudySap(sapSchemaVersion = version) |>
+    newSapStudy(sapSchemaVersion = version) |>
     unclass()
   study[field] <- list(validateObject(value, "omop_sap_study", field, version = version))
   sap$study <- study

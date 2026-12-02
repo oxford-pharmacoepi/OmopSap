@@ -14,7 +14,7 @@ filterModification <- function(dataSourceName = character()) {
 
 modificationSap <- function() {
   createSap(
-    study = createStudySap("S1"),
+    study = createSapStudy("S1"),
     dataSources = c(
       createSapDataSource("Data source A", "A"),
       createSapDataSource("Data source B", "B")

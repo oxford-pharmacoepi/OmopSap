@@ -49,7 +49,7 @@ test_that("analysis collections combine, print and edit by unique name", {
 
 test_that("analysis CRUD preserves shared inputs when the type changes", {
   sap <- createSap(
-    createStudySap("EUPAS00000000"),
+    createSapStudy("EUPAS00000000"),
     dataSources = createSapDataSource("Example data", "ED"),
     cohorts = createSapCohort("population", "denominator"),
     analyses = createSapAnalysis("rate", "incidence", dataSourceName = "ED", denominatorCohortName = "population"),

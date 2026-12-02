@@ -7,7 +7,10 @@ validationOptions <- c("none", "silent", "message", "warning", "error")
 #' SAP. Component constructors validate individual inputs; this function checks
 #' the references between those components after they have been assembled.
 #'
-#' @inheritParams validateSap
+#' @param sap An `omop_sap` object.
+#' @param validation Reference checking and reporting: `"none"` skips reference
+#'   checks, `"silent"` checks without output, `"message"` displays the results,
+#'   `"warning"` warns about problems, and `"error"` stops if problems are found.
 #'
 #' @details
 #' References are identified by their input types in the component CSV files.
@@ -27,7 +30,7 @@ validationOptions <- c("none", "silent", "message", "warning", "error")
 #' library(shinySAP)
 #'
 #' sap <- createSap(
-#'   study = createStudySap("EUPAS00000000"),
+#'   study = createSapStudy("EUPAS00000000"),
 #'   cohorts = createSapCohort("cases", "concept", conceptSet = "diabetes"),
 #'   validation = "none"
 #' )
@@ -56,27 +59,7 @@ checkSap <- function(sap,
   invisible(problems)
 }
 
-#' Validate references and return a SAP
-#'
-#' Check references using [checkSap()] and return the SAP for use in a pipeline.
-#' Component constructors and editing functions always validate fields and
-#' values; `validation` controls the additional reference checks.
-#'
-#' @param sap An `omop_sap` object.
-#' @param validation Reference checking and reporting: `"none"` skips reference
-#'   checks, `"silent"` checks without output, `"message"` displays the results,
-#'   `"warning"` warns about problems, and `"error"` stops if problems are found.
-#'
-#' @return The supplied `omop_sap` object.
-#' @seealso [checkSap()]
-#' @export
-#'
-#' @examples
-#' library(shinySAP)
-#'
-#' sap <- createSap(createStudySap("EUPAS00000000"))
-#' sap <- sap |> validateSap()
-#'
+# Check references and return the SAP for constructors and editing functions.
 validateSap <- function(sap, validation = "message") {
   checkSap(sap, validation = validation)
   return(sap)

@@ -36,7 +36,7 @@ skipped.
 library(shinySAP)
 
 sap <- createSap(
-  study = createStudySap("EUPAS00000000"),
+  study = createSapStudy("EUPAS00000000"),
   cohorts = createSapCohort("cases", "concept", conceptSet = "diabetes"),
   validation = "none"
 )

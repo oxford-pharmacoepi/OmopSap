@@ -23,7 +23,7 @@ checks, \code{"silent"} checks without output, \code{"message"} displays the res
 The updated \code{omop_sap} object.
 }
 \description{
-Remove one or more criteria from a cohort. See \code{\link[=createCohortInclusion]{createCohortInclusion()}} for
+Remove one or more criteria from a cohort. See \code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}} for
 the inclusion types and arguments used to create replacement criteria.
 }
 \details{
@@ -34,9 +34,9 @@ Removing every criterion leaves an empty inclusion collection.
 library(shinySAP)
 
 sap <- createSap(
-  study = createStudySap("EUPAS1000000000"),
+  study = createSapStudy("EUPAS1000000000"),
   cohorts = createSapCohort("deaths", "death", inclusions =
-    createCohortInclusion("require_sex", sex = "Female"))
+    createSapCohortInclusion("require_sex", sex = "Female"))
 )
 sap <- sap |>
   removeCohortInclusion("deaths", 1)

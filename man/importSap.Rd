@@ -25,7 +25,7 @@ library(shinySAP)
 library(omopgenerics)
 
 sap <- createSap(
-  study = createStudySap("EUPAS00000000"),
+  study = createSapStudy("EUPAS00000000"),
   codelists = newCodelist(list(acetaminophen = c(1125315L, 1127078L)))
 )
 

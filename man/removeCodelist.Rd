@@ -32,7 +32,7 @@ library(shinySAP)
 library(omopgenerics)
 
 sap <- createSap(
-  study = createStudySap("EUPAS1000000000"),
+  study = createSapStudy("EUPAS1000000000"),
   codelists = newCodelist(list(first = 1L, second = 2L))
 )
 sap

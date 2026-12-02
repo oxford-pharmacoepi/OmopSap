@@ -32,7 +32,7 @@ Appending an empty collection leaves the SAP unchanged.
 \examples{
 library(shinySAP)
 
-sap <- createSap(study = createStudySap("EUPAS1000000000"))
+sap <- createSap(study = createSapStudy("EUPAS1000000000"))
 sap
 
 sap <- sap |>

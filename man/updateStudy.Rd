@@ -13,7 +13,7 @@ updateStudy(sap, field, value, validation = "none")
 and \code{description}).}
 
 \item{value}{The value to assign, validated using the same rules as
-\code{\link[=newStudySap]{newStudySap()}}. Character vectors for \code{title} and \code{description} are
+\code{\link[=newSapStudy]{newSapStudy()}}. Character vectors for \code{title} and \code{description} are
 collapsed with newlines. Reset these fields with \code{""}, or clear authors
 with \code{character()}. Values cannot contain \code{NULL} or \code{NA}.}
 
@@ -31,7 +31,7 @@ Update the study metadata of a SAP
 library(shinySAP)
 
 # create study metadata
-study <- createStudySap(studyId = "EUPAS00000000")
+study <- createSapStudy(studyId = "EUPAS00000000")
 study
 
 # nearly empty SAP

@@ -1,10 +1,10 @@
 test_that("inclusion constructors apply defaults and preserve supplied order", {
-  age <- createCohortInclusion("require_age", ageRange = c(18, 65))
+  age <- createSapCohortInclusion("require_age", ageRange = c(18, 65))
   expect_s3_class(age, "omop_sap_cohort_inclusion")
   expect_identical(age[[1]]$index_date, "cohort_start_date")
   expect_false(age[[1]]$at_first)
 
-  sex <- createCohortInclusion("require_sex", sex = "Female")
+  sex <- createSapCohortInclusion("require_sex", sex = "Female")
   inclusions <- c(age, sex, age)
   expect_identical(purrr::map_chr(inclusions, "inclusion_type"), c("require_age", "require_sex", "require_age"))
   expect_null(names(inclusions))
@@ -14,20 +14,20 @@ test_that("inclusion constructors apply defaults and preserve supplied order", {
     list(inclusionType = "require_age", ageRange = c(18, 65)),
     list(inclusion_type = "require_sex", sex = "Female")
   )
-  expect_identical(newCohortInclusion(raw), c(age, sex))
+  expect_identical(newSapCohortInclusion(raw), c(age, sex))
 })
 
 test_that("inclusion CRUD uses positions and retains the remaining order", {
   sap <- createSap(
-    createStudySap("EUPAS00000000"),
+    createSapStudy("EUPAS00000000"),
     cohorts = createSapCohort("population", "denominator", inclusions =
-      createCohortInclusion("require_age", ageRange = c(18, Inf))),
+      createSapCohortInclusion("require_age", ageRange = c(18, Inf))),
     validation = "none"
   )
-  sex <- createCohortInclusion("require_sex", sex = "Female")
+  sex <- createSapCohortInclusion("require_sex", sex = "Female")
   sap <- sap |>
     appendCohortInclusion("population", sex) |>
-    appendCohortInclusion("population", createCohortInclusion("require_age", ageRange = c(18, 65))) |>
+    appendCohortInclusion("population", createSapCohortInclusion("require_age", ageRange = c(18, 65))) |>
     updateCohortInclusion("population", 1, atFirst = TRUE)
   expect_true(sap$cohorts$population$inclusions[[1]]$at_first)
   expect_identical(sap$cohorts$population$inclusions[[2]]$sex, "Female")
@@ -43,10 +43,10 @@ test_that("inclusion CRUD uses positions and retains the remaining order", {
 })
 
 test_that("inclusion collections replace and remove individual positions", {
-  age <- createCohortInclusion("require_age", ageRange = c(18, Inf))
-  sex <- createCohortInclusion("require_sex", sex = "Female")
+  age <- createSapCohortInclusion("require_age", ageRange = c(18, Inf))
+  sex <- createSapCohortInclusion("require_sex", sex = "Female")
   inclusions <- c(age, sex)
-  inclusions[[1]] <- createCohortInclusion("require_age", ageRange = c(18, 65), atFirst = TRUE)
+  inclusions[[1]] <- createSapCohortInclusion("require_age", ageRange = c(18, 65), atFirst = TRUE)
   expect_identical(inclusions[[1]]$age_range, c(18, 65))
   expect_true(inclusions[[1]]$at_first)
   inclusions[[1]] <- NULL
@@ -54,13 +54,13 @@ test_that("inclusion collections replace and remove individual positions", {
 })
 
 test_that("inclusion functions validate required arguments and existing positions", {
-  expect_error(createCohortInclusion("require_age"), "ageRange")
-  expect_error(createCohortInclusion("require_age", ageRange = c(65, 18)), "age_range")
-  expect_error(createCohortInclusion("require_sex", sex = "Both"), "sex")
+  expect_error(createSapCohortInclusion("require_age"), "ageRange")
+  expect_error(createSapCohortInclusion("require_age", ageRange = c(65, 18)), "age_range")
+  expect_error(createSapCohortInclusion("require_sex", sex = "Both"), "sex")
   sap <- createSap(
-    createStudySap("EUPAS00000000"),
+    createSapStudy("EUPAS00000000"),
     cohorts = createSapCohort("population", "denominator", inclusions =
-      createCohortInclusion("require_sex", sex = "Female")),
+      createSapCohortInclusion("require_sex", sex = "Female")),
     validation = "none"
   )
   expect_error(updateCohortInclusion(sap, "population", 2, sex = "Male"), "existing inclusion position")

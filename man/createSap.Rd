@@ -51,7 +51,7 @@ library(shinySAP)
 library(omopgenerics)
 
 # create study metadata
-study <- createStudySap(studyId = "EUPAS00000000")
+study <- createSapStudy(studyId = "EUPAS00000000")
 study
 
 # create data source

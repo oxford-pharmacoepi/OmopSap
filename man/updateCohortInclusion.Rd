@@ -27,16 +27,16 @@ The updated \code{omop_sap} object.
 }
 \description{
 Change the type or parameters of an existing inclusion criterion. See
-\code{\link[=createCohortInclusion]{createCohortInclusion()}} for parameter tables, or use
+\code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}} for parameter tables, or use
 \code{sapTypeInfo("cohort_inclusion", "require_age")} to inspect one type.
 }
 \examples{
 library(shinySAP)
 
 sap <- createSap(
-  study = createStudySap("EUPAS1000000000"),
+  study = createSapStudy("EUPAS1000000000"),
   cohorts = createSapCohort("deaths", "death", inclusions =
-    createCohortInclusion("require_sex", sex = "Female"))
+    createSapCohortInclusion("require_sex", sex = "Female"))
 )
 sap <- sap |>
   updateCohortInclusion("deaths", 1, sex = "Male")

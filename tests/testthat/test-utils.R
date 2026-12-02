@@ -1,6 +1,6 @@
 test_that("schema version accessors agree with a newly created SAP", {
   versions <- supportedSapSchemaVersions()
-  sap <- createSap(createStudySap("S1"), validation = "none")
+  sap <- createSap(createSapStudy("S1"), validation = "none")
 
   expect_type(versions, "character")
   expect_true(currentSapSchemaVersion() %in% versions)
@@ -8,7 +8,7 @@ test_that("schema version accessors agree with a newly created SAP", {
 })
 
 test_that("selecting the current schema preserves the SAP", {
-  sap <- createSap(createStudySap("S1"), validation = "none")
+  sap <- createSap(createSapStudy("S1"), validation = "none")
 
   expect_identical(changeSapSchemaVersion(sap, currentSapSchemaVersion()), sap)
   expect_error(changeSapSchemaVersion(sap, "unsupported"), "sapSchemaVersion")

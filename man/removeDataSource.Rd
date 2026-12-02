@@ -30,7 +30,7 @@ all sources leaves an empty \code{omop_sap_data_source} collection.
 library(shinySAP)
 
 sap <- createSap(
-  study = createStudySap("EUPAS1000000000"),
+  study = createSapStudy("EUPAS1000000000"),
   dataSources = c(
     createSapDataSource("Example data source", "EDS"),
     createSapDataSource("Another data source", "ADS")

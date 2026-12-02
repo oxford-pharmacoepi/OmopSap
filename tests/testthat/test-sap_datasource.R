@@ -11,7 +11,7 @@ sourceDescription <- function(acronym) {
 
 sapWithDataSources <- function() {
   createSap(
-    study = createStudySap("S1"),
+    study = createSapStudy("S1"),
     dataSources = c(
       createSapDataSource("Data source B", "B", geography = "England"),
       createSapDataSource("Data source D", "D", geography = "Wales")

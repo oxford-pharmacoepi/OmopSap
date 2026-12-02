@@ -155,7 +155,7 @@ newSapDataSource <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
 #' sources
 #'
 #' sap <- createSap(
-#'   study = createStudySap(studyId = "EUPAS1000000000"),
+#'   study = createSapStudy(studyId = "EUPAS1000000000"),
 #'   dataSources = sources
 #' )
 #' sap
@@ -223,7 +223,7 @@ createSapDataSource <- function(dataSourceName,
 #'   the name, acronym, and website URLs must be single strings. Optional fields can be cleared
 #'   with `NULL` or `NA_character_`; the name and acronym must remain non-empty
 #'   and non-missing.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @details
 #' Updating `dataSourceAcronym` also renames the entry in `sap$data_sources`.
@@ -237,7 +237,7 @@ createSapDataSource <- function(dataSourceName,
 #' library(shinySAP)
 #'
 #' sap <- createSap(
-#'   study = createStudySap("EUPAS1000000000"),
+#'   study = createSapStudy("EUPAS1000000000"),
 #'   dataSources = createSapDataSource("Example data source", "EDS")
 #' )
 #' sap
@@ -284,7 +284,7 @@ updateDataSource <- function(sap,
 #' @param dataSources An `omop_sap_data_source` collection created with
 #'   [createSapDataSource()] or [newSapDataSource()]. It may contain one or more
 #'   data sources, or be empty.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @details
 #' Existing and appended sources are validated and sorted by acronym.
@@ -297,7 +297,7 @@ updateDataSource <- function(sap,
 #' @examples
 #' library(shinySAP)
 #'
-#' sap <- createSap(study = createStudySap("EUPAS1000000000"))
+#' sap <- createSap(study = createSapStudy("EUPAS1000000000"))
 #' sap
 #'
 #' sap <- sap |>
@@ -335,7 +335,7 @@ appendDataSource <- function(sap,
 #' @param sap An `omop_sap` object.
 #' @param dataSourceName Non-empty character vector of data source acronyms to
 #'   remove, as listed in `names(sap$data_sources)`.
-#' @inheritParams validateSap
+#' @inheritParams checkSap
 #'
 #' @details
 #' Unknown acronyms produce an informational message and are skipped. Removing
@@ -349,7 +349,7 @@ appendDataSource <- function(sap,
 #' library(shinySAP)
 #'
 #' sap <- createSap(
-#'   study = createStudySap("EUPAS1000000000"),
+#'   study = createSapStudy("EUPAS1000000000"),
 #'   dataSources = c(
 #'     createSapDataSource("Example data source", "EDS"),
 #'     createSapDataSource("Another data source", "ADS")
