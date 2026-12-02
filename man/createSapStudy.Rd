@@ -39,7 +39,7 @@ use \code{""}; to clear the authors, use \code{character()}. Empty fields are di
 as a dash when printed.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 study <- createSapStudy("EUPAS00000000000")
 study

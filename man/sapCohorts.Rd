@@ -126,7 +126,7 @@ No additional parameters.
 }
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 # create a denominator using the default parameters
 createSapCohort("all_people", "denominator")

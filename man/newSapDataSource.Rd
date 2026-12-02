@@ -25,7 +25,7 @@ This is a low level constructor, please use \code{\link[=createSapDataSource]{cr
 user friendly \code{omop_sap_data_source} constructor.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 source <- newSapDataSource(list(
   administrative_details = list(

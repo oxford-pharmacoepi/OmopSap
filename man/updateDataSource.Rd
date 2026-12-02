@@ -49,7 +49,7 @@ Updating \code{dataSourceAcronym} also renames the entry in \code{sap$data_sourc
 The collection is sorted by acronym, and duplicate acronyms are rejected.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 sap <- createSap(
   study = createSapStudy("EUPAS1000000000"),

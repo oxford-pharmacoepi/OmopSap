@@ -63,7 +63,7 @@ construction. Names identifying data sources, codelists, cohorts, and
 analyses are retained.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 library(omopgenerics)
 
 # create study metadata

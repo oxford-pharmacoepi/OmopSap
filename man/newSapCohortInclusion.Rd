@@ -31,7 +31,7 @@ are their positions: \code{x[[1]]} is the first criterion. Removing a criterion
 shifts subsequent positions down by one. An empty list means no criteria.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 inclusions <- newSapCohortInclusion(list(
   inclusion_type = "require_age", age_range = c(18, 65)

@@ -36,7 +36,7 @@ Criteria are appended in their supplied order. Repeated criteria are retained.
 Appending an empty collection leaves the SAP unchanged.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 sap <- createSap(
   study = createSapStudy("EUPAS1000000000"),

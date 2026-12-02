@@ -35,7 +35,7 @@ COHORT_DISPLAY_ONLY_IDS <- "cohort_set_preview"
 #
 # age_group and time_at_risk are lists of numeric pairs, list(c(0, 17), c(18, 30)),
 # so they share a parser. An open upper bound is Inf in R (and null in the file;
-# shinySAP's JSON layer handles that).
+# OmopSap's JSON layer handles that).
 
 # "0, 30" / "0-30" / "18-64" / "0, Inf" / "65+"  ->  c(lo, hi), hi = Inf if open.
 parse_bounds <- function(s) {
@@ -115,7 +115,7 @@ cohort_to_prefill <- function(ch) {
 
 # The label the schema gives a type id.
 cohort_type_label <- function(type) {
-  types <- shinySAP::sapSchemaTypes("cohort")
+  types <- OmopSap::sapSchemaTypes("cohort")
   hit <- names(types)[match(as.character(type %||% ""), types)]
   if (is.na(hit)) as.character(type %||% "") else hit
 }
@@ -128,7 +128,7 @@ cohort_type_label <- function(type) {
 grouped_cohort_choices <- function(index) {
   index <- index %||% list()
   if (!length(index)) return(list())
-  types <- shinySAP::sapSchemaTypes("cohort")
+  types <- OmopSap::sapSchemaTypes("cohort")
   label_of <- function(id) {
     nm <- trimws(as.character(index[[id]]$name %||% ""))
     if (nzchar(nm)) nm else id

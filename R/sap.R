@@ -67,7 +67,7 @@ constructSap <- function(x,
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #' library(omopgenerics)
 #'
 #' # create study metadata

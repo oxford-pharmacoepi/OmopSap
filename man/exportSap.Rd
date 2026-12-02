@@ -29,7 +29,7 @@ An existing file with the same name is replaced.
 Export a SAP to a JSON file
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 library(omopgenerics)
 
 sap <- createSap(

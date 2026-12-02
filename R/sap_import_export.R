@@ -15,7 +15,7 @@
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #' library(omopgenerics)
 #'
 #' sap <- createSap(
@@ -63,7 +63,7 @@ importSap <- function(file, validation = "message") {
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #' library(omopgenerics)
 #'
 #' sap <- createSap(

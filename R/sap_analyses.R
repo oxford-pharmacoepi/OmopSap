@@ -47,7 +47,7 @@
 #' @name sapAnalyses
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' incidence <- createSapAnalysis(
 #'   analysisName = "incidence",

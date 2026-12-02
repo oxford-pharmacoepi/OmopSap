@@ -26,7 +26,7 @@
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' modification <- newSapDataSourceModification(list(
 #'   data_source_modification_type = "trim_observation_period",
@@ -83,7 +83,7 @@ newSapDataSourceModification <- function(x) {
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' trim <- createSapDataSourceModification(
 #'   "trim_observation_period", dateRange = c("2010-01-01", "2020-12-31")
@@ -133,7 +133,7 @@ createSapDataSourceModification <- function(modificationType,
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' sap <- createSap(
 #'   study = createSapStudy("EUPAS1000000000"),
@@ -190,7 +190,7 @@ updateDataSourceModification <- function(sap, modificationId, ..., validation = 
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' sap <- createSap(study = createSapStudy("EUPAS1000000000"))
 #' sap
@@ -239,7 +239,7 @@ appendDataSourceModification <- function(sap, dataSourceModifications, validatio
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' sap <- createSap(
 #'   study = createSapStudy("EUPAS1000000000"),

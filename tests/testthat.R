@@ -1,4 +1,4 @@
+library(OmopSap)
 library(testthat)
-library(shinySAP)
 
-test_check("shinySAP")
+test_check("OmopSap")

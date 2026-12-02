@@ -14,7 +14,7 @@ schema version.
 This is the latest supported and recommended SAP schema version.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 currentSapSchemaVersion()
 

@@ -22,7 +22,7 @@
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #' library(omopgenerics)
 #'
 #' sap <- createSap(
@@ -77,7 +77,7 @@ updateCodelist <- function(sap,
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #' library(omopgenerics)
 #'
 #' sap <- createSap(study = createSapStudy("EUPAS1000000000"))
@@ -127,7 +127,7 @@ appendCodelist <- function(sap,
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #' library(omopgenerics)
 #'
 #' sap <- createSap(

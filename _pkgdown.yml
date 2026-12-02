@@ -25,7 +25,7 @@ articles:
       - analyses
   - title: Developers
     contents:
-      - developing-shinysap
+      - developing-omopsap
 
 reference:
   - title: Create, check, and share a SAP

@@ -84,7 +84,7 @@ default to \code{NULL} and are stored as \code{NA_character_}; they may also be 
 as \code{NA_character_}.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 source1 <- createSapDataSource(
   dataSourceName = "Example data source",

@@ -10,13 +10,18 @@ vignette: >
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, error = FALSE)
 options(width = 80)
-library(shinySAP)
 
 argumentTable <- function(type) {
   sapTypeInfo("analysis", type) |>
     dplyr::mutate(default = dplyr::coalesce(.data$default, "Required")) |>
     knitr::kable(col.names = c("Argument", "Input type", "Default", "Description"))
 }
+```
+
+```{r libraries}
+library(OmopSap)
+library(omopgenerics)
+
 ```
 
 An analysis has a unique name, an analysis type, a selection of data sources,
@@ -211,7 +216,7 @@ sap <- createSap(
     createSapDataSource("Example primary care data", "ED"),
     createSapDataSource("Example hospital data", "HD")
   ),
-  codelists = omopgenerics::newCodelist(list(
+  codelists = newCodelist(list(
     acetaminophen = c(1125315L, 1127078L, 1127433L, 19133768L, 40162522L)
   )),
   cohorts = cohorts,

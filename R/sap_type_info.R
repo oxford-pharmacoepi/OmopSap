@@ -51,7 +51,7 @@
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' sapTypeInfo("cohort")
 #' sapTypeInfo("cohort", "concept")

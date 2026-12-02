@@ -30,7 +30,7 @@ Existing and appended sources are validated and sorted by acronym.
 Duplicate acronyms, including duplicates of existing sources, are rejected.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 sap <- createSap(study = createSapStudy("EUPAS1000000000"))
 sap

@@ -30,7 +30,7 @@ Remove one or more modifications from the SAP. See
 create replacement modifications.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 sap <- createSap(
   study = createSapStudy("EUPAS1000000000"),

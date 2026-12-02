@@ -34,7 +34,7 @@ codelists, or an empty collection, leaves the SAP unchanged.
 Column types follow the codelist rules described in \code{\link[=createSap]{createSap()}}.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 library(omopgenerics)
 
 sap <- createSap(

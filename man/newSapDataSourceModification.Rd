@@ -33,7 +33,7 @@ positions down by one. Use \code{x[[i]] <- value} to replace a step or append at
 subset (\code{[}) assignment are not supported.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 modification <- newSapDataSourceModification(list(
   data_source_modification_type = "trim_observation_period",

@@ -3,7 +3,7 @@
 # inst/app is a plain Shiny app DIRECTORY (app.R + R/), not package code: it is
 # installed verbatim and run with shiny::runApp(), which sources its R/ folder
 # and sets the working directory to it. Everything the app needs from this
-# package it calls as shinySAP::<fn>(); shiny and friends are Suggests, so the
+# package it calls as OmopSap::<fn>(); shiny and friends are Suggests, so the
 # core package stays free of a UI dependency.
 
 #' Launch the SAP authoring app
@@ -13,14 +13,14 @@
 #' [exportSap()]) in `outputDir`.
 #'
 #' @param outputDir Folder the app saves SAPs into. Defaults to a per-user data
-#'   directory (`tools::R_user_dir("shinySAP", "data")`), so SAP files never
+#'   directory (`tools::R_user_dir("OmopSap", "data")`), so SAP files never
 #'   land in the working directory or the package source tree. Also settable
-#'   beforehand with `options(shinySAP.output_dir = )`.
+#'   beforehand with `options(OmopSap.output_dir = )`.
 #' @param launch.browser Passed to [shiny::runApp()].
 #' @param ... Further arguments to [shiny::runApp()], e.g. `port`.
 #' @return Whatever [shiny::runApp()] returns, invisibly.
 #' @export
-runSapApp <- function(outputDir = getOption("shinySAP.output_dir", tools::R_user_dir("shinySAP", "data")),
+runSapApp <- function(outputDir = getOption("OmopSap.output_dir", tools::R_user_dir("OmopSap", "data")),
                      launch.browser = interactive(), # nolint: object_name_linter. (shiny::runApp's own name)
                      ...) {
   for (pkg in c("shiny", "bslib", "htmltools")) {
@@ -31,12 +31,12 @@ runSapApp <- function(outputDir = getOption("shinySAP.output_dir", tools::R_user
       ))
     }
   }
-  appDir <- system.file("app", package = "shinySAP")
+  appDir <- system.file("app", package = "OmopSap")
   if (!nzchar(appDir)) {
-    cli::cli_abort(c(x = "The app directory is not installed with this copy of shinySAP."))
+    cli::cli_abort(c(x = "The app directory is not installed with this copy of OmopSap."))
   }
   omopgenerics::assertCharacter(outputDir, length = 1, na = FALSE, nm = "outputDir")
-  options(shinySAP.output_dir = normalizePath(outputDir, mustWork = FALSE))
+  options(OmopSap.output_dir = normalizePath(outputDir, mustWork = FALSE))
   ensurePandoc()
   invisible(shiny::runApp(appDir, launch.browser = launch.browser, ...))
 }

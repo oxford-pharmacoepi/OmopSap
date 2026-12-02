@@ -11,13 +11,13 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
 options(width = 80)
 ```
 
-# shinySAP
+# OmopSap
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/oxford-pharmacoepi/shinySAP/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/oxford-pharmacoepi/shinySAP/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-The goal of **shinySAP** is to create structured, reproducible Statistical
+The goal of **OmopSap** is to create structured, reproducible Statistical
 Analysis Plans (SAPs) for studies using the OMOP Common Data Model.
 
 Build a plan from study metadata, data source descriptions, codelists,
@@ -27,12 +27,14 @@ write and review a plan without connecting to a database.
 
 ## Installation
 
-You can install the development version of shinySAP from
+You can install the development version of OmopSap from
 [GitHub](https://github.com/oxford-pharmacoepi/shinySAP) with:
 
 ```{r installation, eval = FALSE}
 # install.packages("pak")
-pak::pkg_install("oxford-pharmacoepi/shinySAP")
+library(pak)
+
+pkg_install("oxford-pharmacoepi/shinySAP")
 ```
 
 ## Example
@@ -40,8 +42,9 @@ pak::pkg_install("oxford-pharmacoepi/shinySAP")
 This example defines a population, a concept cohort, and an incidence analysis.
 The concept IDs illustrate the API; use reviewed codelists for your study.
 
-```{r example}
-library(shinySAP)
+```{r example, message=FALSE}
+library(OmopSap)
+library(omopgenerics)
 
 study <- createSapStudy(
   studyId = "SAP-EXAMPLE",
@@ -55,7 +58,7 @@ sources <- createSapDataSource(
   geography = "United Kingdom"
 )
 
-codelists <- omopgenerics::newCodelist(list(diabetes = 201826L))
+codelists <- newCodelist(list(diabetes = 201826L))
 
 cohorts <- c(
   createSapCohort("population", "denominator"),
@@ -101,7 +104,7 @@ generate cohorts or run the estimators against a database.
 including dates, codelists, and ordered inclusion criteria.
 
 ```{r save}
-path <- tempfile("shinySAP-")
+path <- tempfile("OmopSap-")
 file <- exportSap(sap, path = path, validation = "error")
 basename(file)
 
@@ -135,6 +138,6 @@ The same helper covers `"cohort_inclusion"`, `"data_source_modification"`, and
 
 See the [function reference](https://oxford-pharmacoepi.github.io/shinySAP/reference/)
 for individual functions and the
-[developer guide](https://oxford-pharmacoepi.github.io/shinySAP/articles/developing-shinysap.html)
+[developer guide](https://oxford-pharmacoepi.github.io/shinySAP/articles/developing-omopsap.html)
 for extending the CSV definitions. Report problems and suggestions in
 [GitHub issues](https://github.com/oxford-pharmacoepi/shinySAP/issues).

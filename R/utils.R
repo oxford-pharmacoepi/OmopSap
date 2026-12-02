@@ -8,7 +8,7 @@
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' currentSapSchemaVersion()
 #'
@@ -27,7 +27,7 @@ currentSapSchemaVersion <- function() {
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' supportedSapSchemaVersions()
 #'

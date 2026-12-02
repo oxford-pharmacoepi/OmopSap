@@ -30,7 +30,7 @@ of becoming a missing value. The \code{generated_at} timestamp remains a string
 with its original timezone offset (\code{YYYY-MM-DDTHH:MM:SS+0000}).
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 library(omopgenerics)
 
 sap <- createSap(

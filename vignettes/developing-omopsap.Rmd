@@ -1,8 +1,8 @@
 ---
-title: "Extending shinySAP"
+title: "Extending OmopSap"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Extending shinySAP}
+  %\VignetteIndexEntry{Extending OmopSap}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -10,7 +10,11 @@ vignette: >
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
 options(width = 80)
-library(shinySAP)
+```
+
+```{r libraries, message=FALSE}
+library(OmopSap)
+
 ```
 
 The CSV files in `data-raw/` define the fields, available types, defaults, and
@@ -66,7 +70,7 @@ the package.
 | `fn` | The associated function name, or `NA`. |
 
 The `package` and `fn` columns record the intended implementation. They do not
-cause shinySAP to call that function.
+cause OmopSap to call that function.
 
 `analysis.csv`, `base_cohort.csv`, and `cohort_inclusion.csv` use a common
 five-column layout:
@@ -305,13 +309,16 @@ Run the following from the repository root after editing the source CSV files.
 These commands are shown rather than run when this vignette is built:
 
 ```{r rebuild-schema, eval=FALSE}
-source("data-raw/sysdata.R")
-devtools::load_all()
-devtools::document()
+library(OmopSap)
+library(devtools)
 
-devtools::test()
-devtools::build_vignettes()
-devtools::check()
+source("data-raw/sysdata.R")
+load_all()
+document()
+
+test()
+build_vignettes()
+check()
 ```
 
 Include the rebuilt `R/sysdata.rda` and generated documentation with the CSV
@@ -333,7 +340,7 @@ sap <- createSap(
   validation = "error"
 )
 
-path <- tempfile("shinySAP-extension-")
+path <- tempfile("OmopSap-extension-")
 file <- exportSap(sap, path = path, validation = "error")
 importedSap <- importSap(file, validation = "error")
 checkSap(importedSap, validation = "error")

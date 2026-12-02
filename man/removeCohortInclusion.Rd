@@ -35,7 +35,7 @@ Remaining criteria keep their order and are numbered consecutively from one.
 Removing every criterion leaves an empty inclusion collection.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 sap <- createSap(
   study = createSapStudy("EUPAS1000000000"),

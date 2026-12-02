@@ -30,7 +30,7 @@ The updated \code{omop_sap} object. The input object is unchanged.
 Update the study metadata of a SAP
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 # create study metadata
 study <- createSapStudy(studyId = "EUPAS00000000")

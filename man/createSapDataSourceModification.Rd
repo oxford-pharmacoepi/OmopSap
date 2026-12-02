@@ -51,7 +51,7 @@ the order of modifications in a collection is preserved.
 }
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 trim <- createSapDataSourceModification(
   "trim_observation_period", dateRange = c("2010-01-01", "2020-12-31")

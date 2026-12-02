@@ -43,7 +43,7 @@ Parameters are defined in \code{cohort_inclusion.csv}.
 }
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 age <- createSapCohortInclusion(
   "require_age", ageRange = c(18, 65)

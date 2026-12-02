@@ -10,13 +10,18 @@ vignette: >
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, error = FALSE)
 options(width = 80)
-library(shinySAP)
 
 argumentTable <- function(component, type) {
   sapTypeInfo(component, type) |>
     dplyr::mutate(default = dplyr::coalesce(.data$default, "Required")) |>
     knitr::kable(col.names = c("Argument", "Input type", "Default", "Description"))
 }
+```
+
+```{r libraries}
+library(OmopSap)
+library(omopgenerics)
+
 ```
 
 A cohort has a unique name, exactly one base cohort definition, and zero or
@@ -183,7 +188,7 @@ Here all referenced cohorts and codelists are defined before the SAP is
 checked.
 
 ```{r assemble-cohorts}
-codelists <- omopgenerics::newCodelist(list(
+codelists <- newCodelist(list(
   acetaminophen = c(1125315L, 1127078L, 1127433L, 19133768L, 40162522L)
 ))
 

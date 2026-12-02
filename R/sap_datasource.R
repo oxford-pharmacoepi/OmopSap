@@ -18,7 +18,7 @@
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' source <- newSapDataSource(list(
 #'   administrative_details = list(
@@ -133,7 +133,7 @@ newSapDataSource <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' source1 <- createSapDataSource(
 #'   dataSourceName = "Example data source",
@@ -233,7 +233,7 @@ createSapDataSource <- function(dataSourceName,
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' sap <- createSap(
 #'   study = createSapStudy("EUPAS1000000000"),
@@ -291,7 +291,7 @@ updateDataSource <- function(sap,
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' sap <- createSap(study = createSapStudy("EUPAS1000000000"))
 #' sap
@@ -341,7 +341,7 @@ appendDataSource <- function(sap,
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' sap <- createSap(
 #'   study = createSapStudy("EUPAS1000000000"),

@@ -29,7 +29,7 @@ Unknown acronyms produce an informational message and are skipped. Removing
 all sources leaves an empty \code{omop_sap_data_source} collection.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 sap <- createSap(
   study = createSapStudy("EUPAS1000000000"),

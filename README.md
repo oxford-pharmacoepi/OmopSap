@@ -1,14 +1,14 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file. -->
 
-# shinySAP
+# OmopSap
 
 <!-- badges: start -->
 
 [![R-CMD-check](https://github.com/oxford-pharmacoepi/shinySAP/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/oxford-pharmacoepi/shinySAP/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
-The goal of **shinySAP** is to create structured, reproducible
+The goal of **OmopSap** is to create structured, reproducible
 Statistical Analysis Plans (SAPs) for studies using the OMOP Common Data
 Model.
 
@@ -19,12 +19,14 @@ JSON. You can write and review a plan without connecting to a database.
 
 ## Installation
 
-You can install the development version of shinySAP from
+You can install the development version of OmopSap from
 [GitHub](https://github.com/oxford-pharmacoepi/shinySAP) with:
 
 ``` r
 # install.packages("pak")
-pak::pkg_install("oxford-pharmacoepi/shinySAP")
+library(pak)
+
+pkg_install("oxford-pharmacoepi/shinySAP")
 ```
 
 ## Example
@@ -34,7 +36,8 @@ analysis. The concept IDs illustrate the API; use reviewed codelists for
 your study.
 
 ``` r
-library(shinySAP)
+library(OmopSap)
+library(omopgenerics)
 
 study <- createSapStudy(
   studyId = "SAP-EXAMPLE",
@@ -48,7 +51,7 @@ sources <- createSapDataSource(
   geography = "United Kingdom"
 )
 
-codelists <- omopgenerics::newCodelist(list(diabetes = 201826L))
+codelists <- newCodelist(list(diabetes = 201826L))
 
 cohorts <- c(
   createSapCohort("population", "denominator"),
@@ -70,7 +73,6 @@ sap <- createSap(
   cohorts = cohorts,
   analyses = analyses
 )
-#> ✔ No problems detected in SAP.
 ```
 
 Codelists, cohorts, and analyses are identified by name; data sources
@@ -98,7 +100,7 @@ not generate cohorts or run the estimators against a database.
 components, including dates, codelists, and ordered inclusion criteria.
 
 ``` r
-path <- tempfile("shinySAP-")
+path <- tempfile("OmopSap-")
 file <- exportSap(sap, path = path, validation = "error")
 #> ✔ No problems detected in SAP.
 #> ! Directory does not exist, attempting to create.
@@ -135,6 +137,6 @@ defaults. The same helper covers `"cohort_inclusion"`,
 See the [function
 reference](https://oxford-pharmacoepi.github.io/shinySAP/reference/) for
 individual functions and the [developer
-guide](https://oxford-pharmacoepi.github.io/shinySAP/articles/developing-shinysap.html)
+guide](https://oxford-pharmacoepi.github.io/shinySAP/articles/developing-omopsap.html)
 for extending the CSV definitions. Report problems and suggestions in
 [GitHub issues](https://github.com/oxford-pharmacoepi/shinySAP/issues).

@@ -167,7 +167,7 @@ existing analysis. Removal reports unknown names and skips them.
 }
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 incidence <- createSapAnalysis(
   analysisName = "incidence",

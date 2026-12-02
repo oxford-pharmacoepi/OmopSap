@@ -16,7 +16,7 @@ always recommended. See latest with \code{currentSapSchemaVersion()}. Use
 \code{changeSapSchemaVersion()} to change the version of a \code{sap} object.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 supportedSapSchemaVersions()
 

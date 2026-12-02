@@ -23,7 +23,7 @@
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' inclusions <- newSapCohortInclusion(list(
 #'   inclusion_type = "require_age", age_range = c(18, 65)
@@ -76,7 +76,7 @@ newSapCohortInclusion <- function(x, sapSchemaVersion = currentSapSchemaVersion(
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' age <- createSapCohortInclusion(
 #'   "require_age", ageRange = c(18, 65)
@@ -112,7 +112,7 @@ createSapCohortInclusion <- function(inclusionType, ...) {
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' sap <- createSap(
 #'   study = createSapStudy("EUPAS1000000000"),
@@ -168,7 +168,7 @@ updateCohortInclusion <- function(sap, cohortName, inclusionId, ..., validation 
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' sap <- createSap(
 #'   study = createSapStudy("EUPAS1000000000"),
@@ -219,7 +219,7 @@ appendCohortInclusion <- function(sap, cohortName, inclusions, validation = "non
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
 #'
 #' sap <- createSap(
 #'   study = createSapStudy("EUPAS1000000000"),

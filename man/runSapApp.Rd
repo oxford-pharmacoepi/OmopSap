@@ -5,16 +5,16 @@
 \title{Launch the SAP authoring app}
 \usage{
 runSapApp(
-  outputDir = getOption("shinySAP.output_dir", tools::R_user_dir("shinySAP", "data")),
+  outputDir = getOption("OmopSap.output_dir", tools::R_user_dir("OmopSap", "data")),
   launch.browser = interactive(),
   ...
 )
 }
 \arguments{
 \item{outputDir}{Folder the app saves SAPs into. Defaults to a per-user data
-directory (\code{tools::R_user_dir("shinySAP", "data")}), so SAP files never
+directory (\code{tools::R_user_dir("OmopSap", "data")}), so SAP files never
 land in the working directory or the package source tree. Also settable
-beforehand with \code{options(shinySAP.output_dir = )}.}
+beforehand with \code{options(OmopSap.output_dir = )}.}
 
 \item{launch.browser}{Passed to \code{\link[shiny:runApp]{shiny::runApp()}}.}
 

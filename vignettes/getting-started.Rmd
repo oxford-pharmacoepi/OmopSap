@@ -10,11 +10,17 @@ vignette: >
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", error = FALSE)
 options(width = 80)
-library(shinySAP)
+```
+
+```{r libraries, message=FALSE}
+library(OmopSap)
+library(omopgenerics)
+library(dplyr)
+
 ```
 
 A Statistical Analysis Plan (SAP) describes a study before its analyses are
-run. In shinySAP, the plan is an R object assembled from validated components
+run. In OmopSap, the plan is an R object assembled from validated components
 and saved as a JSON file. This guide creates a complete example without a
 database connection.
 
@@ -98,17 +104,17 @@ preserved because changing their order can change the result.
 ## Supply codelists
 
 Codelists are defined by **omopgenerics**. Pass an object made by its
-constructors to shinySAP:
+constructors to OmopSap:
 
 ```{r codelists}
-codelists <- omopgenerics::newCodelist(list(
+codelists <- newCodelist(list(
   diabetes = 201826L
 ))
 ```
 
 The names inside the codelist object become the names in the SAP. Objects
-created with `omopgenerics::newCodelistWithDetails()` and
-`omopgenerics::newConceptSetExpression()` are also supported. See the
+created with `newCodelistWithDetails()` and
+`newConceptSetExpression()` are also supported. See the
 [codelist guide](codelists.html) for mixing these representations.
 
 ## Define cohorts and inclusions
@@ -270,7 +276,7 @@ unresolved:
 draft <- removeCodelist(sap, "diabetes")
 problems <- checkSap(draft, validation = "silent")
 problems |>
-  dplyr::select("message")
+  select("message")
 ```
 
 The `validation` argument controls reference checks wherever it is available:
@@ -294,7 +300,7 @@ whether the study design is scientifically appropriate.
 Export the complete plan after checking references:
 
 ```{r export}
-path <- tempfile("shinySAP-")
+path <- tempfile("OmopSap-")
 file <- exportSap(sap, path = path, validation = "error")
 basename(file)
 ```
@@ -329,4 +335,4 @@ unlink(path, recursive = TRUE)
 
 For full argument tables and more examples, follow the component guides
 linked above. To extend the supported types, see
-[Extending shinySAP](developing-shinysap.html).
+[Extending OmopSap](developing-omopsap.html).

@@ -24,7 +24,8 @@ validationOptions <- c("none", "silent", "message", "warning", "error")
 #' @export
 #'
 #' @examples
-#' library(shinySAP)
+#' library(OmopSap)
+#' library(omopgenerics)
 #'
 #' sap <- createSap(
 #'   study = createSapStudy("EUPAS00000000"),
@@ -33,7 +34,7 @@ validationOptions <- c("none", "silent", "message", "warning", "error")
 #' )
 #' checkSap(sap)
 #'
-#' sap <- appendCodelist(sap, omopgenerics::newCodelist(list(diabetes = 201826L)))
+#' sap <- appendCodelist(sap, newCodelist(list(diabetes = 201826L)))
 #' checkSap(sap)
 #'
 checkSap <- function(sap,

@@ -33,7 +33,7 @@ See \code{\link[=createSapDataSourceModification]{createSapDataSourceModificatio
 \code{sapTypeInfo("data_source_modification", "filter_type")} to inspect one type.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 sap <- createSap(
   study = createSapStudy("EUPAS1000000000"),

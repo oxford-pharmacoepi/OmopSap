@@ -30,7 +30,7 @@ all codelists leaves an empty \code{omop_sap_codelist} collection. Supplying
 \code{character()} reports that no codelists were removed and leaves the SAP unchanged.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 library(omopgenerics)
 
 sap <- createSap(

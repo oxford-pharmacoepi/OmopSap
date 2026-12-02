@@ -35,7 +35,7 @@ Change the type or parameters of an existing inclusion criterion. See
 \code{sapTypeInfo("cohort_inclusion", "require_age")} to inspect one type.
 }
 \examples{
-library(shinySAP)
+library(OmopSap)
 
 sap <- createSap(
   study = createSapStudy("EUPAS1000000000"),

@@ -10,7 +10,11 @@ vignette: >
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, error = FALSE)
 options(width = 80)
-library(shinySAP)
+```
+
+```{r libraries}
+library(OmopSap)
+
 ```
 
 The study component describes the study as a whole: its identifier, title,
