@@ -13,9 +13,8 @@ newSapCohortInclusion(x, sapSchemaVersion = currentSapSchemaVersion())
 \code{cohort_inclusion.csv}. Camel case parameter names are accepted and stored
 in snake case. Omitted parameters use their defaults from the CSV.}
 
-\item{sapSchemaVersion}{A valid SAP schema version, it must be a choice of
-\code{supportedSapSchemaVersions()}. Current recommended version:
-"0.1.0".}
+\item{sapSchemaVersion}{SAP schema version, supplied as a single string from
+\code{\link[=supportedSapSchemaVersions]{supportedSapSchemaVersions()}}. The default is \code{\link[=currentSapSchemaVersion]{currentSapSchemaVersion()}}.}
 }
 \value{
 An \code{omop_sap_cohort_inclusion} collection.

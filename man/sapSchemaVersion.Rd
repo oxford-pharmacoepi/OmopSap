@@ -10,7 +10,7 @@ sapSchemaVersion(sap)
 \item{sap}{An \code{omop_sap} object.}
 }
 \value{
-The SAP schema version of the \code{sap} obejct.
+The schema version of \code{sap}, as a single character string.
 }
 \description{
 Get the SAP schema version of a given \code{sap} object

@@ -1,7 +1,7 @@
 #' Import a SAP from a JSON file
 #'
 #' @param file Path to a JSON file written by [exportSap()].
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
 #'
 #' @return An `omop_sap` object. Its components are reconstructed and validated
 #'   using the schema version stored in the file.
@@ -43,13 +43,14 @@ importSap <- function(file, validation = "message") {
 
 #' Export a SAP to a JSON file
 #'
-#' @param sap An `omop_sap` object.
 #' @param path Directory in which to save the file. Missing directories are
 #'   created, including parent directories.
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
 #'
 #' @return The file path, invisibly. The file is named
 #'   `sap_<study_id>_<version>.json`, with dots in the version replaced by dashes.
+#'   Characters in the study ID other than letters, numbers, `_`, `.`, and `-`
+#'   are replaced by underscores.
 #'   An existing file with the same name is replaced.
 #'
 #' @export

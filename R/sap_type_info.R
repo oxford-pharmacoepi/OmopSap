@@ -47,7 +47,7 @@
 #'   In the returned argument table, `NA` in `default` means required.
 #' @seealso [createSapCohort()], [createSapCohortInclusion()],
 #'   [createSapDataSourceModification()], [createSapAnalysis()]
-#' @importFrom dplyr .data
+#'
 #' @export
 #'
 #' @examples

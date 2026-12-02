@@ -66,8 +66,7 @@ newSapDataSourceModification <- function(x) {
 #' @param modificationType Modification type, one of:
 #' `r paste0("\"", schemaTypes("data_source_modification"), "\"", collapse = ", ")`.
 #'   Parameters are defined in `data_source_modifications.csv`.
-#' @param dataSourceName Character vector of data source acronyms. Values must
-#'   be unique and non-empty. The default, `character()`, means all data sources.
+#' @inheritParams dataSourceSelectionDoc
 #' @param ... Named type-specific parameters, in camel case or snake case.
 #'   See the required parameters for each type below.
 #'
@@ -120,7 +119,6 @@ createSapDataSourceModification <- function(modificationType,
 #' See [createSapDataSourceModification()] for parameter tables, or use
 #' `sapTypeInfo("data_source_modification", "filter_type")` to inspect one type.
 #'
-#' @param sap An `omop_sap` object.
 #' @param modificationId A single positive whole number identifying an existing
 #'   modification by its position in `sap$data_source_modifications`.
 #' @param ... Named fields to change: `modificationType`, `dataSourceName`, or
@@ -128,7 +126,7 @@ createSapDataSourceModification <- function(modificationType,
 #'   Snake case field names are also accepted. Unspecified fields are retained.
 #'   When changing type, old type-specific parameters are discarded and all
 #'   parameters required by the new type must be supplied.
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
 #'
 #' @return The updated `omop_sap` object. The input object is unchanged.
 #' @seealso [appendDataSourceModification()], [removeDataSourceModification()]
@@ -180,11 +178,8 @@ updateDataSourceModification <- function(sap, modificationId, ..., validation = 
 #' [newSapDataSourceModification()] after the SAP's existing modifications.
 #' See [createSapDataSourceModification()] for available types and arguments.
 #'
-#' @param sap An `omop_sap` object.
-#' @param dataSourceModifications An `omop_sap_data_source_modification`
-#'   collection created with [createSapDataSourceModification()] or
-#'   [newSapDataSourceModification()]. It may contain zero, one, or more steps.
-#' @inheritParams checkSap
+#' @inheritParams sapComponentsDoc
+#' @inheritParams sapDoc
 #'
 #' @details
 #' New steps are appended in their supplied order. Repeated steps are retained.
@@ -232,12 +227,11 @@ appendDataSourceModification <- function(sap, dataSourceModifications, validatio
 #' [createSapDataSourceModification()] for the types and arguments used to
 #' create replacement modifications.
 #'
-#' @param sap An `omop_sap` object.
 #' @param modificationId One or more positive whole-number positions to remove
 #'   from `sap$data_source_modifications`. Positions refer to the original
 #'   collection, before any removal; duplicates are removed once. Unknown
 #'   positions are reported and skipped.
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
 #'
 #' @return The updated `omop_sap` object. The input object is unchanged. Removing
 #'   every step leaves an empty `omop_sap_data_source_modification` collection.

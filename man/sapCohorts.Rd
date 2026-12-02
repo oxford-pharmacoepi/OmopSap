@@ -25,17 +25,19 @@ cohort contains \code{base_cohort} and \code{inclusions}. The collection names a
 the cohort names and must be unique. Missing inclusions default to an
 empty list.}
 
-\item{sapSchemaVersion}{A valid SAP schema version, it must be a choice of
-\code{supportedSapSchemaVersions()}. Current recommended version:
-"0.1.0".}
+\item{sapSchemaVersion}{SAP schema version, supplied as a single string from
+\code{\link[=supportedSapSchemaVersions]{supportedSapSchemaVersions()}}. The default is \code{\link[=currentSapSchemaVersion]{currentSapSchemaVersion()}}.}
 
-\item{cohortName}{A cohort name. Removal accepts more than one name.}
+\item{cohortName}{A cohort name, supplied as a single non-empty string.
+\code{\link[=removeCohort]{removeCohort()}} also accepts a character vector of names. Names identify
+entries in \code{sap$cohorts} and must be unique within a SAP.}
 
 \item{cohortType}{Base cohort type, it can be either of:
 "denominator", "target_denominator", "concept", "death".}
 
-\item{inclusions}{An ordered collection created with
-\code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}}.}
+\item{inclusions}{An ordered \code{omop_sap_cohort_inclusion} collection created
+with \code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}} or \code{\link[=newSapCohortInclusion]{newSapCohortInclusion()}}. It may be
+empty or contain multiple criteria. Their supplied order is preserved.}
 
 \item{...}{Named base cohort parameters in camel case or snake case.
 Omitted parameters use the defaults shown below.
@@ -47,9 +49,14 @@ Updates can also replace \code{inclusions}.}
 
 \item{validation}{Reference checking and reporting: \code{"none"} skips reference
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
-\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
+Constructors and editing functions always validate individual fields and
+values, regardless of this option.}
 
-\item{cohorts}{A cohort collection created with \code{\link[=createSapCohort]{createSapCohort()}}.}
+\item{cohorts}{A named \code{omop_sap_cohort} collection created with
+\code{\link[=createSapCohort]{createSapCohort()}} or \code{\link[=newSapCohort]{newSapCohort()}}. Names must be unique within the
+collection. Each cohort contains one base cohort and ordered inclusion
+criteria.}
 }
 \value{
 Constructors return an \code{omop_sap_cohort} collection. Update, append,
@@ -73,6 +80,10 @@ snake case.
 Cohorts are sorted by name. Append rejects duplicate names; update edits an
 existing cohort. Removal reports unknown names and skips them. Inclusion
 order is preserved.
+
+\code{\link[=createSapCohort]{createSapCohort()}} and the \code{inclusions} argument supplied to
+\code{\link[=updateCohort]{updateCohort()}} also accept raw inclusion lists handled by
+\code{\link[=newSapCohortInclusion]{newSapCohortInclusion()}}.
 \subsection{\code{denominator}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
    \code{cohortDateRange} \tab \code{date_range} \tab \code{as.Date(c(NA, NA))} \tab Dates included; \code{NA} leaves a bound open. \cr

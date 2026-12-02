@@ -14,20 +14,17 @@
 #'   cohort contains `base_cohort` and `inclusions`. The collection names are
 #'   the cohort names and must be unique. Missing inclusions default to an
 #'   empty list.
-#' @param cohortName A cohort name. Removal accepts more than one name.
 #' @param cohortType Base cohort type, it can be either of:
 #' `r paste0("\"", schemaTypes("cohort"), "\"", collapse = ", ")`.
-#' @param inclusions An ordered collection created with
-#'   [createSapCohortInclusion()].
-#' @param cohorts A cohort collection created with [createSapCohort()].
-#' @param sap An `omop_sap` object.
 #' @param ... Named base cohort parameters in camel case or snake case.
 #'   Omitted parameters use the defaults shown below.
 #'   Updates retain unspecified parameters. Changing `cohortType` discards the
 #'   previous base parameters; supply all parameters required by the new type.
 #'   Updates can also replace `inclusions`.
 #' @inheritParams sapSchemaVersionDoc
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
+#' @inheritParams cohortNameDoc
+#' @inheritParams sapComponentsDoc
 #'
 #' @details
 #' Base parameters and their defaults are defined in `base_cohort.csv`.
@@ -37,6 +34,10 @@
 #' Cohorts are sorted by name. Append rejects duplicate names; update edits an
 #' existing cohort. Removal reports unknown names and skips them. Inclusion
 #' order is preserved.
+#'
+#' [createSapCohort()] and the `inclusions` argument supplied to
+#' [updateCohort()] also accept raw inclusion lists handled by
+#' [newSapCohortInclusion()].
 #'
 #' `r parameterDocumentation("cohort")`
 #'

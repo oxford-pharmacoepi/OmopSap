@@ -10,12 +10,14 @@ appendDataSource(sap, dataSources, validation = "none")
 \item{sap}{An \code{omop_sap} object.}
 
 \item{dataSources}{An \code{omop_sap_data_source} collection created with
-\code{\link[=createSapDataSource]{createSapDataSource()}} or \code{\link[=newSapDataSource]{newSapDataSource()}}. It may contain one or more
-data sources, or be empty.}
+\code{\link[=createSapDataSource]{createSapDataSource()}} or \code{\link[=newSapDataSource]{newSapDataSource()}}. It may be empty or contain
+multiple data sources, identified by unique acronyms.}
 
 \item{validation}{Reference checking and reporting: \code{"none"} skips reference
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
-\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
+Constructors and editing functions always validate individual fields and
+values, regardless of this option.}
 }
 \value{
 The updated \code{omop_sap} object. The input object is unchanged.

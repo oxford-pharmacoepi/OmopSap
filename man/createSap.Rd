@@ -17,11 +17,14 @@ createSap(
 \arguments{
 \item{study}{An \code{omop_sap_study} object.}
 
-\item{dataSources}{An \code{omop_sap_data_source} collection or data source
-descriptions accepted by \code{\link[=newSapDataSource]{newSapDataSource()}}.}
+\item{dataSources}{An \code{omop_sap_data_source} collection created with
+\code{\link[=createSapDataSource]{createSapDataSource()}} or \code{\link[=newSapDataSource]{newSapDataSource()}}. It may be empty or contain
+multiple data sources, identified by unique acronyms.}
 
-\item{dataSourceModifications}{An ordered collection accepted by
-\code{\link[=newSapDataSourceModification]{newSapDataSourceModification()}}.}
+\item{dataSourceModifications}{An ordered \code{omop_sap_data_source_modification}
+collection created with \code{\link[=createSapDataSourceModification]{createSapDataSourceModification()}} or
+\code{\link[=newSapDataSourceModification]{newSapDataSourceModification()}}. It may be empty or contain multiple
+steps. Their supplied order is preserved.}
 
 \item{codelists}{External \code{omopgenerics} codelist objects, a list of these
 objects, or a prepared \code{omop_sap_codelist} collection. Columns are cast to
@@ -29,22 +32,32 @@ integer for \code{concept_id}, Date for \code{valid_start_date} and \code{valid_
 logical for \code{excluded}, \code{descendants}, and \code{mapped}, and character for all
 other columns.}
 
-\item{cohorts}{A named \code{omop_sap_cohort} collection, or a named list accepted
-by \code{\link[=newSapCohort]{newSapCohort()}}. Each cohort contains one base cohort and an ordered
-collection of inclusion criteria.}
+\item{cohorts}{A named \code{omop_sap_cohort} collection created with
+\code{\link[=createSapCohort]{createSapCohort()}} or \code{\link[=newSapCohort]{newSapCohort()}}. Names must be unique within the
+collection. Each cohort contains one base cohort and ordered inclusion
+criteria.}
 
-\item{analyses}{A named \code{omop_sap_analysis} collection, or a named list
-accepted by \code{\link[=newSapAnalysis]{newSapAnalysis()}}. Each analysis name must be unique.}
+\item{analyses}{A named \code{omop_sap_analysis} collection created with
+\code{\link[=createSapAnalysis]{createSapAnalysis()}} or \code{\link[=newSapAnalysis]{newSapAnalysis()}}. Names must be unique within
+the collection.}
 
 \item{validation}{Reference checking and reporting: \code{"none"} skips reference
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
-\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
+Constructors and editing functions always validate individual fields and
+values, regardless of this option.}
 }
 \value{
 An object of class \code{omop_sap}.
 }
 \description{
 Create a complete SAP from its components
+}
+\details{
+\code{study}, \code{dataSources}, \code{dataSourceModifications}, \code{cohorts}, and \code{analyses}
+also accept raw lists. These are validated by \code{\link[=newSapStudy]{newSapStudy()}},
+\code{\link[=newSapDataSource]{newSapDataSource()}}, \code{\link[=newSapDataSourceModification]{newSapDataSourceModification()}}, \code{\link[=newSapCohort]{newSapCohort()}}, and
+\code{\link[=newSapAnalysis]{newSapAnalysis()}}, respectively.
 }
 \examples{
 library(shinySAP)

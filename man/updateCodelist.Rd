@@ -16,7 +16,9 @@ are ignored.}
 
 \item{validation}{Reference checking and reporting: \code{"none"} skips reference
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
-\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
+Constructors and editing functions always validate individual fields and
+values, regardless of this option.}
 }
 \value{
 The updated \code{omop_sap} object. The input objects are unchanged.

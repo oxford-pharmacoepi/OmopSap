@@ -9,7 +9,9 @@ removeCohortInclusion(sap, cohortName, inclusionId, validation = "none")
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
 
-\item{cohortName}{Name of an existing cohort in the SAP.}
+\item{cohortName}{A cohort name, supplied as a single non-empty string.
+\code{\link[=removeCohort]{removeCohort()}} also accepts a character vector of names. Names identify
+entries in \code{sap$cohorts} and must be unique within a SAP.}
 
 \item{inclusionId}{One or more positive whole-number positions to remove.
 Positions refer to the original collection; duplicates are removed once.
@@ -17,7 +19,9 @@ Unknown positions are reported and skipped.}
 
 \item{validation}{Reference checking and reporting: \code{"none"} skips reference
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
-\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
+Constructors and editing functions always validate individual fields and
+values, regardless of this option.}
 }
 \value{
 The updated \code{omop_sap} object.

@@ -6,7 +6,7 @@
 #'
 #' @param x A named R list containing the SAP fields.
 #' @inheritParams sapSchemaVersionDoc
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
 #'
 #' @return An object of class `omop_sap`.
 #' @export
@@ -46,21 +46,19 @@ constructSap <- function(x,
 #' Create a complete SAP from its components
 #'
 #' @param study An `omop_sap_study` object.
-#' @param dataSources An `omop_sap_data_source` collection or data source
-#'   descriptions accepted by [newSapDataSource()].
-#' @param dataSourceModifications An ordered collection accepted by
-#'   [newSapDataSourceModification()].
 #' @param codelists External `omopgenerics` codelist objects, a list of these
 #'   objects, or a prepared `omop_sap_codelist` collection. Columns are cast to
 #'   integer for `concept_id`, Date for `valid_start_date` and `valid_end_date`,
 #'   logical for `excluded`, `descendants`, and `mapped`, and character for all
 #'   other columns.
-#' @param cohorts A named `omop_sap_cohort` collection, or a named list accepted
-#'   by [newSapCohort()]. Each cohort contains one base cohort and an ordered
-#'   collection of inclusion criteria.
-#' @param analyses A named `omop_sap_analysis` collection, or a named list
-#'   accepted by [newSapAnalysis()]. Each analysis name must be unique.
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
+#' @inheritParams sapComponentsDoc
+#'
+#' @details
+#' `study`, `dataSources`, `dataSourceModifications`, `cohorts`, and `analyses`
+#' also accept raw lists. These are validated by [newSapStudy()],
+#' [newSapDataSource()], [newSapDataSourceModification()], [newSapCohort()], and
+#' [newSapAnalysis()], respectively.
 #'
 #' @return An object of class `omop_sap`.
 #' @export

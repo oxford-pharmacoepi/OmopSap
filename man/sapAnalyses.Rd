@@ -31,17 +31,18 @@ declared for its type. Missing \code{data_source_name} defaults to \code{charact
 meaning all data sources. The collection names are the analysis names and
 must be unique.}
 
-\item{sapSchemaVersion}{A valid SAP schema version, it must be a choice of
-\code{supportedSapSchemaVersions()}. Current recommended version:
-"0.1.0".}
+\item{sapSchemaVersion}{SAP schema version, supplied as a single string from
+\code{\link[=supportedSapSchemaVersions]{supportedSapSchemaVersions()}}. The default is \code{\link[=currentSapSchemaVersion]{currentSapSchemaVersion()}}.}
 
-\item{analysisName}{An analysis name. Removal accepts more than one name.}
+\item{analysisName}{An analysis name, supplied as a single non-empty string.
+\code{\link[=removeAnalysis]{removeAnalysis()}} also accepts a character vector of names. Names identify
+entries in \code{sap$analyses} and must be unique within a SAP.}
 
 \item{analysisType}{Analysis type, one of:
 "incidence", "point_prevalence", "period_prevalence", "single_event_survival", "competing_risk_survival".}
 
-\item{dataSourceName}{Character vector of data source acronyms. Values must be
-unique and non-empty. The default, \code{character()}, means all data sources.}
+\item{dataSourceName}{A character vector of unique, non-empty data source
+acronyms. Use \code{character()} to select all data sources.}
 
 \item{...}{Named analysis parameters in camel case or snake case. Omitted
 parameters use the defaults shown below. Updates retain unspecified
@@ -53,9 +54,13 @@ supply all parameters required by the new type. Updates can also change
 
 \item{validation}{Reference checking and reporting: \code{"none"} skips reference
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
-\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
+Constructors and editing functions always validate individual fields and
+values, regardless of this option.}
 
-\item{analyses}{An analysis collection created with \code{\link[=createSapAnalysis]{createSapAnalysis()}}.}
+\item{analyses}{A named \code{omop_sap_analysis} collection created with
+\code{\link[=createSapAnalysis]{createSapAnalysis()}} or \code{\link[=newSapAnalysis]{newSapAnalysis()}}. Names must be unique within
+the collection.}
 }
 \value{
 Constructors return an \code{omop_sap_analysis} collection. Update, append,

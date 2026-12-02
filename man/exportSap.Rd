@@ -14,11 +14,15 @@ created, including parent directories.}
 
 \item{validation}{Reference checking and reporting: \code{"none"} skips reference
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
-\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
+Constructors and editing functions always validate individual fields and
+values, regardless of this option.}
 }
 \value{
 The file path, invisibly. The file is named
 \verb{sap_<study_id>_<version>.json}, with dots in the version replaced by dashes.
+Characters in the study ID other than letters, numbers, \verb{_}, \code{.}, and \code{-}
+are replaced by underscores.
 An existing file with the same name is replaced.
 }
 \description{

@@ -15,20 +15,20 @@
 #'   declared for its type. Missing `data_source_name` defaults to `character()`,
 #'   meaning all data sources. The collection names are the analysis names and
 #'   must be unique.
-#' @param analysisName An analysis name. Removal accepts more than one name.
+#' @param analysisName An analysis name, supplied as a single non-empty string.
+#'   [removeAnalysis()] also accepts a character vector of names. Names identify
+#'   entries in `sap$analyses` and must be unique within a SAP.
 #' @param analysisType Analysis type, one of:
 #' `r paste0("\"", schemaTypes("analysis"), "\"", collapse = ", ")`.
-#' @param dataSourceName Character vector of data source acronyms. Values must be
-#'   unique and non-empty. The default, `character()`, means all data sources.
-#' @param analyses An analysis collection created with [createSapAnalysis()].
-#' @param sap An `omop_sap` object.
 #' @param ... Named analysis parameters in camel case or snake case. Omitted
 #'   parameters use the defaults shown below. Updates retain unspecified
 #'   parameters. Changing `analysisType` discards the previous parameters;
 #'   supply all parameters required by the new type. Updates can also change
 #'   `dataSourceName`, which is retained when changing type unless supplied.
 #' @inheritParams sapSchemaVersionDoc
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
+#' @inheritParams dataSourceSelectionDoc
+#' @inheritParams sapComponentsDoc
 #'
 #' @details
 #' Analysis parameters and their defaults are defined in `analysis.csv`.

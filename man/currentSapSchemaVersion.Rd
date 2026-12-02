@@ -7,10 +7,11 @@
 currentSapSchemaVersion()
 }
 \value{
-The version of the SAP that is supported
+A single character string identifying the latest supported SAP
+schema version.
 }
 \description{
-This is the latest supported and recommended SAP schema version
+This is the latest supported and recommended SAP schema version.
 }
 \examples{
 library(shinySAP)

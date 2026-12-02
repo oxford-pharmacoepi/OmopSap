@@ -2,11 +2,17 @@
 % Please edit documentation in R/documentationHelpers.R
 \name{sapDoc}
 \alias{sapDoc}
-\title{Helper for consistent documentation of \code{sap}.}
+\title{Shared SAP arguments}
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
+Constructors and editing functions always validate individual fields and
+values, regardless of this option.}
 }
 \description{
-Helper for consistent documentation of \code{sap}.
+Shared SAP arguments
 }
 \keyword{internal}

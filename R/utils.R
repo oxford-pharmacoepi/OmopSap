@@ -1,9 +1,10 @@
 
 #' Current SAP schema version
 #'
-#' This is the latest supported and recommended SAP schema version
+#' This is the latest supported and recommended SAP schema version.
 #'
-#' @returns The version of the SAP that is supported
+#' @returns A single character string identifying the latest supported SAP
+#'   schema version.
 #' @export
 #'
 #' @examples
@@ -21,7 +22,8 @@ currentSapSchemaVersion <- function() {
 #' always recommended. See latest with `currentSapSchemaVersion()`. Use
 #' `changeSapSchemaVersion()` to change the version of a `sap` object.
 #'
-#' @returns All versions of the SAP that are supported
+#' @returns A character vector of supported SAP schema versions, ordered from
+#'   newest to oldest.
 #' @export
 #'
 #' @examples
@@ -38,7 +40,6 @@ supportedSapSchemaVersions <- function() {
 #'
 #' @inheritParams sapDoc
 #' @inheritParams sapSchemaVersionDoc
-#' @inheritParams checkSap
 #'
 #' @returns The original `omop_sap` object when its version already matches.
 #'   Migrations between different schema versions are not yet implemented.
@@ -60,7 +61,7 @@ changeSapSchemaVersion <- function(sap,
 #'
 #' @inheritParams sapDoc
 #'
-#' @returns The SAP schema version of the `sap` obejct.
+#' @returns The schema version of `sap`, as a single character string.
 #' @export
 #'
 sapSchemaVersion <- function(sap) {

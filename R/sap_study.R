@@ -132,14 +132,13 @@ cli_title <- function(title) {
 
 #' Update the study metadata of a SAP
 #'
-#' @param sap A `omop_sap` object.
 #' @param field One of the study fields (`study_id`, `title`, `authors`, `version`,
-#' and `description`).
+#'   and `description`).
 #' @param value The value to assign, validated using the same rules as
 #'   [newSapStudy()]. Character vectors for `title` and `description` are
 #'   collapsed with newlines. Reset these fields with `""`, or clear authors
 #'   with `character()`. Values cannot contain `NULL` or `NA`.
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
 #'
 #' @return The updated `omop_sap` object. The input object is unchanged.
 #' @export

@@ -13,9 +13,8 @@ and \code{description}. All five fields must be present and cannot contain
 may be an empty character vector. Character vectors supplied for \code{title}
 or \code{description} are collapsed with newlines, as in \code{\link[=createSapStudy]{createSapStudy()}}.}
 
-\item{sapSchemaVersion}{A valid SAP schema version, it must be a choice of
-\code{supportedSapSchemaVersions()}. Current recommended version:
-"0.1.0".}
+\item{sapSchemaVersion}{SAP schema version, supplied as a single string from
+\code{\link[=supportedSapSchemaVersions]{supportedSapSchemaVersions()}}. The default is \code{\link[=currentSapSchemaVersion]{currentSapSchemaVersion()}}.}
 }
 \value{
 An object of class \code{omop_sap_study}.

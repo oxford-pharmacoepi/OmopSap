@@ -16,9 +16,8 @@ sapTypeInfo(
 
 \item{type}{A type name. With \code{NULL}, list the available types.}
 
-\item{sapSchemaVersion}{A valid SAP schema version, it must be a choice of
-\code{supportedSapSchemaVersions()}. Current recommended version:
-"0.1.0".}
+\item{sapSchemaVersion}{SAP schema version, supplied as a single string from
+\code{\link[=supportedSapSchemaVersions]{supportedSapSchemaVersions()}}. The default is \code{\link[=currentSapSchemaVersion]{currentSapSchemaVersion()}}.}
 }
 \value{
 Invisibly, a tibble with \code{type} and \code{label} when \code{type = NULL},

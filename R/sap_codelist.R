@@ -4,12 +4,11 @@
 
 #' Update codelists in a SAP
 #'
-#' @param sap An `omop_sap` object.
 #' @param ... One or more `codelist`, `codelist_with_details`, or
 #'   `concept_set_expression` objects created with \pkg{omopgenerics}.
 #'   Codelist names come from the objects; names assigned to arguments in `...`
 #'   are ignored.
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
 #'
 #' @details
 #' Codelists with matching names are replaced in full, and new names are added.
@@ -114,10 +113,9 @@ appendCodelist <- function(sap,
 
 #' Remove codelists from a SAP
 #'
-#' @param sap An `omop_sap` object.
 #' @param codelistName Character vector of codelist names to remove,
 #'   as listed in `names(sap$codelists)`. Names must not be missing or empty.
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
 #'
 #' @details
 #' Unknown names produce an informational message and are skipped. Removing

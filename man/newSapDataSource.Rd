@@ -14,9 +14,8 @@ lists. The name and acronym are required; omitted optional fields are
 stored as \code{NA_character_}. Input list names are ignored: the collection is
 named and sorted by the validated data source acronyms, which must be unique.}
 
-\item{sapSchemaVersion}{A valid SAP schema version, it must be a choice of
-\code{supportedSapSchemaVersions()}. Current recommended version:
-"0.1.0".}
+\item{sapSchemaVersion}{SAP schema version, supplied as a single string from
+\code{\link[=supportedSapSchemaVersions]{supportedSapSchemaVersions()}}. The default is \code{\link[=currentSapSchemaVersion]{currentSapSchemaVersion()}}.}
 }
 \value{
 An object of class \code{omop_sap_data_source}.

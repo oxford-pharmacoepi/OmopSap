@@ -208,7 +208,6 @@ createSapDataSource <- function(dataSourceName,
 
 #' Update a field in a SAP data source
 #'
-#' @param sap An `omop_sap` object.
 #' @param dataSourceName Acronym of the existing data source to update, as
 #'   listed in `names(sap$data_sources)`.
 #' @param dataSourceField Field to update, using its camelCase name:
@@ -223,7 +222,7 @@ createSapDataSource <- function(dataSourceName,
 #'   the name, acronym, and website URLs must be single strings. Optional fields can be cleared
 #'   with `NULL` or `NA_character_`; the name and acronym must remain non-empty
 #'   and non-missing.
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
 #'
 #' @details
 #' Updating `dataSourceAcronym` also renames the entry in `sap$data_sources`.
@@ -280,11 +279,8 @@ updateDataSource <- function(sap,
 
 #' Append data sources to a SAP
 #'
-#' @param sap An `omop_sap` object.
-#' @param dataSources An `omop_sap_data_source` collection created with
-#'   [createSapDataSource()] or [newSapDataSource()]. It may contain one or more
-#'   data sources, or be empty.
-#' @inheritParams checkSap
+#' @inheritParams sapComponentsDoc
+#' @inheritParams sapDoc
 #'
 #' @details
 #' Existing and appended sources are validated and sorted by acronym.
@@ -332,10 +328,9 @@ appendDataSource <- function(sap,
 
 #' Remove data sources from a SAP
 #'
-#' @param sap An `omop_sap` object.
 #' @param dataSourceName Non-empty character vector of data source acronyms to
 #'   remove, as listed in `names(sap$data_sources)`.
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
 #'
 #' @details
 #' Unknown acronyms produce an informational message and are skipped. Removing

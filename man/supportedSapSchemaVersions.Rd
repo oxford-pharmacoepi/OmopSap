@@ -7,7 +7,8 @@
 supportedSapSchemaVersions()
 }
 \value{
-All versions of the SAP that are supported
+A character vector of supported SAP schema versions, ordered from
+newest to oldest.
 }
 \description{
 These are all the supported SAP schema versions, although the latest is

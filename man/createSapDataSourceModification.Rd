@@ -15,8 +15,8 @@ createSapDataSourceModification(
 "trim_observation_period", "filter_type".
 Parameters are defined in \code{data_source_modifications.csv}.}
 
-\item{dataSourceName}{Character vector of data source acronyms. Values must
-be unique and non-empty. The default, \code{character()}, means all data sources.}
+\item{dataSourceName}{A character vector of unique, non-empty data source
+acronyms. Use \code{character()} to select all data sources.}
 
 \item{...}{Named type-specific parameters, in camel case or snake case.
 See the required parameters for each type below.}

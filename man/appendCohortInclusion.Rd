@@ -9,14 +9,19 @@ appendCohortInclusion(sap, cohortName, inclusions, validation = "none")
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
 
-\item{cohortName}{Name of an existing cohort in the SAP.}
+\item{cohortName}{A cohort name, supplied as a single non-empty string.
+\code{\link[=removeCohort]{removeCohort()}} also accepts a character vector of names. Names identify
+entries in \code{sap$cohorts} and must be unique within a SAP.}
 
-\item{inclusions}{An \code{omop_sap_cohort_inclusion} collection created with
-\code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}} or \code{\link[=newSapCohortInclusion]{newSapCohortInclusion()}}.}
+\item{inclusions}{An ordered \code{omop_sap_cohort_inclusion} collection created
+with \code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}} or \code{\link[=newSapCohortInclusion]{newSapCohortInclusion()}}. It may be
+empty or contain multiple criteria. Their supplied order is preserved.}
 
 \item{validation}{Reference checking and reporting: \code{"none"} skips reference
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
-\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.}
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
+Constructors and editing functions always validate individual fields and
+values, regardless of this option.}
 }
 \value{
 The updated \code{omop_sap} object.

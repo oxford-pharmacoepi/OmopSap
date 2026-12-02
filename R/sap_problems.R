@@ -7,10 +7,7 @@ validationOptions <- c("none", "silent", "message", "warning", "error")
 #' SAP. Component constructors validate individual inputs; this function checks
 #' the references between those components after they have been assembled.
 #'
-#' @param sap An `omop_sap` object.
-#' @param validation Reference checking and reporting: `"none"` skips reference
-#'   checks, `"silent"` checks without output, `"message"` displays the results,
-#'   `"warning"` warns about problems, and `"error"` stops if problems are found.
+#' @inheritParams sapDoc
 #'
 #' @details
 #' References are identified by their input types in the component CSV files.

@@ -99,14 +99,13 @@ createSapCohortInclusion <- function(inclusionType, ...) {
 #' [createSapCohortInclusion()] for parameter tables, or use
 #' `sapTypeInfo("cohort_inclusion", "require_age")` to inspect one type.
 #'
-#' @param sap An `omop_sap` object.
-#' @param cohortName Name of an existing cohort in the SAP.
 #' @param inclusionId A single positive whole-number position identifying an
 #'   existing criterion in the cohort.
 #' @param ... Named fields to change, in camel case or snake case. Unspecified
 #'   fields are retained. When changing `inclusionType`, old parameters are
 #'   discarded and all parameters required by the new type must be supplied.
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
+#' @inheritParams cohortNameDoc
 #'
 #' @return The updated `omop_sap` object.
 #' @seealso [appendCohortInclusion()], [removeCohortInclusion()]
@@ -156,11 +155,9 @@ updateCohortInclusion <- function(sap, cohortName, inclusionId, ..., validation 
 #' [newSapCohortInclusion()] after the cohort's existing criteria. See
 #' [createSapCohortInclusion()] for available types and their arguments.
 #'
-#' @param sap An `omop_sap` object.
-#' @param cohortName Name of an existing cohort in the SAP.
-#' @param inclusions An `omop_sap_cohort_inclusion` collection created with
-#'   [createSapCohortInclusion()] or [newSapCohortInclusion()].
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
+#' @inheritParams cohortNameDoc
+#' @inheritParams sapComponentsDoc
 #'
 #' @details
 #' Criteria are appended in their supplied order. Repeated criteria are retained.
@@ -207,12 +204,11 @@ appendCohortInclusion <- function(sap, cohortName, inclusions, validation = "non
 #' Remove one or more criteria from a cohort. See [createSapCohortInclusion()] for
 #' the inclusion types and arguments used to create replacement criteria.
 #'
-#' @param sap An `omop_sap` object.
-#' @param cohortName Name of an existing cohort in the SAP.
 #' @param inclusionId One or more positive whole-number positions to remove.
 #'   Positions refer to the original collection; duplicates are removed once.
 #'   Unknown positions are reported and skipped.
-#' @inheritParams checkSap
+#' @inheritParams sapDoc
+#' @inheritParams cohortNameDoc
 #'
 #' @details
 #' Remaining criteria keep their order and are numbered consecutively from one.
