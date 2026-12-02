@@ -126,7 +126,7 @@ sapReferenceProblems <- function(x, component, typeId, sap, path, context) {
   )
   fields <- componentValidationSchema(component, version = sap$sap_schema_version, typeId = typeId) |>
     dplyr::as_tibble() |>
-    dplyr::filter(.data$type %in% names(targets))
+    dplyr::filter(.data$type %in% names(.env$targets))
 
   problems <- purrr::map2(fields$argument, fields$type, \(argument, type) {
     target <- targets[[type]]
@@ -140,8 +140,8 @@ sapReferenceProblems <- function(x, component, typeId, sap, path, context) {
 
     dplyr::tibble(reference = setdiff(as.character(x[[argument]]), names(sap[[target]]))) |>
       dplyr::transmute(
-        path = fieldPath,
-        message = paste0(context, " has an undefined ", label, " (", .data$reference, ")", detail, ".")
+        path = .env$fieldPath,
+        message = paste0(.env$context, " has an undefined ", .env$label, " (", .data$reference, ")", .env$detail, ".")
       )
   })
 

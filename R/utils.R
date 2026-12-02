@@ -78,7 +78,7 @@ schemaTypes <- function(object, version = currentSapSchemaVersion()) {
     cli::cli_abort("No type definitions for SAP schema version {.val {version}}.")
   }
   types <- sapTypes[[version]] |>
-    dplyr::filter(.data$object == !!object) |>
+    dplyr::filter(.data$object == .env$object) |>
     dplyr::pull("type_id")
 
   return(types)

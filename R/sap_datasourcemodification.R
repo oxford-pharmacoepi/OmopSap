@@ -305,7 +305,7 @@ validateDataSourceModification <- function(x, call = parent.frame()) {
   type <- x$data_source_modification_type
   omopgenerics::assertChoice(type, unique(fields$type), length = 1, nm = "modificationType", call = call)
   fields <- fields |>
-    dplyr::filter(.data$type == !!type)
+    dplyr::filter(.data$type == .env$type)
   parameterNames <- modificationArgumentNames(fields$parameter)
   expected <- c("data_source_modification_type", "data_source_name", parameterNames)
   missing <- setdiff(parameterNames, names(x))

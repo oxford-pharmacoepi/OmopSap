@@ -14,7 +14,7 @@ validateInput <- function(x,
     fields <- dplyr::tibble(argument = unique(fields$section), required = TRUE)
   } else if (!is.null(section)) {
     fields <- fields |>
-      dplyr::filter(.data$section == !!section)
+      dplyr::filter(.data$section == .env$section)
     if (nrow(fields) == 0) {
       cli::cli_abort("Unknown section {.val {section}} for {.cls {component}}.", call = call)
     }
@@ -94,7 +94,7 @@ componentValidationSchema <- function(component,
     cli::cli_abort("Unknown SAP schema version: {.val {version}}.", call = call)
   }
   registry <- sapComponentRegistry[[version]]
-  aliases <- purrr::set_names(registry$component, registry$object)
+  aliases <- rlang::set_names(registry$component, registry$object)
   if (component %in% names(aliases)) {
     component <- aliases[[component]]
   }
@@ -108,7 +108,7 @@ componentValidationSchema <- function(component,
   if (identical(component, "omop_sap_data_source_modification") && !is.null(typeId)) {
     omopgenerics::assertChoice(typeId, unique(fields$type), length = 1, nm = "modificationType", call = call)
     selected <- fields |>
-      dplyr::filter(.data$type == !!typeId)
+      dplyr::filter(.data$type == .env$typeId)
     fields <- dplyr::tibble(
       argument = c("data_source_modification_type", "data_source_name", modificationArgumentNames(selected$parameter)),
       type = c("modification_type", "source_names", selected$value), required = TRUE
@@ -119,7 +119,7 @@ componentValidationSchema <- function(component,
   }
   if ("type_id" %in% names(fields)) {
     fields <- fields |>
-      dplyr::filter(is.na(.data$type_id) | !nzchar(.data$type_id) | .data$type_id %in% !!typeId)
+      dplyr::filter(is.na(.data$type_id) | !nzchar(.data$type_id) | .data$type_id %in% .env$typeId)
   }
   paths <- if ("section" %in% names(fields)) paste(fields$section, fields$argument) else fields$argument
   if (anyDuplicated(paths)) {
@@ -140,10 +140,10 @@ validateObject <- function(x,
   fields <- componentValidationSchema(component, call = call, version = version, typeId = typeId)
   if (!is.null(section)) {
     fields <- fields |>
-      dplyr::filter(.data$section == !!section)
+      dplyr::filter(.data$section == .env$section)
   }
   field <- fields |>
-    dplyr::filter(.data$argument == !!argument)
+    dplyr::filter(.data$argument == .env$argument)
   if (nrow(field) == 0) {
     cli::cli_abort("Argument {.arg {argument}} does not exist for {.cls {component}}.", call = call)
   }

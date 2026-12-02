@@ -113,7 +113,7 @@ createSapAnalysis <- function(analysisName,
     data_source_name = dataSourceName
   ), analysisArguments(list(...)))
   analyses <- list(analysis) |>
-    purrr::set_names(analysisName)
+    rlang::set_names(analysisName)
 
   return(newSapAnalysis(analyses))
 }

@@ -80,4 +80,7 @@ export(updateCohortInclusion)
 export(updateDataSource)
 export(updateDataSourceModification)
 export(updateStudy)
-importFrom(rlang,.data)
+importFrom(rlang,
+  .data,
+  .env
+)

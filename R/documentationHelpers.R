@@ -70,7 +70,7 @@ parameterDocumentation <- function(component) {
 
   sections <- purrr::map_chr(schemaTypes(component, version = version), \(type) {
     parameters <- fields |>
-      dplyr::filter(.data$type_id %in% !!type)
+      dplyr::filter(.data$type_id %in% .env$type)
     heading <- paste0("### `", type, "`\n\n")
     if (nrow(parameters) == 0) {
       return(paste0(heading, "No additional parameters."))

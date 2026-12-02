@@ -266,7 +266,7 @@ updateDataSource <- function(sap,
 
   # find the data source and update it
   field <- fields |>
-    dplyr::slice(match(dataSourceField, fieldNames))
+    dplyr::slice(match(.env$dataSourceField, .env$fieldNames))
   sources <- unclass(sap$data_sources)
   sources[[dataSourceName]][[field$section]][field$argument] <- list(dataSourceValue)
 
@@ -401,7 +401,7 @@ validateDataSourceDescription <- function(x,
   }
 
   x <- x |>
-    purrr::set_names(sourceNames)
+    rlang::set_names(sourceNames)
   x <- x[order(names(x))]
 
   # create sap data source

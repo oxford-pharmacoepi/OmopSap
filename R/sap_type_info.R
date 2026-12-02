@@ -71,7 +71,7 @@ sapTypeInfo <- function(component,
   omopgenerics::assertChoice(component, names(titles), length = 1)
   types <- sapTypes[[version]] |>
     dplyr::as_tibble() |>
-    dplyr::filter(.data$object == !!component) |>
+    dplyr::filter(.data$object == .env$component) |>
     dplyr::select(type = "type_id", "label")
   omopgenerics::assertChoice(type, types$type, length = 1, null = TRUE)
 
@@ -89,7 +89,7 @@ sapTypeInfo <- function(component,
     return(invisible(types))
   }
   parameters <- typeParameterInfo(component, version) |>
-    dplyr::filter(.data$type_id == !!type) |>
+    dplyr::filter(.data$type_id == .env$type) |>
     dplyr::select("argument", "type", "default", "description")
 
   # Show where to use the type, followed by its arguments and input guidance.

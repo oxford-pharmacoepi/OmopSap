@@ -140,7 +140,7 @@ exportStudy <- function(study) {
 exportDataSources <- function(dataSources) {
   dataSources <- unclass(dataSources)
   if (length(dataSources) == 0) {
-    dataSources <- purrr::set_names(list(), character())
+    dataSources <- rlang::set_names(list(), character())
   }
   return(dataSources)
 }
@@ -151,7 +151,7 @@ exportCodelists <- function(codelists) {
       return(entry)
     })
   if (length(codelists) == 0) {
-    codelists <- purrr::set_names(list(), character())
+    codelists <- rlang::set_names(list(), character())
   }
   return(codelists)
 }
@@ -168,7 +168,7 @@ exportCohorts <- function(cohorts, version) {
       return(cohort)
     })
   if (length(cohorts) == 0) {
-    cohorts <- purrr::set_names(list(), character())
+    cohorts <- rlang::set_names(list(), character())
   }
   return(cohorts)
 }
@@ -178,14 +178,14 @@ exportAnalyses <- function(analyses, version) {
       exportSapParameters(analysis, "analysis", analysis$analysis_type, version)
     })
   if (length(analyses) == 0) {
-    analyses <- purrr::set_names(list(), character())
+    analyses <- rlang::set_names(list(), character())
   }
   return(analyses)
 }
 exportSapParameters <- function(x, component, typeId, version) {
   x <- unclass(x)
   fields <- componentValidationSchema(component, typeId = typeId, version = version) |>
-    dplyr::filter(.data$argument %in% names(x))
+    dplyr::filter(.data$argument %in% names(.env$x))
   parameters <- purrr::map2(fields$argument, fields$type, \(name, type) {
     value <- x[[name]]
     if (is.null(value)) {
@@ -207,7 +207,7 @@ exportSapParameters <- function(x, component, typeId, version) {
       value
     )
   }) |>
-    purrr::set_names(fields$argument)
+    rlang::set_names(fields$argument)
   x[names(parameters)] <- parameters
 
   return(x)
@@ -249,7 +249,7 @@ importStudy <- function(study) {
 importCodelists <- function(codelists) {
   purrr::imap(codelists, \(entry, name) {
     content <- decodeCodelistTable(entry$content)
-    content <- purrr::set_names(list(content), name)
+    content <- rlang::set_names(list(content), name)
 
     # reconstruct external objects with their own constructors
     switch(
@@ -278,7 +278,7 @@ importAnalyses <- function(analyses, version) {
 }
 importSapParameters <- function(x, component, typeId, version) {
   fields <- componentValidationSchema(component, typeId = typeId, version = version) |>
-    dplyr::filter(.data$argument %in% names(x))
+    dplyr::filter(.data$argument %in% names(.env$x))
   parameters <- purrr::map2(fields$argument, fields$type, \(name, type) {
     value <- x[[name]]
     if (is.null(value)) {
@@ -300,7 +300,7 @@ importSapParameters <- function(x, component, typeId, version) {
       value
     )
   }) |>
-    purrr::set_names(fields$argument)
+    rlang::set_names(fields$argument)
   x[names(parameters)] <- parameters
 
   return(x)
@@ -333,7 +333,7 @@ encodeCodelistTable <- function(table) {
 decodeCodelistTable <- function(table) {
   columnNames <- importVector(table$columns)
   columns <- columnNames |>
-    purrr::set_names() |>
+    rlang::set_names() |>
     purrr::map(\(name) {
       purrr::map(table$rows, name) |>
         importVector()

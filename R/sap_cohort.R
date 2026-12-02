@@ -100,7 +100,7 @@ createSapCohort <- function(cohortName,
   base <- c(list(cohort_type = cohortType), cohortArguments(list(...)))
   cohort <- list(base_cohort = base, inclusions = inclusions)
   cohorts <- list(cohort) |>
-    purrr::set_names(cohortName)
+    rlang::set_names(cohortName)
 
   return(newSapCohort(cohorts))
 }
