@@ -20,3 +20,4 @@
 ^shinySAP\.Rcheck$
 ^shinySAP_.*\.tar\.gz$
 ^\.gstack$
+^codecov\.yml$

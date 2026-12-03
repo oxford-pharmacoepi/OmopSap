@@ -20,3 +20,5 @@ inst/app/output/
 *.Rcheck/
 shinySAP_*.tar.gz
 OmopSap_*.tar.gz
+
+AGENTS.md

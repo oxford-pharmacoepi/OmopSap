@@ -11,8 +11,8 @@ Tools for capturing Statistical Analysis Plans in a structured, machine-readable
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://oxford-pharmacoepi.github.io/shinySAP/}
-  \item Report bugs at \url{https://github.com/oxford-pharmacoepi/shinySAP/issues}
+  \item \url{https://oxford-pharmacoepi.github.io/OmopSap/}
+  \item Report bugs at \url{https://github.com/oxford-pharmacoepi/OmopSap/issues}
 }
 
 }
