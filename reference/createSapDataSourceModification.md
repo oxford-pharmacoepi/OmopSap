@@ -61,10 +61,10 @@ storage; the order of modifications in a collection is preserved.
 
 ## See also
 
-[`newSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapDataSourceModification.md),
-[`appendDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendDataSourceModification.md),
-[`updateDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateDataSourceModification.md),
-[`removeDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeDataSourceModification.md)
+[`newSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapDataSourceModification.md),
+[`appendDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendDataSourceModification.md),
+[`updateDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateDataSourceModification.md),
+[`removeDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeDataSourceModification.md)
 
 ## Examples
 

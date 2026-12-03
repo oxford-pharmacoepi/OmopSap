@@ -38,8 +38,8 @@ Removing all sources leaves an empty `omop_sap_data_source` collection.
 
 ## See also
 
-[`appendDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendDataSource.md),
-[`updateDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateDataSource.md)
+[`appendDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendDataSource.md),
+[`updateDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateDataSource.md)
 
 ## Examples
 

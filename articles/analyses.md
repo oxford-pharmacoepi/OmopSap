@@ -8,19 +8,19 @@ library(omopgenerics)
 
 An analysis has a unique name, an analysis type, a selection of data
 sources, and parameters for that type. It refers to
-[cohorts](https://oxford-pharmacoepi.github.io/shinySAP/articles/cohorts.md)
+[cohorts](https://oxford-pharmacoepi.github.io/OmopSap/articles/cohorts.md)
 by their names in the SAP. This vignette describes how to record those
 specifications; constructing a SAP does not run the analyses or require
 a database.
 
 See [Create a SAP
-programmatically](https://oxford-pharmacoepi.github.io/shinySAP/articles/getting-started.md)
+programmatically](https://oxford-pharmacoepi.github.io/OmopSap/articles/getting-started.md)
 for assembling and exporting a complete SAP.
 
 ## Discover analysis types
 
 Use
-[`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapTypeInfo.md)
+[`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapTypeInfo.md)
 to list types and inspect their arguments, accepted inputs, and
 defaults:
 
@@ -59,7 +59,7 @@ sapTypeInfo("analysis", "incidence")
 #>   Include estimates for the overall population.
 ```
 
-[`createSapAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
+[`createSapAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
 creates a collection containing one analysis. The name identifies the
 analysis for subsequent editing and must be unique within the SAP.
 Combine multiple analyses with [`c()`](https://rdrr.io/r/base/c.html).
@@ -81,7 +81,7 @@ incidence
 
 The cohort names can be specified before the cohorts have been created.
 Constructors validate the parameter values;
-[`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
+[`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md)
 checks that the references exist once the components are assembled.
 
 ## Common arguments and input types
@@ -97,7 +97,7 @@ All analysis types accept these constructor arguments:
 
 `dataSourceName` refers to an acronym such as `"ED"`, rather than a
 source’s full descriptive name. See [Data
-sources](https://oxford-pharmacoepi.github.io/shinySAP/articles/data-sources.md).
+sources](https://oxford-pharmacoepi.github.io/OmopSap/articles/data-sources.md).
 It defaults to [`character()`](https://rdrr.io/r/base/character.html),
 so the example above applies to all sources in the SAP.
 
@@ -326,13 +326,13 @@ sap$analyses$treatment_initiation$data_source_name
 
 ## Add, change, and remove analyses
 
-[`appendAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
+[`appendAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
 adds analyses created with
-[`createSapAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
+[`createSapAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
 or
-[`newSapAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md).
+[`newSapAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md).
 Duplicate names are rejected; use
-[`updateAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
+[`updateAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
 to change an existing entry.
 
 ``` r
@@ -379,9 +379,9 @@ problems
 
 ## Construct from an existing list
 
-[`newSapAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
+[`newSapAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
 accepts a named list, using the same validation and defaults as
-[`createSapAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md).
+[`createSapAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md).
 Each list name becomes the analysis name. Omitting `data_source_name`
 selects all data sources.
 

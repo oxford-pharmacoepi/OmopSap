@@ -1,7 +1,7 @@
 # Construct an ordered collection of data source modifications
 
 Construct modifications from lists. Use
-[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSourceModification.md)
+[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSourceModification.md)
 to create a modification with named arguments and see the parameter
 tables for each type.
 `sapTypeInfo("data_source_modification", "filter_type")` shows the

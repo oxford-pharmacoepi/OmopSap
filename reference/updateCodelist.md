@@ -40,12 +40,12 @@ added. Other codelists are preserved. The resulting collection is sorted
 by name. Duplicate names within the supplied codelists are rejected.
 Supplying no codelists, or an empty collection, leaves the SAP
 unchanged. Column types follow the codelist rules described in
-[`createSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSap.md).
+[`createSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSap.md).
 
 ## See also
 
-[`appendCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendCodelist.md),
-[`removeCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeCodelist.md)
+[`appendCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendCodelist.md),
+[`removeCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeCodelist.md)
 
 ## Examples
 

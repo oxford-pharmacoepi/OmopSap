@@ -50,9 +50,9 @@ Parameters are defined in `cohort_inclusion.csv`.
 
 ## See also
 
-[`appendCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendCohortInclusion.md),
-[`updateCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateCohortInclusion.md),
-[`removeCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeCohortInclusion.md)
+[`appendCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendCohortInclusion.md),
+[`updateCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateCohortInclusion.md),
+[`removeCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeCohortInclusion.md)
 
 ## Examples
 

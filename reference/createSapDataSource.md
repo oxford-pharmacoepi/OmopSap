@@ -107,7 +107,7 @@ createSapDataSource(
 
 An object of class `omop_sap_data_source` containing one description,
 named by `dataSourceAcronym`. It can be passed to
-[`createSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSap.md)
+[`createSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSap.md)
 as `dataSources` or combined with other sources using
 [`c()`](https://rdrr.io/r/base/c.html).
 
@@ -116,13 +116,13 @@ as `dataSources` or combined with other sources using
 The name, acronym, and website URLs must be single character strings.
 Other descriptive fields accept character vectors, collapsed into a
 single string separated by newlines by
-[`newSapDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapDataSource.md).
+[`newSapDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapDataSource.md).
 Optional arguments default to `NULL` and are stored as `NA_character_`;
 they may also be supplied as `NA_character_`.
 
 ## See also
 
-[`newSapDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapDataSource.md)
+[`newSapDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapDataSource.md)
 for constructing a collection from lists.
 
 ## Examples

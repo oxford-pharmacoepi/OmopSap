@@ -99,7 +99,7 @@ expression
 
 Pass one upstream object or a list containing several supported objects
 to
-[`createSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSap.md).
+[`createSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSap.md).
 The collection is sorted by name. Every codelist name must be non-empty
 and unique across the supplied objects.
 
@@ -163,7 +163,7 @@ rejected; use `NA` for missing dates.
 ## Append, replace, and remove
 
 Use
-[`appendCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendCodelist.md)
+[`appendCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendCodelist.md)
 to add names that are not already present. It accepts several upstream
 objects through `...`.
 
@@ -179,7 +179,7 @@ names(sap$codelists)
 #> [3] "additional_concepts"      "reviewed_concepts"
 ```
 
-[`updateCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateCodelist.md)
+[`updateCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateCodelist.md)
 replaces each matching codelist in full and adds any new names. Other
 entries are retained. The codelist’s name comes from the upstream
 object; naming an argument in `...` does not rename the codelist.
@@ -213,7 +213,7 @@ names(sap$codelists)
 ```
 
 Appending an existing name produces an error; use
-[`updateCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateCodelist.md)
+[`updateCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateCodelist.md)
 to replace it. Removing an unknown name reports it and leaves the other
 entries unchanged.
 
@@ -235,7 +235,7 @@ checkSap(sap, validation = "error")
 ```
 
 Constructors validate the argument’s input type.
-[`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
+[`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md)
 checks that a referenced codelist exists after components have been
 assembled. The editing functions default to `validation = "none"`,
 allowing related components to be edited before running those
@@ -244,9 +244,9 @@ cross-component checks.
 ## Export and import
 
 Use
-[`exportSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/exportSap.md)
+[`exportSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/exportSap.md)
 and
-[`importSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/importSap.md)
+[`importSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/importSap.md)
 to save the complete SAP. Codelist representations and the column types
 listed above are retained.
 
@@ -263,5 +263,5 @@ unlink(outputDirectory, recursive = TRUE)
 ```
 
 See [Cohorts and inclusion
-criteria](https://oxford-pharmacoepi.github.io/shinySAP/articles/cohorts.md)
+criteria](https://oxford-pharmacoepi.github.io/OmopSap/articles/cohorts.md)
 for more about cohort definitions.

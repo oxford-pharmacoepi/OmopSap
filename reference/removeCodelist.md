@@ -40,8 +40,8 @@ codelists were removed and leaves the SAP unchanged.
 
 ## See also
 
-[`appendCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendCodelist.md),
-[`updateCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateCodelist.md)
+[`appendCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendCodelist.md),
+[`updateCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateCodelist.md)
 
 ## Examples
 

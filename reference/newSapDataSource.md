@@ -1,7 +1,7 @@
 # Create a Data Source Description
 
 This is a low level constructor, please use
-[`createSapDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSource.md)
+[`createSapDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSource.md)
 for a user friendly `omop_sap_data_source` constructor.
 
 ## Usage
@@ -25,9 +25,9 @@ newSapDataSource(x, sapSchemaVersion = currentSapSchemaVersion())
 - sapSchemaVersion:
 
   SAP schema version, supplied as a single string from
-  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/supportedSapSchemaVersions.md).
+  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/supportedSapSchemaVersions.md).
   The default is
-  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/currentSapSchemaVersion.md).
+  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/currentSapSchemaVersion.md).
 
 ## Value
 

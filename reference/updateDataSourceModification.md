@@ -2,7 +2,7 @@
 
 Change the type, data sources, or parameters of an existing
 modification. See
-[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSourceModification.md)
+[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSourceModification.md)
 for parameter tables, or use
 `sapTypeInfo("data_source_modification", "filter_type")` to inspect one
 type.
@@ -28,7 +28,7 @@ updateDataSourceModification(sap, modificationId, ..., validation = "none")
 
   Named fields to change: `modificationType`, `dataSourceName`, or
   type-specific parameters accepted by
-  [`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSourceModification.md).
+  [`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSourceModification.md).
   Snake case field names are also accepted. Unspecified fields are
   retained. When changing type, old type-specific parameters are
   discarded and all parameters required by the new type must be
@@ -48,8 +48,8 @@ The updated `omop_sap` object. The input object is unchanged.
 
 ## See also
 
-[`appendDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendDataSourceModification.md),
-[`removeDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeDataSourceModification.md)
+[`appendDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendDataSourceModification.md),
+[`removeDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeDataSourceModification.md)
 
 ## Examples
 

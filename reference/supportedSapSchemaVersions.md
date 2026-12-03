@@ -2,9 +2,9 @@
 
 These are all the supported SAP schema versions, although the latest is
 always recommended. See latest with
-[`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/currentSapSchemaVersion.md).
+[`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/currentSapSchemaVersion.md).
 Use
-[`changeSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/changeSapSchemaVersion.md)
+[`changeSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/changeSapSchemaVersion.md)
 to change the version of a `sap` object.
 
 ## Usage

@@ -38,7 +38,7 @@ updateDataSource(
 - dataSourceValue:
 
   New value, validated by
-  [`newSapDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapDataSource.md).
+  [`newSapDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapDataSource.md).
   Character vectors in descriptive text fields are joined with newlines;
   the name, acronym, and website URLs must be single strings. Optional
   fields can be cleared with `NULL` or `NA_character_`; the name and
@@ -64,9 +64,9 @@ acronyms are rejected.
 
 ## See also
 
-[`createSapDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSource.md),
-[`appendDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendDataSource.md),
-[`removeDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeDataSource.md)
+[`createSapDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSource.md),
+[`appendDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendDataSource.md),
+[`removeDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeDataSource.md)
 
 ## Examples
 

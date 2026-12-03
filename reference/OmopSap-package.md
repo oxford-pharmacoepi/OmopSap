@@ -7,9 +7,9 @@ machine-readable format, with an accompanying Shiny application.
 
 Useful links:
 
-- <https://oxford-pharmacoepi.github.io/shinySAP/>
+- <https://oxford-pharmacoepi.github.io/OmopSap/>
 
-- Report bugs at <https://github.com/oxford-pharmacoepi/shinySAP/issues>
+- Report bugs at <https://github.com/oxford-pharmacoepi/OmopSap/issues>
 
 ## Author
 

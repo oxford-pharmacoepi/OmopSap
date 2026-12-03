@@ -38,7 +38,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
-<li class="nav-item"><a class="external-link nav-link" href="https://github.com/oxford-pharmacoepi/shinySAP/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/oxford-pharmacoepi/OmopSap/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -52,77 +52,158 @@
 <!-- badges: start -->
 
 <p>The goal of <strong>OmopSap</strong> is to create structured, reproducible Statistical Analysis Plans (SAPs) for studies using the OMOP Common Data Model.</p>
-<p>Build a plan from study metadata, data source descriptions, codelists, cohort definitions, and analyses. The package validates their inputs, checks references between components, and saves the complete plan as JSON. You can write and review a plan without connecting to a database.</p>
+<p>The package validates inputs, checks references between components, and saves the complete plan as JSON. You can write and review a plan without connecting to a database.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>You can install the development version of OmopSap from <a href="https://github.com/oxford-pharmacoepi/shinySAP" class="external-link">GitHub</a> with:</p>
+<p>You can install the development version of OmopSap from <a href="https://github.com/oxford-pharmacoepi/OmopSap" class="external-link">GitHub</a> with:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://pak.r-lib.org/" class="external-link">pak</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"oxford-pharmacoepi/shinySAP"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://pak.r-lib.org/reference/pkg_install.html" class="external-link">pkg_install</a></span><span class="op">(</span><span class="st">"oxford-pharmacoepi/OmopSap"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="the-sap-object">The SAP object<a class="anchor" aria-label="anchor" href="#the-sap-object"></a>
+</h2>
+<p>A SAP contains six component groups:</p>
+<ul>
+<li>
+<strong>Study:</strong> metadata such as the study identifier, title, and authors.</li>
+<li>
+<strong>Data sources:</strong> descriptions of the databases participating in the study.</li>
+<li>
+<strong>Data source modifications:</strong> ordered preprocessing steps, such as retaining drug dispensations rather than prescriptions.</li>
+<li>
+<strong>Codelists:</strong> named concept sets used to define cohorts or analyses.</li>
+<li>
+<strong>Cohorts:</strong> named definitions, each with one base cohort and zero or more ordered inclusion criteria.</li>
+<li>
+<strong>Analyses:</strong> named specifications of the analyses to conduct.</li>
+</ul>
+<p>Study metadata is required. The other groups can be left empty and added later.</p>
 </div>
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
-<p>This example defines a population, a concept cohort, and an incidence analysis. The concept IDs illustrate the API; use reviewed codelists for your study.</p>
+<p>Create the components separately, then combine them with <code><a href="reference/createSap.html">createSap()</a></code>. This example defines two data sources, an adult population, a diabetes cohort with an age inclusion criterion, and an incidence analysis. The concept IDs illustrate the API; use reviewed codelists for your study.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://oxford-pharmacoepi.github.io/shinySAP/">OmopSap</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://darwin-eu.github.io/omopgenerics/" class="external-link">omopgenerics</a></span><span class="op">)</span></span>
-<span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://oxford-pharmacoepi.github.io/OmopSap/">OmopSap</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://darwin-eu.github.io/omopgenerics/" class="external-link">omopgenerics</a></span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># create the study metadata</span></span>
 <span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/createSapStudy.html">createSapStudy</a></span><span class="op">(</span></span>
 <span>  studyId <span class="op">=</span> <span class="st">"SAP-EXAMPLE"</span>,</span>
-<span>  title <span class="op">=</span> <span class="st">"Incidence of recorded diabetes"</span>,</span>
+<span>  title <span class="op">=</span> <span class="st">"Incidence of recorded diabetes in adults"</span>,</span>
 <span>  authors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"First author"</span>, <span class="st">"Second author"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sources</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/createSapDataSource.html">createSapDataSource</a></span><span class="op">(</span></span>
-<span>  dataSourceName <span class="op">=</span> <span class="st">"Example primary care database"</span>,</span>
-<span>  dataSourceAcronym <span class="op">=</span> <span class="st">"EDS"</span>,</span>
-<span>  geography <span class="op">=</span> <span class="st">"United Kingdom"</span></span>
+<span><span class="co"># define two data sources</span></span>
+<span><span class="va">sources</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="reference/createSapDataSource.html">createSapDataSource</a></span><span class="op">(</span></span>
+<span>    dataSourceName <span class="op">=</span> <span class="st">"Example primary care"</span>,</span>
+<span>    dataSourceAcronym <span class="op">=</span> <span class="st">"EPC"</span>,</span>
+<span>    geography <span class="op">=</span> <span class="st">"United Kingdom"</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="reference/createSapDataSource.html">createSapDataSource</a></span><span class="op">(</span></span>
+<span>    dataSourceName <span class="op">=</span> <span class="st">"Example secondary care"</span>,</span>
+<span>    dataSourceAcronym <span class="op">=</span> <span class="st">"ESC"</span>,</span>
+<span>    geography <span class="op">=</span> <span class="st">"United Kingdom"</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">codelists</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/newCodelist.html" class="external-link">newCodelist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>diabetes <span class="op">=</span> <span class="fl">201826L</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># create two codelists</span></span>
+<span><span class="va">codelists</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://darwin-eu.github.io/omopgenerics/reference/newCodelist.html" class="external-link">newCodelist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  diabetes <span class="op">=</span> <span class="fl">201826L</span>,</span>
+<span>  acetaminophen <span class="op">=</span> <span class="fl">1125315L</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># define the population and cases</span></span>
 <span><span class="va">cohorts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="reference/sapCohorts.html">createSapCohort</a></span><span class="op">(</span><span class="st">"population"</span>, <span class="st">"denominator"</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="reference/sapCohorts.html">createSapCohort</a></span><span class="op">(</span><span class="st">"cases"</span>, <span class="st">"concept"</span>, conceptSet <span class="op">=</span> <span class="st">"diabetes"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="reference/sapCohorts.html">createSapCohort</a></span><span class="op">(</span></span>
+<span>    cohortName <span class="op">=</span> <span class="st">"population"</span>,</span>
+<span>    cohortType <span class="op">=</span> <span class="st">"denominator"</span>,</span>
+<span>    ageGroup <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">18</span>, <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="reference/sapCohorts.html">createSapCohort</a></span><span class="op">(</span></span>
+<span>    cohortName <span class="op">=</span> <span class="st">"cases"</span>,</span>
+<span>    cohortType <span class="op">=</span> <span class="st">"concept"</span>,</span>
+<span>    conceptSet <span class="op">=</span> <span class="st">"diabetes"</span>,</span>
+<span>    inclusions <span class="op">=</span> <span class="fu"><a href="reference/createSapCohortInclusion.html">createSapCohortInclusion</a></span><span class="op">(</span></span>
+<span>      inclusionType <span class="op">=</span> <span class="st">"require_age"</span>,</span>
+<span>      ageRange <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">18</span>, <span class="cn">Inf</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># define an incidence analysis</span></span>
 <span><span class="va">analyses</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sapAnalyses.html">createSapAnalysis</a></span><span class="op">(</span></span>
 <span>  analysisName <span class="op">=</span> <span class="st">"diabetes_incidence"</span>,</span>
+<span>  dataSourceName <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"EPC"</span>, <span class="st">"ESC"</span><span class="op">)</span>,</span>
 <span>  analysisType <span class="op">=</span> <span class="st">"incidence"</span>,</span>
 <span>  denominatorCohortName <span class="op">=</span> <span class="st">"population"</span>,</span>
 <span>  outcomeCohortName <span class="op">=</span> <span class="st">"cases"</span>,</span>
 <span>  interval <span class="op">=</span> <span class="st">"years"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># combine the components into a SAP</span></span>
 <span><span class="va">sap</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/createSap.html">createSap</a></span><span class="op">(</span></span>
 <span>  study <span class="op">=</span> <span class="va">study</span>,</span>
 <span>  dataSources <span class="op">=</span> <span class="va">sources</span>,</span>
 <span>  codelists <span class="op">=</span> <span class="va">codelists</span>,</span>
 <span>  cohorts <span class="op">=</span> <span class="va">cohorts</span>,</span>
 <span>  analyses <span class="op">=</span> <span class="va">analyses</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>Codelists, cohorts, and analyses are identified by name; data sources use their acronyms. Editing functions return the updated SAP and work with native pipes:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; ✔ No problems detected in SAP.</span></span>
+<span><span class="va">sap</span></span>
+<span><span class="co">#&gt; ── OMOP Study metadata ────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; • Study ID: SAP-EXAMPLE</span></span>
+<span><span class="co">#&gt; • Title: Incidence of recorded diabetes in adults</span></span>
+<span><span class="co">#&gt; • Authors: First author &amp; Second author</span></span>
+<span><span class="co">#&gt; • Version: ‘1.0.0’</span></span>
+<span><span class="co">#&gt; ── Data Sources ───────────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; • Example primary care (EPC)</span></span>
+<span><span class="co">#&gt; • Example secondary care (ESC)</span></span>
+<span><span class="co">#&gt; ── OMOP Codelists ─────────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; • 2 Codelists:</span></span>
+<span><span class="co">#&gt;  - acetaminophen                    - diabetes</span></span>
+<span><span class="co">#&gt; ── OMOP Cohorts ───────────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; • cases: concept, 1 inclusion criteria</span></span>
+<span><span class="co">#&gt; • population: denominator, 0 inclusion criteria</span></span>
+<span><span class="co">#&gt; ── OMOP Analyses ──────────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; • diabetes_incidence: incidence</span></span></code></pre></div>
+<p>Codelist, cohort, and analysis names must be unique within their respective groups. Data sources are identified by unique acronyms. Modifications and inclusion criteria retain their supplied order.</p>
+<p>Analyses use all data sources by default. Set <code>dataSourceName</code> to select specific data source acronyms.</p>
+<p>Editing functions return the updated SAP and work with native pipes:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sap</span> <span class="op">&lt;-</span> <span class="va">sap</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/sapCohorts.html">updateCohort</a></span><span class="op">(</span><span class="st">"population"</span>, daysPriorObservation <span class="op">=</span> <span class="fl">365</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/sapAnalyses.html">updateAnalysis</a></span><span class="op">(</span><span class="st">"diabetes_incidence"</span>, washout <span class="op">=</span> <span class="fl">365</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sap</span><span class="op">$</span><span class="va">analyses</span></span>
+<span><span class="va">sap</span></span>
+<span><span class="co">#&gt; ── OMOP Study metadata ────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; • Study ID: SAP-EXAMPLE</span></span>
+<span><span class="co">#&gt; • Title: Incidence of recorded diabetes in adults</span></span>
+<span><span class="co">#&gt; • Authors: First author &amp; Second author</span></span>
+<span><span class="co">#&gt; • Version: ‘1.0.0’</span></span>
+<span><span class="co">#&gt; ── Data Sources ───────────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; • Example primary care (EPC)</span></span>
+<span><span class="co">#&gt; • Example secondary care (ESC)</span></span>
+<span><span class="co">#&gt; ── OMOP Codelists ─────────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; • 2 Codelists:</span></span>
+<span><span class="co">#&gt;  - acetaminophen                    - diabetes</span></span>
+<span><span class="co">#&gt; ── OMOP Cohorts ───────────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; • cases: concept, 1 inclusion criteria</span></span>
+<span><span class="co">#&gt; • population: denominator, 0 inclusion criteria</span></span>
 <span><span class="co">#&gt; ── OMOP Analyses ──────────────────────────────────────────────────────────────</span></span>
-<span><span class="co">#&gt; • diabetes_incidence: incidence</span></span>
-<span><span class="fu"><a href="reference/checkSap.html">checkSap</a></span><span class="op">(</span><span class="va">sap</span><span class="op">)</span></span>
-<span><span class="co">#&gt; ✔ No problems detected in SAP.</span></span></code></pre></div>
+<span><span class="co">#&gt; • diabetes_incidence: incidence</span></span></code></pre></div>
 <p>The plan records the definitions and analysis settings. Creating it does not generate cohorts or run the estimators against a database.</p>
 </div>
 <div class="section level2">
 <h2 id="save-and-share-a-plan">Save and share a plan<a class="anchor" aria-label="anchor" href="#save-and-share-a-plan"></a>
 </h2>
 <p><code><a href="reference/exportSap.html">exportSap()</a></code> writes a JSON file; <code><a href="reference/importSap.html">importSap()</a></code> reconstructs its components, including dates, codelists, and ordered inclusion criteria.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="st">"OmopSap-"</span><span class="op">)</span></span>
 <span><span class="va">file</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/exportSap.html">exportSap</a></span><span class="op">(</span><span class="va">sap</span>, path <span class="op">=</span> <span class="va">path</span>, validation <span class="op">=</span> <span class="st">"error"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ✔ No problems detected in SAP.</span></span>
@@ -138,7 +219,7 @@
 <div class="section level2">
 <h2 id="learn-more">Learn more<a class="anchor" aria-label="anchor" href="#learn-more"></a>
 </h2>
-<p>Start with <a href="https://oxford-pharmacoepi.github.io/shinySAP/articles/getting-started.html">Creating a SAP programmatically</a> for a complete example, including data source modifications, cohort inclusions, and reference checking.</p>
+<p>Start with <a href="https://oxford-pharmacoepi.github.io/OmopSap/articles/getting-started.html">Creating a SAP programmatically</a> for a complete example, including data source modifications, cohort inclusions, and reference checking.</p>
 <table class="table">
 <colgroup>
 <col width="50%">
@@ -151,39 +232,39 @@
 <tbody>
 <tr>
 <td>Study</td>
-<td><a href="https://oxford-pharmacoepi.github.io/shinySAP/articles/study.html">Identifiers, authors, and versioning</a></td>
+<td><a href="https://oxford-pharmacoepi.github.io/OmopSap/articles/study.html">Identifiers, authors, and versioning</a></td>
 </tr>
 <tr>
 <td>Data sources</td>
-<td><a href="https://oxford-pharmacoepi.github.io/shinySAP/articles/data-sources.html">Descriptions and acronyms</a></td>
+<td><a href="https://oxford-pharmacoepi.github.io/OmopSap/articles/data-sources.html">Descriptions and acronyms</a></td>
 </tr>
 <tr>
 <td>Data source modifications</td>
-<td><a href="https://oxford-pharmacoepi.github.io/shinySAP/articles/data-source-modifications.html">Types, arguments, and ordered steps</a></td>
+<td><a href="https://oxford-pharmacoepi.github.io/OmopSap/articles/data-source-modifications.html">Types, arguments, and ordered steps</a></td>
 </tr>
 <tr>
 <td>Codelists</td>
-<td><a href="https://oxford-pharmacoepi.github.io/shinySAP/articles/codelists.html">Codelists, details, and concept set expressions</a></td>
+<td><a href="https://oxford-pharmacoepi.github.io/OmopSap/articles/codelists.html">Codelists, codelists with details, and concept set expressions</a></td>
 </tr>
 <tr>
 <td>Cohorts</td>
-<td><a href="https://oxford-pharmacoepi.github.io/shinySAP/articles/cohorts.html">Base cohorts and ordered inclusion criteria</a></td>
+<td><a href="https://oxford-pharmacoepi.github.io/OmopSap/articles/cohorts.html">Base cohorts and ordered inclusion criteria</a></td>
 </tr>
 <tr>
 <td>Analyses</td>
-<td><a href="https://oxford-pharmacoepi.github.io/shinySAP/articles/analyses.html">Analysis types, arguments, and defaults</a></td>
+<td><a href="https://oxford-pharmacoepi.github.io/OmopSap/articles/analyses.html">Analysis types, arguments, and defaults</a></td>
 </tr>
 </tbody>
 </table>
 <p>Use <code>sapTypeInfo("cohort")</code> to list available cohort types, or <code>sapTypeInfo("cohort", "concept")</code> to inspect one type’s arguments and defaults. The same helper covers <code>"cohort_inclusion"</code>, <code>"data_source_modification"</code>, and <code>"analysis"</code>.</p>
-<p>See the <a href="https://oxford-pharmacoepi.github.io/shinySAP/reference/">function reference</a> for individual functions and the <a href="https://oxford-pharmacoepi.github.io/shinySAP/articles/developing-omopsap.html">developer guide</a> for extending the CSV definitions. Report problems and suggestions in <a href="https://github.com/oxford-pharmacoepi/shinySAP/issues" class="external-link">GitHub issues</a>.</p>
+<p>See the <a href="https://oxford-pharmacoepi.github.io/OmopSap/reference/">function reference</a> for individual functions and the <a href="https://oxford-pharmacoepi.github.io/OmopSap/articles/developing-omopsap.html">developer guide</a> for extending the CSV definitions. Report problems and suggestions in <a href="https://github.com/oxford-pharmacoepi/OmopSap/issues" class="external-link">GitHub issues</a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
-<li><a href="https://github.com/oxford-pharmacoepi/shinySAP/" class="external-link">Browse source code</a></li>
-<li><a href="https://github.com/oxford-pharmacoepi/shinySAP/issues" class="external-link">Report a bug</a></li>
+<li><a href="https://github.com/oxford-pharmacoepi/OmopSap/" class="external-link">Browse source code</a></li>
+<li><a href="https://github.com/oxford-pharmacoepi/OmopSap/issues" class="external-link">Report a bug</a></li>
 </ul>
 </div>
 
@@ -215,7 +296,9 @@
 <div class="dev-status">
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
-<li><a href="https://github.com/oxford-pharmacoepi/shinySAP/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/oxford-pharmacoepi/shinySAP/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://github.com/oxford-pharmacoepi/OmopSap/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/oxford-pharmacoepi/OmopSap/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
+<li><a href="https://app.codecov.io/gh/oxford-pharmacoepi/OmopSap" class="external-link"><img src="https://codecov.io/gh/oxford-pharmacoepi/OmopSap/graph/badge.svg" alt="Codecov test coverage"></a></li>
 </ul>
 </div>
 

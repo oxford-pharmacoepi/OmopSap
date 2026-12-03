@@ -4,62 +4,112 @@ The goal of **OmopSap** is to create structured, reproducible
 Statistical Analysis Plans (SAPs) for studies using the OMOP Common Data
 Model.
 
-Build a plan from study metadata, data source descriptions, codelists,
-cohort definitions, and analyses. The package validates their inputs,
-checks references between components, and saves the complete plan as
-JSON. You can write and review a plan without connecting to a database.
+The package validates inputs, checks references between components, and
+saves the complete plan as JSON. You can write and review a plan without
+connecting to a database.
 
 ## Installation
 
 You can install the development version of OmopSap from
-[GitHub](https://github.com/oxford-pharmacoepi/shinySAP) with:
+[GitHub](https://github.com/oxford-pharmacoepi/OmopSap) with:
 
 ``` r
 
 # install.packages("pak")
 library(pak)
 
-pkg_install("oxford-pharmacoepi/shinySAP")
+pkg_install("oxford-pharmacoepi/OmopSap")
 ```
+
+## The SAP object
+
+A SAP contains six component groups:
+
+- **Study:** metadata such as the study identifier, title, and authors.
+- **Data sources:** descriptions of the databases participating in the
+  study.
+- **Data source modifications:** ordered preprocessing steps, such as
+  retaining drug dispensations rather than prescriptions.
+- **Codelists:** named concept sets used to define cohorts or analyses.
+- **Cohorts:** named definitions, each with one base cohort and zero or
+  more ordered inclusion criteria.
+- **Analyses:** named specifications of the analyses to conduct.
+
+Study metadata is required. The other groups can be left empty and added
+later.
 
 ## Example
 
-This example defines a population, a concept cohort, and an incidence
-analysis. The concept IDs illustrate the API; use reviewed codelists for
-your study.
+Create the components separately, then combine them with
+[`createSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSap.md).
+This example defines two data sources, an adult population, a diabetes
+cohort with an age inclusion criterion, and an incidence analysis. The
+concept IDs illustrate the API; use reviewed codelists for your study.
 
 ``` r
 
 library(OmopSap)
 library(omopgenerics)
+```
 
+``` r
+
+# create the study metadata
 study <- createSapStudy(
   studyId = "SAP-EXAMPLE",
-  title = "Incidence of recorded diabetes",
+  title = "Incidence of recorded diabetes in adults",
   authors = c("First author", "Second author")
 )
 
-sources <- createSapDataSource(
-  dataSourceName = "Example primary care database",
-  dataSourceAcronym = "EDS",
-  geography = "United Kingdom"
+# define two data sources
+sources <- c(
+  createSapDataSource(
+    dataSourceName = "Example primary care",
+    dataSourceAcronym = "EPC",
+    geography = "United Kingdom"
+  ),
+  createSapDataSource(
+    dataSourceName = "Example secondary care",
+    dataSourceAcronym = "ESC",
+    geography = "United Kingdom"
+  )
 )
 
-codelists <- newCodelist(list(diabetes = 201826L))
+# create two codelists
+codelists <- newCodelist(list(
+  diabetes = 201826L,
+  acetaminophen = 1125315L
+))
 
+# define the population and cases
 cohorts <- c(
-  createSapCohort("population", "denominator"),
-  createSapCohort("cases", "concept", conceptSet = "diabetes")
+  createSapCohort(
+    cohortName = "population",
+    cohortType = "denominator",
+    ageGroup = list(c(18, Inf))
+  ),
+  createSapCohort(
+    cohortName = "cases",
+    cohortType = "concept",
+    conceptSet = "diabetes",
+    inclusions = createSapCohortInclusion(
+      inclusionType = "require_age",
+      ageRange = c(18, Inf)
+    )
+  )
 )
 
+# define an incidence analysis
 analyses <- createSapAnalysis(
   analysisName = "diabetes_incidence",
+  dataSourceName = c("EPC", "ESC"),
   analysisType = "incidence",
   denominatorCohortName = "population",
   outcomeCohortName = "cases",
   interval = "years"
 )
 
+# combine the components into a SAP
 sap <- createSap(
   study = study,
   dataSources = sources,
@@ -67,11 +117,34 @@ sap <- createSap(
   cohorts = cohorts,
   analyses = analyses
 )
+#> ✔ No problems detected in SAP.
+sap
+#> ── OMOP Study metadata ────────────────────────────────────────────────────────
+#> • Study ID: SAP-EXAMPLE
+#> • Title: Incidence of recorded diabetes in adults
+#> • Authors: First author & Second author
+#> • Version: ‘1.0.0’
+#> ── Data Sources ───────────────────────────────────────────────────────────────
+#> • Example primary care (EPC)
+#> • Example secondary care (ESC)
+#> ── OMOP Codelists ─────────────────────────────────────────────────────────────
+#> • 2 Codelists:
+#>  - acetaminophen                    - diabetes
+#> ── OMOP Cohorts ───────────────────────────────────────────────────────────────
+#> • cases: concept, 1 inclusion criteria
+#> • population: denominator, 0 inclusion criteria
+#> ── OMOP Analyses ──────────────────────────────────────────────────────────────
+#> • diabetes_incidence: incidence
 ```
 
-Codelists, cohorts, and analyses are identified by name; data sources
-use their acronyms. Editing functions return the updated SAP and work
-with native pipes:
+Codelist, cohort, and analysis names must be unique within their
+respective groups. Data sources are identified by unique acronyms.
+Modifications and inclusion criteria retain their supplied order.
+
+Analyses use all data sources by default. Set `dataSourceName` to select
+specific data source acronyms.
+
+Editing functions return the updated SAP and work with native pipes:
 
 ``` r
 
@@ -79,11 +152,23 @@ sap <- sap |>
   updateCohort("population", daysPriorObservation = 365) |>
   updateAnalysis("diabetes_incidence", washout = 365)
 
-sap$analyses
+sap
+#> ── OMOP Study metadata ────────────────────────────────────────────────────────
+#> • Study ID: SAP-EXAMPLE
+#> • Title: Incidence of recorded diabetes in adults
+#> • Authors: First author & Second author
+#> • Version: ‘1.0.0’
+#> ── Data Sources ───────────────────────────────────────────────────────────────
+#> • Example primary care (EPC)
+#> • Example secondary care (ESC)
+#> ── OMOP Codelists ─────────────────────────────────────────────────────────────
+#> • 2 Codelists:
+#>  - acetaminophen                    - diabetes
+#> ── OMOP Cohorts ───────────────────────────────────────────────────────────────
+#> • cases: concept, 1 inclusion criteria
+#> • population: denominator, 0 inclusion criteria
 #> ── OMOP Analyses ──────────────────────────────────────────────────────────────
 #> • diabetes_incidence: incidence
-checkSap(sap)
-#> ✔ No problems detected in SAP.
 ```
 
 The plan records the definitions and analysis settings. Creating it does
@@ -91,9 +176,9 @@ not generate cohorts or run the estimators against a database.
 
 ## Save and share a plan
 
-[`exportSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/exportSap.md)
+[`exportSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/exportSap.md)
 writes a JSON file;
-[`importSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/importSap.md)
+[`importSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/importSap.md)
 reconstructs its components, including dates, codelists, and ordered
 inclusion criteria.
 
@@ -115,18 +200,18 @@ identical(importedSap, sap)
 ## Learn more
 
 Start with [Creating a SAP
-programmatically](https://oxford-pharmacoepi.github.io/shinySAP/articles/getting-started.html)
+programmatically](https://oxford-pharmacoepi.github.io/OmopSap/articles/getting-started.html)
 for a complete example, including data source modifications, cohort
 inclusions, and reference checking.
 
 | Component | Guide |
 |----|----|
-| Study | [Identifiers, authors, and versioning](https://oxford-pharmacoepi.github.io/shinySAP/articles/study.html) |
-| Data sources | [Descriptions and acronyms](https://oxford-pharmacoepi.github.io/shinySAP/articles/data-sources.html) |
-| Data source modifications | [Types, arguments, and ordered steps](https://oxford-pharmacoepi.github.io/shinySAP/articles/data-source-modifications.html) |
-| Codelists | [Codelists, details, and concept set expressions](https://oxford-pharmacoepi.github.io/shinySAP/articles/codelists.html) |
-| Cohorts | [Base cohorts and ordered inclusion criteria](https://oxford-pharmacoepi.github.io/shinySAP/articles/cohorts.html) |
-| Analyses | [Analysis types, arguments, and defaults](https://oxford-pharmacoepi.github.io/shinySAP/articles/analyses.html) |
+| Study | [Identifiers, authors, and versioning](https://oxford-pharmacoepi.github.io/OmopSap/articles/study.html) |
+| Data sources | [Descriptions and acronyms](https://oxford-pharmacoepi.github.io/OmopSap/articles/data-sources.html) |
+| Data source modifications | [Types, arguments, and ordered steps](https://oxford-pharmacoepi.github.io/OmopSap/articles/data-source-modifications.html) |
+| Codelists | [Codelists, codelists with details, and concept set expressions](https://oxford-pharmacoepi.github.io/OmopSap/articles/codelists.html) |
+| Cohorts | [Base cohorts and ordered inclusion criteria](https://oxford-pharmacoepi.github.io/OmopSap/articles/cohorts.html) |
+| Analyses | [Analysis types, arguments, and defaults](https://oxford-pharmacoepi.github.io/OmopSap/articles/analyses.html) |
 
 Use `sapTypeInfo("cohort")` to list available cohort types, or
 `sapTypeInfo("cohort", "concept")` to inspect one type’s arguments and
@@ -134,120 +219,120 @@ defaults. The same helper covers `"cohort_inclusion"`,
 `"data_source_modification"`, and `"analysis"`.
 
 See the [function
-reference](https://oxford-pharmacoepi.github.io/shinySAP/reference/) for
+reference](https://oxford-pharmacoepi.github.io/OmopSap/reference/) for
 individual functions and the [developer
-guide](https://oxford-pharmacoepi.github.io/shinySAP/articles/developing-omopsap.html)
+guide](https://oxford-pharmacoepi.github.io/OmopSap/articles/developing-omopsap.html)
 for extending the CSV definitions. Report problems and suggestions in
-[GitHub issues](https://github.com/oxford-pharmacoepi/shinySAP/issues).
+[GitHub issues](https://github.com/oxford-pharmacoepi/OmopSap/issues).
 
 # Package index
 
 ## Create, check, and share a SAP
 
-- [`createSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSap.md)
+- [`createSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSap.md)
   : Create a complete SAP from its components
-- [`newSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSap.md)
+- [`newSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSap.md)
   : Create a structured Statistical Analysis Plan
-- [`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
+- [`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md)
   : Check references between SAP components
-- [`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapTypeInfo.md)
+- [`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapTypeInfo.md)
   : Discover SAP types and their arguments
-- [`exportSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/exportSap.md)
+- [`exportSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/exportSap.md)
   : Export a SAP to a JSON file
-- [`importSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/importSap.md)
+- [`importSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/importSap.md)
   : Import a SAP from a JSON file
 
 ## Study metadata
 
-- [`createSapStudy()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapStudy.md)
+- [`createSapStudy()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapStudy.md)
   : Create the study metadata component of a SAP
-- [`newSapStudy()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapStudy.md)
+- [`newSapStudy()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapStudy.md)
   : Construct study metadata from a list
-- [`updateStudy()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateStudy.md)
+- [`updateStudy()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateStudy.md)
   : Update the study metadata of a SAP
 
 ## Data sources
 
-- [`createSapDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSource.md)
+- [`createSapDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSource.md)
   : Create a SAP data source from descriptive fields
-- [`newSapDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapDataSource.md)
+- [`newSapDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapDataSource.md)
   : Create a Data Source Description
-- [`updateDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateDataSource.md)
+- [`updateDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateDataSource.md)
   : Update a field in a SAP data source
-- [`appendDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendDataSource.md)
+- [`appendDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendDataSource.md)
   : Append data sources to a SAP
-- [`removeDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeDataSource.md)
+- [`removeDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeDataSource.md)
   : Remove data sources from a SAP
 
 ## Data source modifications
 
-- [`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSourceModification.md)
+- [`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSourceModification.md)
   : Create a SAP data source modification
-- [`newSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapDataSourceModification.md)
+- [`newSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapDataSourceModification.md)
   : Construct an ordered collection of data source modifications
-- [`updateDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateDataSourceModification.md)
+- [`updateDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateDataSourceModification.md)
   : Update a SAP data source modification by position
-- [`appendDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendDataSourceModification.md)
+- [`appendDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendDataSourceModification.md)
   : Append data source modifications to a SAP
-- [`removeDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeDataSourceModification.md)
+- [`removeDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeDataSourceModification.md)
   : Remove data source modifications from a SAP by position
 
 ## Codelists
 
-- [`appendCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendCodelist.md)
+- [`appendCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendCodelist.md)
   : Append codelists to a SAP
-- [`updateCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateCodelist.md)
+- [`updateCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateCodelist.md)
   : Update codelists in a SAP
-- [`removeCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeCodelist.md)
+- [`removeCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeCodelist.md)
   : Remove codelists from a SAP
 
 ## Cohorts and inclusion criteria
 
-- [`newSapCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md)
-  [`createSapCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md)
-  [`updateCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md)
-  [`appendCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md)
-  [`removeCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md)
+- [`newSapCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md)
+  [`createSapCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md)
+  [`updateCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md)
+  [`appendCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md)
+  [`removeCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md)
   : Create and edit SAP cohorts
-- [`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapCohortInclusion.md)
+- [`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapCohortInclusion.md)
   : Create a cohort inclusion criterion
-- [`newSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapCohortInclusion.md)
+- [`newSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapCohortInclusion.md)
   : Construct an ordered collection of cohort inclusion criteria
-- [`updateCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateCohortInclusion.md)
+- [`updateCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateCohortInclusion.md)
   : Update a cohort inclusion criterion by position
-- [`appendCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendCohortInclusion.md)
+- [`appendCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendCohortInclusion.md)
   : Append inclusion criteria to a cohort
-- [`removeCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeCohortInclusion.md)
+- [`removeCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeCohortInclusion.md)
   : Remove cohort inclusion criteria by position
 
 ## Analyses
 
-- [`newSapAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
-  [`createSapAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
-  [`updateAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
-  [`appendAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
-  [`removeAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
+- [`newSapAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
+  [`createSapAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
+  [`updateAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
+  [`appendAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
+  [`removeAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
   : Create and edit SAP analyses
 
 ## Schema versions
 
-- [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/currentSapSchemaVersion.md)
+- [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/currentSapSchemaVersion.md)
   : Current SAP schema version
 
-- [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/supportedSapSchemaVersions.md)
+- [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/supportedSapSchemaVersions.md)
   : Supported SAP schema versions
 
-- [`sapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapSchemaVersion.md)
+- [`sapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapSchemaVersion.md)
   :
 
   Get the SAP schema version of a given `sap` object
 
-- [`changeSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/changeSapSchemaVersion.md)
+- [`changeSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/changeSapSchemaVersion.md)
   : Change the SAP schema version
 
 ## Shiny application
 
-- [`runSapApp()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/runSapApp.md)
+- [`runSapApp()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/runSapApp.md)
   : Launch the SAP authoring app
 
 # Articles
@@ -255,22 +340,22 @@ for extending the CSV definitions. Report problems and suggestions in
 ### Getting started
 
 - [Creating a SAP
-  programmatically](https://oxford-pharmacoepi.github.io/shinySAP/articles/getting-started.md):
+  programmatically](https://oxford-pharmacoepi.github.io/OmopSap/articles/getting-started.md):
 
 ### SAP components
 
 - [Study
-  metadata](https://oxford-pharmacoepi.github.io/shinySAP/articles/study.md):
+  metadata](https://oxford-pharmacoepi.github.io/OmopSap/articles/study.md):
 - [Data source
-  descriptions](https://oxford-pharmacoepi.github.io/shinySAP/articles/data-sources.md):
+  descriptions](https://oxford-pharmacoepi.github.io/OmopSap/articles/data-sources.md):
 - [Data source
-  modifications](https://oxford-pharmacoepi.github.io/shinySAP/articles/data-source-modifications.md):
-- [Codelists](https://oxford-pharmacoepi.github.io/shinySAP/articles/codelists.md):
+  modifications](https://oxford-pharmacoepi.github.io/OmopSap/articles/data-source-modifications.md):
+- [Codelists](https://oxford-pharmacoepi.github.io/OmopSap/articles/codelists.md):
 - [Cohorts and inclusion
-  criteria](https://oxford-pharmacoepi.github.io/shinySAP/articles/cohorts.md):
-- [Analyses](https://oxford-pharmacoepi.github.io/shinySAP/articles/analyses.md):
+  criteria](https://oxford-pharmacoepi.github.io/OmopSap/articles/cohorts.md):
+- [Analyses](https://oxford-pharmacoepi.github.io/OmopSap/articles/analyses.md):
 
 ### Developers
 
 - [Extending
-  OmopSap](https://oxford-pharmacoepi.github.io/shinySAP/articles/developing-omopsap.md):
+  OmopSap](https://oxford-pharmacoepi.github.io/OmopSap/articles/developing-omopsap.md):

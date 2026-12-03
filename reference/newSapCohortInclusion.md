@@ -1,7 +1,7 @@
 # Construct an ordered collection of cohort inclusion criteria
 
 Construct inclusion criteria from lists. Use
-[`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapCohortInclusion.md)
+[`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapCohortInclusion.md)
 to create a criterion with named arguments and see the parameter tables
 for each type. `sapTypeInfo("cohort_inclusion", "require_age")` shows
 the inputs for one type; omit the type to list all available inclusion
@@ -27,9 +27,9 @@ newSapCohortInclusion(x, sapSchemaVersion = currentSapSchemaVersion())
 - sapSchemaVersion:
 
   SAP schema version, supplied as a single string from
-  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/supportedSapSchemaVersions.md).
+  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/supportedSapSchemaVersions.md).
   The default is
-  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/currentSapSchemaVersion.md).
+  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/currentSapSchemaVersion.md).
 
 ## Value
 
@@ -44,7 +44,7 @@ list means no criteria.
 
 ## See also
 
-[`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapCohortInclusion.md)
+[`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapCohortInclusion.md)
 
 ## Examples
 

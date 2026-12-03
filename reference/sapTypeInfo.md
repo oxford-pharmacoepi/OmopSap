@@ -28,9 +28,9 @@ sapTypeInfo(
 - sapSchemaVersion:
 
   SAP schema version, supplied as a single string from
-  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/supportedSapSchemaVersions.md).
+  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/supportedSapSchemaVersions.md).
   The default is
-  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/currentSapSchemaVersion.md).
+  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/currentSapSchemaVersion.md).
 
 ## Value
 
@@ -92,15 +92,15 @@ constructed.
 - `omop_type_concept_ids`: positive whole-number OMOP type concept IDs.
 
 Reference names are checked by
-[`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
+[`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md)
 after components are assembled into a SAP.
 
 ## See also
 
-[`createSapCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md),
-[`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapCohortInclusion.md),
-[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSourceModification.md),
-[`createSapAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
+[`createSapCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md),
+[`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapCohortInclusion.md),
+[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSourceModification.md),
+[`createSapAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
 
 ## Examples
 

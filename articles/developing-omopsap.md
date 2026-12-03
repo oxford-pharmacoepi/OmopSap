@@ -90,9 +90,9 @@ Public type-specific arguments accept camel case and snake case:
 `conceptSet` and `concept_set` both become `concept_set` in the stored
 object. Use camel case in user-facing examples, and snake case in the
 canonical field definitions. The `analysisName` argument of
-[`createSapAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
+[`createSapAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
 and the `cohortName` argument of
-[`createSapCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md)
+[`createSapCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md)
 identify collection entries; they are not stored parameter fields in
 those components. Another component can have a similarly named reference
 parameter, as in the `cohort_counts` example below.
@@ -101,7 +101,7 @@ parameter, as in the `cohort_counts` example below.
 
 Reuse an existing input type whenever its meaning matches the new
 argument.
-[`?sapTypeInfo`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapTypeInfo.md)
+[`?sapTypeInfo`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapTypeInfo.md)
 describes the available input types, and the public helper shows how
 they appear to users:
 
@@ -129,7 +129,7 @@ Use reference types for names that point to another SAP component:
 | `codelist_name` | One codelist name. | `sap$codelists` |
 
 Constructors check the shape of these inputs.
-[`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
+[`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md)
 checks whether the names exist after the components are assembled.
 Choosing `cohort_names` instead of a generic character type makes that
 reference check available automatically for analyses, cohort base
@@ -214,10 +214,10 @@ counts <- createSapAnalysis(
 ```
 
 The omitted `includeEmpty` argument becomes `TRUE`.
-[`updateAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md),
-[`appendAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md),
+[`updateAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md),
+[`appendAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md),
 and
-[`removeAnalysis()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapAnalyses.md)
+[`removeAnalysis()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapAnalyses.md)
 use the existing named collection. The CSV change does not provide code
 to calculate counts.
 
@@ -298,7 +298,7 @@ use existing input types. Some changes have a broader scope:
   `validationFunction()` in `R/validate.R`. If it is a new reference
   type, extend the target mapping in `R/sap_problems.R`. Describe its
   accepted values in the
-  [`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapTypeInfo.md)
+  [`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapTypeInfo.md)
   documentation.
 - **A new JSON representation:** update the matching import and export
   conversions in `R/sap_import_export.R`. Existing scalar and supported
@@ -307,9 +307,9 @@ use existing input types. Some changes have a broader scope:
   review, even if its validator is straightforward.
 - **A study or data source field:** update the relevant CSV and the
   explicit arguments and assembly in
-  [`createSapStudy()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapStudy.md)
+  [`createSapStudy()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapStudy.md)
   or
-  [`createSapDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSource.md).
+  [`createSapDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSource.md).
   Data source fields also belong to a `section` and declare `required`
   and `min_characters` values in their existing CSV layout.
 - **A new codelist representation:** update the upstream-object
@@ -319,7 +319,7 @@ use existing input types. Some changes have a broader scope:
 - **A whole new SAP component:** register its file and class in
   `schema.csv`, add its field to `sap.csv`, and implement its
   constructor and shared value validator. Integrate it into
-  [`createSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSap.md),
+  [`createSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSap.md),
   import/export, printing, shared argument documentation, and reference
   checking where applicable. The registry does not generate that public
   API.
@@ -328,7 +328,7 @@ Keep public argument documentation shared through
 `R/documentationHelpers.R` where the same argument has the same meaning.
 Type-specific parameter tables in the function help are generated from
 the CSV files, as is the information shown by
-[`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapTypeInfo.md).
+[`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapTypeInfo.md).
 
 The Shiny app in `inst/app/` has separate templates and an older
 component interface. CSV changes do not automatically add working
@@ -357,7 +357,7 @@ check()
 
 Include the rebuilt `R/sysdata.rda` and generated documentation with the
 CSV change. Check
-[`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapTypeInfo.md)
+[`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapTypeInfo.md)
 and the relevant constructor’s help page to confirm that the identifier,
 arguments, descriptions, and defaults agree.
 
@@ -397,7 +397,7 @@ conversion. Data source modification constructors currently use the
 latest definitions, so retaining older CSV directories alone does not
 provide version-specific modification validation.
 
-[`changeSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/changeSapSchemaVersion.md)
+[`changeSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/changeSapSchemaVersion.md)
 currently accepts the existing version only; migrations between
 different versions need an implementation before they can be offered to
 users.

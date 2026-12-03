@@ -37,9 +37,9 @@ removeCohort(sap, cohortName, validation = "none")
 - sapSchemaVersion:
 
   SAP schema version, supplied as a single string from
-  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/supportedSapSchemaVersions.md).
+  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/supportedSapSchemaVersions.md).
   The default is
-  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/currentSapSchemaVersion.md).
+  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/currentSapSchemaVersion.md).
 
 - cohortName:
 
@@ -55,9 +55,9 @@ removeCohort(sap, cohortName, validation = "none")
 - inclusions:
 
   An ordered `omop_sap_cohort_inclusion` collection created with
-  [`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapCohortInclusion.md)
+  [`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapCohortInclusion.md)
   or
-  [`newSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapCohortInclusion.md).
+  [`newSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapCohortInclusion.md).
   It may be empty or contain multiple criteria. Their supplied order is
   preserved.
 
@@ -104,7 +104,7 @@ Inclusion order is preserved.
 
 `createSapCohort()` and the `inclusions` argument supplied to
 `updateCohort()` also accept raw inclusion lists handled by
-[`newSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapCohortInclusion.md).
+[`newSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapCohortInclusion.md).
 
 ### `denominator`
 

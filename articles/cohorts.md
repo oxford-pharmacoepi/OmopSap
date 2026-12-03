@@ -13,14 +13,14 @@ order. These are specifications stored in the SAP: creating them does
 not require a database or generate cohort records.
 
 See [Create a SAP
-programmatically](https://oxford-pharmacoepi.github.io/shinySAP/articles/getting-started.md)
+programmatically](https://oxford-pharmacoepi.github.io/OmopSap/articles/getting-started.md)
 for the complete workflow and
-[Codelists](https://oxford-pharmacoepi.github.io/shinySAP/articles/codelists.md)
+[Codelists](https://oxford-pharmacoepi.github.io/OmopSap/articles/codelists.md)
 for defining the concepts referenced by concept cohorts.
 
 ## Create a cohort
 
-[`createSapCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md)
+[`createSapCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md)
 creates a collection containing one named cohort. Combine collections
 with [`c()`](https://rdrr.io/r/base/c.html); cohort names must be unique
 within the SAP.
@@ -153,7 +153,7 @@ users <- createSapCohort(
 
 The constructor checks that `conceptSet` is a single string. Once the
 components are assembled,
-[`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
+[`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md)
 checks that a codelist with that name exists. The same distinction
 applies to the `targetCohort` reference above.
 
@@ -170,7 +170,7 @@ deaths <- createSapCohort("deaths", "death")
 ## Add ordered inclusion criteria
 
 Use
-[`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapCohortInclusion.md)
+[`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapCohortInclusion.md)
 to create one criterion and [`c()`](https://rdrr.io/r/base/c.html) to
 combine criteria. Supply the collection to `inclusions` when creating a
 cohort.
@@ -243,11 +243,11 @@ names(sap$cohorts)
 ```
 
 Collections are sorted by cohort name.
-[`appendCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md)
+[`appendCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md)
 rejects duplicate names,
-[`updateCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md)
+[`updateCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md)
 edits an existing name, and
-[`removeCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md)
+[`removeCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md)
 removes one or more names.
 
 ``` r
@@ -311,7 +311,7 @@ sap$cohorts$acetaminophen_users$inclusions
 Appending adds criteria at the end. Removing criteria preserves the
 order of those remaining and renumbers their positions consecutively
 from one. Changing `inclusionType` in
-[`updateCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateCohortInclusion.md)
+[`updateCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateCohortInclusion.md)
 discards that criterion’s old parameters; supply the new type’s required
 arguments in the same call.
 
@@ -331,9 +331,9 @@ problems
 ## Construct from existing lists
 
 For specifications already held in lists, use
-[`newSapCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md)
+[`newSapCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md)
 and
-[`newSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapCohortInclusion.md).
+[`newSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapCohortInclusion.md).
 They apply the same validation and defaults as the convenience
 constructors.
 
@@ -352,4 +352,4 @@ newSapCohort(list(
 ```
 
 Cohorts can then be referenced by name in
-[analyses](https://oxford-pharmacoepi.github.io/shinySAP/articles/analyses.md).
+[analyses](https://oxford-pharmacoepi.github.io/OmopSap/articles/analyses.md).

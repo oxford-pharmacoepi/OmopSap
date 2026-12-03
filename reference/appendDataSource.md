@@ -17,9 +17,9 @@ appendDataSource(sap, dataSources, validation = "none")
 - dataSources:
 
   An `omop_sap_data_source` collection created with
-  [`createSapDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSource.md)
+  [`createSapDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSource.md)
   or
-  [`newSapDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapDataSource.md).
+  [`newSapDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapDataSource.md).
   It may be empty or contain multiple data sources, identified by unique
   acronyms.
 
@@ -43,8 +43,8 @@ rejected.
 
 ## See also
 
-[`updateDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateDataSource.md),
-[`removeDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeDataSource.md)
+[`updateDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateDataSource.md),
+[`removeDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeDataSource.md)
 
 ## Examples
 

@@ -14,7 +14,7 @@ database.
 ## Discover modification types
 
 Use
-[`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapTypeInfo.md)
+[`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapTypeInfo.md)
 to list types or inspect the arguments for one type.
 
 ``` r
@@ -55,7 +55,7 @@ information. `Required` means an argument must be supplied through
 `dataSourceName = character()` means all data sources. To restrict a
 step, supply the acronyms used in `sap$data_sources`. Existence of these
 references is checked by
-[`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
+[`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md)
 after assembling the SAP.
 
 ### Type-specific arguments
@@ -86,7 +86,7 @@ For `table`, the supported names are `observation_period`,
 ## Build an ordered collection
 
 Create each step with
-[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSourceModification.md),
+[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSourceModification.md),
 then combine the steps with [`c()`](https://rdrr.io/r/base/c.html). This
 example first restricts observation dates for all sources, then retains
 selected drug exposure record types in one source.
@@ -167,7 +167,7 @@ required by the new type. The source selection is retained unless you
 also change it.
 
 Append steps with
-[`appendDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendDataSourceModification.md);
+[`appendDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendDataSourceModification.md);
 they are added after the existing steps.
 
 ``` r
@@ -205,12 +205,12 @@ checkSap(sap, validation = "error")
 
 Editing functions default to `validation = "none"` for cross-component
 checks. Run
-[`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
+[`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md)
 when the required data source descriptions have been added.
 
 ## Construct from a list
 
-[`newSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapDataSourceModification.md)
+[`newSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapDataSourceModification.md)
 accepts a single step or a list of steps. This can be useful when
 building specifications from existing R objects.
 

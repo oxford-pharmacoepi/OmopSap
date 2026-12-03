@@ -37,16 +37,16 @@ The updated `omop_sap` object. The input objects are unchanged.
 
 Existing and appended codelists are sorted by name. Duplicate names,
 including names already present in the SAP, are rejected; use
-[`updateCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateCodelist.md)
+[`updateCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateCodelist.md)
 to replace existing codelists. Supplying no codelists, or an empty
 collection, leaves the SAP unchanged. Column types follow the codelist
 rules described in
-[`createSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSap.md).
+[`createSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSap.md).
 
 ## See also
 
-[`updateCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateCodelist.md),
-[`removeCodelist()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeCodelist.md)
+[`updateCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateCodelist.md),
+[`removeCodelist()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeCodelist.md)
 
 ## Examples
 

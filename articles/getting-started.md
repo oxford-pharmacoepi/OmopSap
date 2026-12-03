@@ -21,12 +21,12 @@ study.
 
 | Component | What it contains | How entries are identified |
 |----|----|----|
-| [Study](https://oxford-pharmacoepi.github.io/shinySAP/articles/study.md) | Identifier, title, authors, version, description | One study per SAP |
-| [Data sources](https://oxford-pharmacoepi.github.io/shinySAP/articles/data-sources.md) | Source descriptions and OMOP mapping details | Unique acronyms |
-| [Data source modifications](https://oxford-pharmacoepi.github.io/shinySAP/articles/data-source-modifications.md) | Preparatory changes to selected sources | Ordered positions starting at 1 |
-| [Codelists](https://oxford-pharmacoepi.github.io/shinySAP/articles/codelists.md) | Concept IDs or concept set expressions | Unique codelist names |
-| [Cohorts](https://oxford-pharmacoepi.github.io/shinySAP/articles/cohorts.md) | One base definition and optional inclusion criteria | Unique cohort names; inclusions are ordered |
-| [Analyses](https://oxford-pharmacoepi.github.io/shinySAP/articles/analyses.md) | Analysis type, cohort references, and settings | Unique analysis names |
+| [Study](https://oxford-pharmacoepi.github.io/OmopSap/articles/study.md) | Identifier, title, authors, version, description | One study per SAP |
+| [Data sources](https://oxford-pharmacoepi.github.io/OmopSap/articles/data-sources.md) | Source descriptions and OMOP mapping details | Unique acronyms |
+| [Data source modifications](https://oxford-pharmacoepi.github.io/OmopSap/articles/data-source-modifications.md) | Preparatory changes to selected sources | Ordered positions starting at 1 |
+| [Codelists](https://oxford-pharmacoepi.github.io/OmopSap/articles/codelists.md) | Concept IDs or concept set expressions | Unique codelist names |
+| [Cohorts](https://oxford-pharmacoepi.github.io/OmopSap/articles/cohorts.md) | One base definition and optional inclusion criteria | Unique cohort names; inclusions are ordered |
+| [Analyses](https://oxford-pharmacoepi.github.io/OmopSap/articles/analyses.md) | Analysis type, cohort references, and settings | Unique analysis names |
 
 Only study metadata is required to start a SAP. Other components can be
 added as the protocol develops:
@@ -48,7 +48,7 @@ them.
 ## Describe the study and its data sources
 
 Use
-[`createSapStudy()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapStudy.md)
+[`createSapStudy()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapStudy.md)
 to record the study metadata. The study identifier is separate from its
 title and version.
 
@@ -122,14 +122,14 @@ Objects created with
 and
 [`newConceptSetExpression()`](https://darwin-eu.github.io/omopgenerics/reference/newConceptSetExpression.html)
 are also supported. See the [codelist
-guide](https://oxford-pharmacoepi.github.io/shinySAP/articles/codelists.md)
+guide](https://oxford-pharmacoepi.github.io/OmopSap/articles/codelists.md)
 for mixing these representations.
 
 ## Define cohorts and inclusions
 
 Each cohort has exactly one base definition, chosen using `cohortType`,
 and zero or more ordered inclusion criteria. Use
-[`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapTypeInfo.md)
+[`sapTypeInfo()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapTypeInfo.md)
 to discover the available types and their arguments:
 
 ``` r
@@ -221,7 +221,7 @@ Cohort reference arguments in analyses accept one or more names, for
 example `outcomeCohortName = c("cases", "other_outcome")`, provided
 those cohorts are defined in the assembled plan.
 `dataSourceName = character()` selects all sources. See the [analysis
-guide](https://oxford-pharmacoepi.github.io/shinySAP/articles/analyses.md)
+guide](https://oxford-pharmacoepi.github.io/OmopSap/articles/analyses.md)
 for every supported type.
 
 Omitted type-specific arguments receive the defaults shown by
@@ -232,7 +232,7 @@ must be supplied; a default of `NULL` is an optional value stored as
 ## Assemble and inspect the plan
 
 Pass the components to
-[`createSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSap.md):
+[`createSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSap.md):
 
 ``` r
 
@@ -340,7 +340,7 @@ sequence of edits.
 
 Constructors always validate individual fields and values. Reference
 checks are separate:
-[`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
+[`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md)
 verifies that referenced source acronyms, codelists, and cohorts exist
 in the SAP.
 
@@ -377,18 +377,18 @@ available:
 | Value | Behaviour |
 |----|----|
 | `"none"` | Skip reference checks. |
-| `"silent"` | Check without reporting; [`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md) returns the problems. |
+| `"silent"` | Check without reporting; [`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md) returns the problems. |
 | `"message"` | Check and report the result as messages. |
 | `"warning"` | Check and warn if references are missing. |
 | `"error"` | Check and stop if references are missing. |
 
-[`createSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSap.md),
-[`newSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSap.md),
-[`importSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/importSap.md),
+[`createSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSap.md),
+[`newSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSap.md),
+[`importSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/importSap.md),
 and
-[`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
+[`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md)
 default to `"message"`. Editing functions and
-[`exportSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/exportSap.md)
+[`exportSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/exportSap.md)
 default to `"none"`, so a draft can be edited in several steps. Field
 and value validation remains active with every option. A successful
 reference check does not evaluate whether the study design is
@@ -435,11 +435,11 @@ supportedSapSchemaVersions()
 #> [1] "0.1.0"
 ```
 
-[`changeSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/changeSapSchemaVersion.md)
+[`changeSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/changeSapSchemaVersion.md)
 currently accepts the existing version only; migrations between
 different schema versions are not implemented. Preserve the version
 stored in an exported file when sharing it.
 
 For full argument tables and more examples, follow the component guides
 linked above. To extend the supported types, see [Extending
-OmopSap](https://oxford-pharmacoepi.github.io/shinySAP/articles/developing-omopsap.md).
+OmopSap](https://oxford-pharmacoepi.github.io/OmopSap/articles/developing-omopsap.md).

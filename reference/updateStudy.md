@@ -22,7 +22,7 @@ updateStudy(sap, field, value, validation = "none")
 - value:
 
   The value to assign, validated using the same rules as
-  [`newSapStudy()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapStudy.md).
+  [`newSapStudy()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapStudy.md).
   Character vectors for `title` and `description` are collapsed with
   newlines. Reset these fields with `""`, or clear authors with
   [`character()`](https://rdrr.io/r/base/character.html). Values cannot

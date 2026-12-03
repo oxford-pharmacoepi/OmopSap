@@ -1,11 +1,11 @@
 # Append data source modifications to a SAP
 
 Add modifications created with
-[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSourceModification.md)
+[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSourceModification.md)
 or
-[`newSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapDataSourceModification.md)
+[`newSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapDataSourceModification.md)
 after the SAP's existing modifications. See
-[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSourceModification.md)
+[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSourceModification.md)
 for available types and arguments.
 
 ## Usage
@@ -23,9 +23,9 @@ appendDataSourceModification(sap, dataSourceModifications, validation = "none")
 - dataSourceModifications:
 
   An ordered `omop_sap_data_source_modification` collection created with
-  [`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSourceModification.md)
+  [`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSourceModification.md)
   or
-  [`newSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapDataSourceModification.md).
+  [`newSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapDataSourceModification.md).
   It may be empty or contain multiple steps. Their supplied order is
   preserved.
 
@@ -48,8 +48,8 @@ retained. Appending an empty collection leaves the SAP unchanged.
 
 ## See also
 
-[`updateDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateDataSourceModification.md),
-[`removeDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeDataSourceModification.md)
+[`updateDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateDataSourceModification.md),
+[`removeDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeDataSourceModification.md)
 
 ## Examples
 

@@ -43,9 +43,9 @@ removeAnalysis(sap, analysisName, validation = "none")
 - sapSchemaVersion:
 
   SAP schema version, supplied as a single string from
-  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/supportedSapSchemaVersions.md).
+  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/supportedSapSchemaVersions.md).
   The default is
-  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/currentSapSchemaVersion.md).
+  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/currentSapSchemaVersion.md).
 
 - analysisName:
 
@@ -103,7 +103,7 @@ Analysis parameters and their defaults are defined in `analysis.csv`.
 Parameters marked as required must be supplied. Stored parameter names
 use snake case. Cohort parameters accept one or more unique names of
 cohorts in the SAP.
-[`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
+[`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md)
 checks reference consistency after components are assembled.
 
 Analyses are sorted by name. Append rejects duplicate names; update

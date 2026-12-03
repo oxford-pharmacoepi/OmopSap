@@ -1,7 +1,7 @@
 # Remove data source modifications from a SAP by position
 
 Remove one or more modifications from the SAP. See
-[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSourceModification.md)
+[`createSapDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSourceModification.md)
 for the types and arguments used to create replacement modifications.
 
 ## Usage
@@ -39,8 +39,8 @@ collection.
 
 ## See also
 
-[`appendDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendDataSourceModification.md),
-[`updateDataSourceModification()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateDataSourceModification.md)
+[`appendDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendDataSourceModification.md),
+[`updateDataSourceModification()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateDataSourceModification.md)
 
 ## Examples
 

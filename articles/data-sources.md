@@ -12,7 +12,7 @@ contain database connections.
 
 ## Describe a source
 
-[`createSapDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapDataSource.md)
+[`createSapDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapDataSource.md)
 creates a collection containing one description. The full name and
 acronym are required. The acronym identifies the source within the SAP
 and must be unique.
@@ -118,7 +118,7 @@ Stored sections are `administrative_details`, `data_collection`, and
 
 ## Edit a SAP’s sources
 
-[`updateDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateDataSource.md)
+[`updateDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateDataSource.md)
 selects the existing source by acronym and the field by its constructor
 argument name. It returns an updated SAP.
 
@@ -136,7 +136,7 @@ Use `NULL` or `NA_character_` to clear an optional field. Changing
 `dataSourceAcronym` also changes the collection entry’s name. References
 to that acronym in modifications or analyses need to be updated
 separately;
-[`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
+[`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md)
 reports references to undefined sources.
 
 Append a new description or remove a source by acronym:
@@ -162,7 +162,7 @@ validated.
 ## Construct descriptions from lists
 
 Use
-[`newSapDataSource()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapDataSource.md)
+[`newSapDataSource()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapDataSource.md)
 when the three sections already exist as lists. The name and acronym are
 required; the other fields can be omitted.
 
@@ -181,4 +181,4 @@ newSapDataSource(list(
 ```
 
 For source-specific preparation steps, see [Data source
-modifications](https://oxford-pharmacoepi.github.io/shinySAP/articles/data-source-modifications.md).
+modifications](https://oxford-pharmacoepi.github.io/OmopSap/articles/data-source-modifications.md).

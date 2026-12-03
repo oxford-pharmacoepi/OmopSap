@@ -1,7 +1,7 @@
 # Create a structured Statistical Analysis Plan
 
 This is a low-level constructor, please use
-[`createSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSap.md)
+[`createSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSap.md)
 for a user friendly constructor.
 
 ## Usage
@@ -19,9 +19,9 @@ newSap(x, sapSchemaVersion = currentSapSchemaVersion(), validation = "message")
 - sapSchemaVersion:
 
   SAP schema version, supplied as a single string from
-  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/supportedSapSchemaVersions.md).
+  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/supportedSapSchemaVersions.md).
   The default is
-  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/currentSapSchemaVersion.md).
+  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/currentSapSchemaVersion.md).
 
 - validation:
 

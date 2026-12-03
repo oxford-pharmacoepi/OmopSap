@@ -13,7 +13,7 @@ importSap(file, validation = "message")
 - file:
 
   Path to a JSON file written by
-  [`exportSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/exportSap.md).
+  [`exportSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/exportSap.md).
 
 - validation:
 

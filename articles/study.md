@@ -7,9 +7,9 @@ library(OmopSap)
 
 The study component describes the study as a whole: its identifier,
 title, authors, version, and description. Create it with
-[`createSapStudy()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapStudy.md)
+[`createSapStudy()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapStudy.md)
 and pass it to
-[`createSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSap.md).
+[`createSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSap.md).
 
 ## Create study metadata
 
@@ -83,7 +83,7 @@ has more than one word.
 ## Update metadata
 
 Use
-[`updateStudy()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateStudy.md)
+[`updateStudy()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateStudy.md)
 with a stored field name: `study_id`, `title`, `authors`, `version`, or
 `description`. Assign the returned SAP to keep the change.
 
@@ -115,15 +115,15 @@ sap$study$description
 #> [1] ""
 ```
 
-[`updateStudy()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/updateStudy.md)
+[`updateStudy()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/updateStudy.md)
 validates the field being changed. Its `validation` argument controls
 the additional cross-component checks performed by
-[`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md);
+[`checkSap()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/checkSap.md);
 the default, `"none"`, is useful while assembling a plan.
 
 ## Construct from a list
 
-[`newSapStudy()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/newSapStudy.md)
+[`newSapStudy()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/newSapStudy.md)
 is useful when metadata already exists as a named list. Supply all five
 fields using their stored names, including empty values where needed.
 
@@ -145,4 +145,4 @@ newSapStudy(list(
 ```
 
 For the complete workflow, see [Create a SAP
-programmatically](https://oxford-pharmacoepi.github.io/shinySAP/articles/getting-started.md).
+programmatically](https://oxford-pharmacoepi.github.io/OmopSap/articles/getting-started.md).

@@ -1,7 +1,7 @@
 # Update a cohort inclusion criterion by position
 
 Change the type or parameters of an existing inclusion criterion. See
-[`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapCohortInclusion.md)
+[`createSapCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/createSapCohortInclusion.md)
 for parameter tables, or use
 `sapTypeInfo("cohort_inclusion", "require_age")` to inspect one type.
 
@@ -20,7 +20,7 @@ updateCohortInclusion(sap, cohortName, inclusionId, ..., validation = "none")
 - cohortName:
 
   A cohort name, supplied as a single non-empty string.
-  [`removeCohort()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/sapCohorts.md)
+  [`removeCohort()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/sapCohorts.md)
   also accepts a character vector of names. Names identify entries in
   `sap$cohorts` and must be unique within a SAP.
 
@@ -50,8 +50,8 @@ The updated `omop_sap` object.
 
 ## See also
 
-[`appendCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/appendCohortInclusion.md),
-[`removeCohortInclusion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/removeCohortInclusion.md)
+[`appendCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/appendCohortInclusion.md),
+[`removeCohortInclusion()`](https://oxford-pharmacoepi.github.io/OmopSap/reference/removeCohortInclusion.md)
 
 ## Examples
 
