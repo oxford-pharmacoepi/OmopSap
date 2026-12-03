@@ -1,4 +1,4 @@
-test_that("a complete SAP has no missing references", {
+test_that("a complete SAP has no problems", {
   sap <- createSap(
     createSapStudy("S1"),
     dataSources = createSapDataSource("Example source", "EX"),
@@ -13,7 +13,7 @@ test_that("a complete SAP has no missing references", {
     ),
     analyses = createSapAnalysis(
       "incidence", "incidence", dataSourceName = "EX",
-      denominatorCohortName = c("population", "target")
+      denominatorCohortName = c("population", "target"), outcomeCohortName = "cases"
     ),
     validation = "none"
   )
@@ -55,7 +55,13 @@ test_that("missing sources, codelists and cohorts are reported together", {
 test_that("reference checking honours every reporting mode", {
   sap <- createSap(
     createSapStudy("S1"),
-    cohorts = createSapCohort("cases", "concept", conceptSet = "diabetes"),
+    cohorts = c(
+      createSapCohort("population", "denominator"),
+      createSapCohort("cases", "concept", conceptSet = "diabetes")
+    ),
+    analyses = createSapAnalysis(
+      "incidence", "incidence", denominatorCohortName = "population", outcomeCohortName = "cases"
+    ),
     validation = "none"
   )
 
@@ -70,8 +76,17 @@ test_that("reference checking honours every reporting mode", {
 
 test_that("constructors report references and editing checks are optional", {
   study <- createSapStudy("S1")
-  cohorts <- createSapCohort("cases", "concept", conceptSet = "diabetes")
-  expect_message(sap <- createSap(study, cohorts = cohorts), "undefined codelist.*diabetes")
+  cohorts <- c(
+    createSapCohort("population", "denominator"),
+    createSapCohort("cases", "concept", conceptSet = "diabetes")
+  )
+  analyses <- createSapAnalysis(
+    "incidence", "incidence", denominatorCohortName = "population", outcomeCohortName = "cases"
+  )
+  expect_message(
+    sap <- createSap(study, cohorts = cohorts, analyses = analyses),
+    "undefined codelist.*diabetes"
+  )
   expect_message(newSap(unclass(sap)), "undefined codelist.*diabetes")
 
   complete <- appendCodelist(sap, omopgenerics::newCodelist(list(diabetes = 201826L)))
@@ -81,6 +96,72 @@ test_that("constructors report references and editing checks are optional", {
   expect_error(removeCodelist(complete, "diabetes", validation = "error"), "diabetes")
   expect_error(updateCohort(edited, "cases", validation = "error"), "diabetes")
   expect_identical(complete$codelists$diabetes$content$concept_id, 201826L)
+})
+
+test_that("unused codelists, data sources and cohorts are reported together", {
+  sap <- createSap(
+    createSapStudy("S1"),
+    dataSources = createSapDataSource("Example source", "EX"),
+    codelists = omopgenerics::newCodelist(list(diabetes = 201826L)),
+    cohorts = createSapCohort("population", "denominator"),
+    validation = "none"
+  )
+  problems <- checkSap(sap, validation = "silent")
+
+  expect_setequal(problems$message, c(
+    "Codelist diabetes is not used.",
+    "Data source EX is not used.",
+    "Cohort population is not used."
+  ))
+  expect_equal(nrow(problems), 3L)
+  expect_true(all(nzchar(problems$path)))
+})
+
+test_that("only analyses determine whether data sources are used", {
+  sap <- createSap(
+    createSapStudy("S1"),
+    dataSources = c(
+      createSapDataSource("First source", "FIRST"),
+      createSapDataSource("Second source", "SECOND")
+    ),
+    dataSourceModifications = createSapDataSourceModification(
+      "trim_observation_period", "SECOND", dateRange = as.Date(c(NA, NA))
+    ),
+    cohorts = createSapCohort("population", "denominator"),
+    analyses = createSapAnalysis("incidence", "incidence", denominatorCohortName = "population"),
+    validation = "none"
+  )
+
+  expect_equal(nrow(checkSap(sap, validation = "silent")), 0L)
+
+  sap <- updateAnalysis(sap, "incidence", dataSourceName = "FIRST")
+  problems <- checkSap(sap, validation = "silent")
+
+  expect_identical(problems$message, "Data source SECOND is not used.")
+})
+
+test_that("cohort use follows analysis dependencies but codelist use includes all cohorts", {
+  sap <- createSap(
+    createSapStudy("S1"),
+    codelists = omopgenerics::newCodelist(list(diabetes = 201826L, asthma = 317009L)),
+    cohorts = c(
+      createSapCohort("diabetes_cases", "concept", conceptSet = "diabetes"),
+      createSapCohort("diabetes_population", "target_denominator", targetCohort = "diabetes_cases"),
+      createSapCohort("asthma_cases", "concept", conceptSet = "asthma"),
+      createSapCohort("asthma_population", "target_denominator", targetCohort = "asthma_cases")
+    ),
+    analyses = createSapAnalysis(
+      "incidence", "incidence", denominatorCohortName = "diabetes_population"
+    ),
+    validation = "none"
+  )
+  problems <- checkSap(sap, validation = "silent")
+
+  expect_setequal(problems$message, c(
+    "Cohort asthma_cases is not used.",
+    "Cohort asthma_population is not used."
+  ))
+  expect_equal(nrow(problems), 2L)
 })
 
 test_that("reference checks reject invalid public inputs", {

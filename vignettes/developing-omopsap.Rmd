@@ -125,6 +125,14 @@ for analyses, cohort base parameters, and inclusion criteria. Modification
 parameters can use the same reference types. The `type_id` column does not
 declare a reference.
 
+The same reference types identify which data sources, codelists, and cohorts
+are used. `checkSap()` reports unused definitions as well as missing references.
+A data source must be selected by an analysis; selecting it in a modification
+alone is insufficient. An empty `source_names` value in an analysis selects
+every defined data source. A cohort must feed an analysis directly or through
+the dependencies of an analysed cohort. A codelist counts as used when a
+cohort or analysis refers to it, even if that cohort does not feed an analysis.
+
 Defaults distinguish omission from an explicitly nullable argument:
 
 | Value in the `default` column | Meaning |

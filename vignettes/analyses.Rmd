@@ -60,7 +60,10 @@ incidence
 
 The cohort names can be specified before the cohorts have been created.
 Constructors validate the parameter values; `checkSap()` checks that the
-references exist once the components are assembled.
+references exist once the components are assembled. It also reports data
+sources that no analysis selects, cohorts that do not feed any analysis, and
+codelists that no cohort or analysis uses. Cohorts used by an analysed cohort
+also count as used, including the target of a target denominator.
 
 ## Common arguments and input types
 

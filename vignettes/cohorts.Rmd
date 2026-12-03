@@ -246,6 +246,12 @@ problems <- checkSap(sap, validation = "silent")
 problems
 ```
 
+`checkSap()` reports cohorts that do not feed an analysis, as well as undefined
+references. A cohort can feed an analysis directly or through another cohort
+that the analysis uses, such as a target denominator. This draft has no
+analyses yet, so all its cohorts are reported as unused. See
+[Analyses](analyses.html) for selecting them in analysis specifications.
+
 ## Construct from existing lists
 
 For specifications already held in lists, use `newSapCohort()` and

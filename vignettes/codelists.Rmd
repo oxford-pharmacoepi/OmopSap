@@ -184,13 +184,18 @@ sap <- sap |>
     conceptSet = "acetaminophen"
   ))
 
-checkSap(sap, validation = "error")
+problems <- checkSap(sap, validation = "silent")
+problems
 ```
 
 Constructors validate the argument's input type. `checkSap()` checks that a
-referenced codelist exists after components have been assembled. The editing
-functions default to `validation = "none"`, allowing related components to
-be edited before running those cross-component checks.
+referenced codelist exists and reports codelists that no cohort or analysis
+uses. This draft still contains two unused codelists. Its cohort is also
+reported as unused because it does not feed an analysis. The `acetaminophen`
+codelist counts as used by that cohort, even before an analysis is added.
+
+The editing functions default to `validation = "none"`, allowing related
+components to be edited before running those cross-component checks.
 
 ## Export and import
 

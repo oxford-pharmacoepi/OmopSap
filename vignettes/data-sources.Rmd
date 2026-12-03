@@ -134,7 +134,10 @@ sap$data_sources$EPCD$data_collection$geography
 Use `NULL` or `NA_character_` to clear an optional field. Changing
 `dataSourceAcronym` also changes the collection entry's name. References to
 that acronym in modifications or analyses need to be updated separately;
-`checkSap()` reports references to undefined sources.
+`checkSap()` reports references to undefined sources and sources that no
+analysis selects. An empty `dataSourceName` in an analysis selects all sources
+in the SAP. Selecting a source only in a modification still leaves it unused
+by analyses.
 
 Append a new description or remove a source by acronym:
 
@@ -147,11 +150,14 @@ sap <- sap |>
   removeDataSource("EHD")
 
 names(sap$data_sources)
-checkSap(sap, validation = "error")
+problems <- checkSap(sap, validation = "silent")
+problems
 ```
 
 The editing functions default to `validation = "none"` for cross-component
-checks while you work. Their public inputs are still validated.
+checks while you work. Their public inputs are still validated. This draft
+has no analyses, so both remaining sources are reported as unused. Select
+them in analyses when completing the SAP.
 
 ## Construct descriptions from lists
 

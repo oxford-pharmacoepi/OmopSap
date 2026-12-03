@@ -17,7 +17,7 @@ entries in \code{sap$cohorts} and must be unique within a SAP.}
 Positions refer to the original collection; duplicates are removed once.
 Unknown positions are reported and skipped.}
 
-\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+\item{validation}{SAP consistency checks and reporting: \code{"none"} skips these
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
 \code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
 Constructors and editing functions always validate individual fields and

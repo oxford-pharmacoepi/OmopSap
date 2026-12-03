@@ -254,20 +254,28 @@ Names are references, so changing or removing a name does not rewrite the
 other components that use it. Check the assembled plan after a sequence of
 edits.
 
-## Check references
+## Check the assembled plan
 
-Constructors always validate individual fields and values. Reference checks
-are separate: `checkSap()` verifies that referenced source acronyms, codelists,
-and cohorts exist in the SAP.
+Constructors always validate individual fields and values. `checkSap()` checks
+the assembled plan for references to undefined source acronyms, codelists, or
+cohorts, and for unused sources, codelists, or cohorts.
 
 ```{r checking}
 problems <- checkSap(sap, validation = "silent")
 problems
 ```
 
-The returned tibble has `path` and `message` columns and one row per missing
-reference. It is returned invisibly, so assign it to inspect or filter the
-results. A plan without missing references returns zero rows.
+The returned tibble has `path` and `message` columns and one row per problem.
+It is returned invisibly, so assign it to inspect or filter the results. A plan
+without missing references or unused components returns zero rows.
+
+A cohort must feed an analysis, either directly or through another cohort
+that the analysis uses. For example, a target denominator uses its target
+cohort. A data source must be selected by an analysis; an empty
+`dataSourceName` in an analysis selects all defined sources. A codelist counts
+as used when a cohort or analysis refers to it, even if that cohort is not yet
+used by an analysis. These checks also run on drafts, so unused entries can
+identify work still to be completed.
 
 For example, removing a codelist leaves the concept cohort's reference
 unresolved:
@@ -279,25 +287,25 @@ problems |>
   select("message")
 ```
 
-The `validation` argument controls reference checks wherever it is available:
+The `validation` argument controls these checks wherever it is available:
 
 | Value | Behaviour |
 | --- | --- |
-| `"none"` | Skip reference checks. |
+| `"none"` | Skip checks between components. |
 | `"silent"` | Check without reporting; `checkSap()` returns the problems. |
 | `"message"` | Check and report the result as messages. |
-| `"warning"` | Check and warn if references are missing. |
-| `"error"` | Check and stop if references are missing. |
+| `"warning"` | Check and warn if problems are found. |
+| `"error"` | Check and stop if problems are found. |
 
 `createSap()`, `newSap()`, `importSap()`, and `checkSap()` default to
 `"message"`. Editing functions and `exportSap()` default to `"none"`, so a
 draft can be edited in several steps. Field and value validation remains
-active with every option. A successful reference check does not evaluate
+active with every option. A successful check does not evaluate
 whether the study design is scientifically appropriate.
 
 ## Save and read the SAP
 
-Export the complete plan after checking references:
+Export the complete plan after checking it:
 
 ```{r export}
 path <- tempfile("OmopSap-")
