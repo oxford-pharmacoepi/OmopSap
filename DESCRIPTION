@@ -45,5 +45,5 @@ Config/roxygen2/version: 8.1.0
 VignetteBuilder: knitr
 Depends: 
     R (>= 3.5)
-URL: https://oxford-pharmacoepi.github.io/shinySAP/
-BugReports: https://github.com/oxford-pharmacoepi/shinySAP/issues
+URL: https://oxford-pharmacoepi.github.io/OmopSap/
+BugReports: https://github.com/oxford-pharmacoepi/OmopSap/issues
