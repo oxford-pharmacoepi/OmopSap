@@ -12,20 +12,23 @@ navbar:
       href: articles/getting-started.html
 
 articles:
-  - title: Getting started
-    contents:
-      - getting-started
-  - title: SAP components
-    contents:
-      - study
-      - data-sources
-      - data-source-modifications
-      - codelists
-      - cohorts
-      - analyses
-  - title: Developers
-    contents:
-      - developing-omopsap
+- title: Getting started
+  navbar: Getting started
+  contents:
+  - getting-started
+- title: SAP components
+  navbar: SAP components
+  contents:
+  - study
+  - data-sources
+  - data-source-modifications
+  - codelists
+  - cohorts
+  - analyses
+- title: Developers
+  navbar: Developers
+  contents:
+  - developing-omopsap
 
 reference:
   - title: Create, check, and share a SAP
