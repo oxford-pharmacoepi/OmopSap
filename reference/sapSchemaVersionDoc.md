@@ -1,11 +1,12 @@
-# Helper for consistent documentation of `sapSchemaVersion`.
+# Shared SAP schema version argument
 
-Helper for consistent documentation of `sapSchemaVersion`.
+Shared SAP schema version argument
 
 ## Arguments
 
 - sapSchemaVersion:
 
-  A valid SAP schema version, it must be a choice of
+  SAP schema version, supplied as a single string from
   [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/supportedSapSchemaVersions.md).
-  Current recommended version: "0.1.0".
+  The default is
+  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/currentSapSchemaVersion.md).

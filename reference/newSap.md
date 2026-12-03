@@ -1,11 +1,13 @@
 # Create a structured Statistical Analysis Plan
 
-Create a structured Statistical Analysis Plan
+This is a low-level constructor, please use
+[`createSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSap.md)
+for a user friendly constructor.
 
 ## Usage
 
 ``` r
-newSap(x, sapSchemaVersion = currentSapSchemaVersion(), validate = TRUE)
+newSap(x, sapSchemaVersion = currentSapSchemaVersion(), validation = "message")
 ```
 
 ## Arguments
@@ -16,14 +18,19 @@ newSap(x, sapSchemaVersion = currentSapSchemaVersion(), validate = TRUE)
 
 - sapSchemaVersion:
 
-  A valid SAP schema version, it must be a choice of
+  SAP schema version, supplied as a single string from
   [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/supportedSapSchemaVersions.md).
-  Current recommended version: "0.1.0".
+  The default is
+  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/currentSapSchemaVersion.md).
 
-- validate:
+- validation:
 
-  Whether to validate the complete SAP before returning it.
+  Reference checking and reporting: `"none"` skips reference checks,
+  `"silent"` checks without output, `"message"` displays the results,
+  `"warning"` warns about problems, and `"error"` stops if problems are
+  found. Constructors and editing functions always validate individual
+  fields and values, regardless of this option.
 
 ## Value
 
-An object of class `sap`.
+An object of class `omop_sap`.

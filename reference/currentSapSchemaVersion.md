@@ -1,6 +1,6 @@
 # Current SAP schema version
 
-This is the latest supported and recommended SAP schema version
+This is the latest supported and recommended SAP schema version.
 
 ## Usage
 
@@ -10,12 +10,13 @@ currentSapSchemaVersion()
 
 ## Value
 
-The version of the SAP that is supported
+A single character string identifying the latest supported SAP schema
+version.
 
 ## Examples
 
 ``` r
-library(shinySAP)
+library(OmopSap)
 
 currentSapSchemaVersion()
 #> [1] "0.1.0"

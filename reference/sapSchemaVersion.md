@@ -16,4 +16,4 @@ sapSchemaVersion(sap)
 
 ## Value
 
-The SAP schema version of the `sap` obejct.
+The schema version of `sap`, as a single character string.

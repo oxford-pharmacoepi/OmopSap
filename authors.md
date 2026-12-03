@@ -16,12 +16,12 @@
 Source:
 [`DESCRIPTION`](https://github.com/oxford-pharmacoepi/shinySAP/blob/main/DESCRIPTION)
 
-Shenzhang S, Moller-Grell N, Català M (2026). *shinySAP: Structured
+Shenzhang S, Moller-Grell N, Català M (2026). *OmopSap: Structured
 Capture of Statistical Analysis Plans*. R package version 0.0.0.900,
 <https://oxford-pharmacoepi.github.io/shinySAP/>.
 
     @Manual{,
-      title = {shinySAP: Structured Capture of Statistical Analysis Plans},
+      title = {OmopSap: Structured Capture of Statistical Analysis Plans},
       author = {Shihao Shenzhang and Niko Moller-Grell and Martí Català},
       year = {2026},
       note = {R package version 0.0.0.900},

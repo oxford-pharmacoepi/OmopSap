@@ -1,49 +1,31 @@
-# Create the study metadata component of a SAP
+# Construct study metadata from a list
 
-Create the study metadata component of a SAP
+Construct study metadata from a list
 
 ## Usage
 
 ``` r
-newSapStudy(
-  studyId = NULL,
-  title = NULL,
-  authors = character(),
-  version = "v1.0.0",
-  description = NULL,
-  validate = TRUE
-)
+newSapStudy(x, sapSchemaVersion = currentSapSchemaVersion())
 ```
 
 ## Arguments
 
-- studyId:
+- x:
 
-  Immutable study identifier.
+  A named list containing `study_id`, `title`, `authors`, `version`, and
+  `description`. All five fields must be present and cannot contain
+  `NULL` or `NA`. `study_id` and `version` must be single strings;
+  `authors` may be an empty character vector. Character vectors supplied
+  for `title` or `description` are collapsed with newlines, as in
+  [`createSapStudy()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/createSapStudy.md).
 
-- title:
+- sapSchemaVersion:
 
-  Study title.
-
-- authors:
-
-  Character vector of study authors.
-
-- version:
-
-  Study version label.
-
-- description:
-
-  Optional study description.
-
-- validate:
-
-  Whether to require a complete study. With `FALSE` a draft is built
-  from whatever is given and
-  [`checkSap()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/checkSap.md)
-  reports what is missing.
+  SAP schema version, supplied as a single string from
+  [`supportedSapSchemaVersions()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/supportedSapSchemaVersions.md).
+  The default is
+  [`currentSapSchemaVersion()`](https://oxford-pharmacoepi.github.io/shinySAP/reference/currentSapSchemaVersion.md).
 
 ## Value
 
-An object of class `sap_study`.
+An object of class `omop_sap_study`.

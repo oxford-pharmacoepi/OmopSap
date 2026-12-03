@@ -5,36 +5,67 @@ Export a SAP to a JSON file
 ## Usage
 
 ``` r
-exportSap(
-  sap,
-  path = getwd(),
-  fileName = "sap_{study_id}_{version}.json",
-  stamp = TRUE
-)
+exportSap(sap, path = getwd(), validation = "none")
 ```
 
 ## Arguments
 
 - sap:
 
-  A `sap` object or a named list in SAP shape.
+  An `omop_sap` object.
 
 - path:
 
-  Existing directory to write into.
+  Directory in which to save the file. Missing directories are created,
+  including parent directories.
 
-- fileName:
+- validation:
 
-  Name of the file. `{study_id}` and `{version}` are replaced by the
-  study's values (`unknown` when not yet set). A directory in `fileName`
-  overrides `path`; a missing extension becomes `.json` and any other
-  extension is replaced with a warning.
-
-- stamp:
-
-  Whether to set `generated_at` to now in the output. `FALSE` keeps the
-  value the object carries.
+  Reference checking and reporting: `"none"` skips reference checks,
+  `"silent"` checks without output, `"message"` displays the results,
+  `"warning"` warns about problems, and `"error"` stops if problems are
+  found. Constructors and editing functions always validate individual
+  fields and values, regardless of this option.
 
 ## Value
 
-The path of the written file, invisibly.
+The file path, invisibly. The file is named
+`sap_<study_id>_<version>.json`, with dots in the version replaced by
+dashes. Characters in the study ID other than letters, numbers, `_`,
+`.`, and `-` are replaced by underscores. An existing file with the same
+name is replaced.
+
+## Examples
+
+``` r
+library(OmopSap)
+library(omopgenerics)
+
+sap <- createSap(
+  study = createSapStudy("EUPAS00000000"),
+  codelists = newCodelist(list(acetaminophen = c(1125315L, 1127078L)))
+)
+#> ✔ No problems detected in SAP.
+
+file <- exportSap(sap, path = tempdir())
+file.exists(file)
+#> [1] TRUE
+
+importedSap <- importSap(file)
+#> ✔ No problems detected in SAP.
+importedSap
+#> ── OMOP Study metadata ────────────────────────────────────────────────────────
+#> • Study ID: EUPAS00000000
+#> • Title: ─
+#> • Authors: ─
+#> • Version: ‘1.0.0’
+#> ── Data Sources ───────────────────────────────────────────────────────────────
+#> ! No Data Sources included in this study.
+#> ── OMOP Codelists ─────────────────────────────────────────────────────────────
+#> • 1 Codelists:
+#>  - acetaminophen
+#> ── OMOP Cohorts ───────────────────────────────────────────────────────────────
+#> ℹ No cohorts included in this study.
+#> ── OMOP Analyses ──────────────────────────────────────────────────────────────
+#> ℹ No analyses included in this study.
+```

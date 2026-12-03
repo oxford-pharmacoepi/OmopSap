@@ -15,12 +15,13 @@ supportedSapSchemaVersions()
 
 ## Value
 
-All versions of the SAP that are supported
+A character vector of supported SAP schema versions, ordered from newest
+to oldest.
 
 ## Examples
 
 ``` r
-library(shinySAP)
+library(OmopSap)
 
 supportedSapSchemaVersions()
 #> [1] "0.1.0"

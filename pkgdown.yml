@@ -1,8 +1,16 @@
 pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
-articles: {}
-last_built: 2026-11-12T09:30Z
+articles:
+  analyses: analyses.html
+  codelists: codelists.html
+  cohorts: cohorts.html
+  data-source-modifications: data-source-modifications.html
+  data-sources: data-sources.html
+  developing-omopsap: developing-omopsap.html
+  getting-started: getting-started.html
+  study: study.html
+last_built: 2026-12-03T00:56Z
 urls:
   reference: https://oxford-pharmacoepi.github.io/shinySAP/reference
   article: https://oxford-pharmacoepi.github.io/shinySAP/articles
