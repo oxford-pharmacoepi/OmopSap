@@ -1,72 +1,35 @@
+# Rebuild from the repository root with source("data-raw/sysdata.R").
+# schema.csv registers components; each component owns its field definition.
+schemaDirs <- list.dirs("data-raw", full.names = TRUE, recursive = FALSE)
+schemaDirs <- schemaDirs[grepl("^v[0-9]", basename(schemaDirs))]
+schemaVersions <- sub("^v", "", basename(schemaDirs))
+readSchemaCsv <- function(path) {
+  fields <- utils::read.csv(path, stringsAsFactors = FALSE, na.strings = "NA", check.names = FALSE)
 
-schemaDirs <- list.dirs(
-  path = here::here("data-raw"),
-  full.names = TRUE,
-  recursive = FALSE
-) |>
-  purrr::keep(\(x) stringr::str_starts(basename(x), "v"))
+  # Parse defaults from the package definitions once, when rebuilding metadata.
+  if ("default" %in% names(fields)) {
+    fields$default <- as.character(fields$default)
+    fields$default[fields$default == ""] <- NA_character_
+    fields$default_value <- purrr::map(fields$default, function(value) {
+      if (is.na(value)) return(NULL)
+      return(eval(parse(text = value), envir = baseenv()))
+    })
+  }
 
-if (!length(schemaDirs)) {
-  cli::cli_abort(c(x = "No versioned SAP schema directories were found."))
+  return(fields)
 }
-
-schemaVersions <- stringr::str_remove(basename(schemaDirs), "^v")
-if (anyDuplicated(schemaVersions)) {
-  cli::cli_abort(c(x = "SAP schema directories must have unique versions."))
-}
-
-sapTypes <- purrr::map(
-  schemaDirs,
-  \(schemaDir) {
-    readr::read_csv(
-      file = file.path(schemaDir, "types.csv"),
-      col_types = c(object = "c", type_id = "c", label = "c", package = "c", fn = "c")
-    )
-  }
-)
-names(sapTypes) <- schemaVersions
-
-sapSchema <- purrr::map(
-  schemaDirs,
-  \(schemaDir) {
-    readr::read_csv(
-      file = file.path(schemaDir, "schema.csv"),
-      col_types = c(
-        object = "c", type_id = "c", path = "c", node_type = "c",
-        value_type = "c", json_type = "c", required = "l",
-        default_json = "c", order = "i", ref = "c", arg = "c"
-      )
-    )
-  }
-)
-names(sapSchema) <- schemaVersions
-
-purrr::iwalk(sapSchema, function(fields, version) {
-  references <- fields[!is.na(fields$ref), , drop = FALSE]
-  collections <- fields$path[fields$object == "sap" & fields$node_type == "collection"]
-  unknown <- setdiff(references$ref, collections)
-  if (length(unknown)) {
-    cli::cli_abort(c(
-      x = "Schema {version}: 'ref' names unknown collections: {unknown}."
-    ))
-  }
-  if (!all(references$value_type %in% c("id", "id_vector"))) {
-    cli::cli_abort(c(
-      x = "Schema {version}: only id fields may declare a 'ref'."
-    ))
-  }
-  if (!all(references$node_type == "field")) {
-    cli::cli_abort(c(x = "Schema {version}: only fields may declare a 'ref'."))
-  }
+sapComponentRegistry <- stats::setNames(purrr::map(schemaDirs, function(dir) {
+  readSchemaCsv(file.path(dir, "schema.csv"))
+}), schemaVersions)
+sapSchema <- purrr::map(seq_along(schemaDirs), function(index) {
+  dir <- schemaDirs[[index]]
+  registry <- sapComponentRegistry[[index]]
+  fields <- purrr::map(registry$file, function(file) readSchemaCsv(file.path(dir, file)))
+  stats::setNames(fields, registry$component)
 })
-
-currentVersion <- schemaVersions[[1]]
-if (length(schemaVersions) > 1L) {
-  for (candidateVersion in schemaVersions[-1]) {
-    if (utils::compareVersion(candidateVersion, currentVersion) > 0) {
-      currentVersion <- candidateVersion
-    }
-  }
-}
-
-usethis::use_data(sapSchema, sapTypes, currentVersion, internal = TRUE, overwrite = TRUE)
+names(sapSchema) <- schemaVersions
+sapTypes <- stats::setNames(purrr::map(schemaDirs, function(dir) {
+  readSchemaCsv(file.path(dir, "types.csv"))
+}), schemaVersions)
+save(sapSchema, sapTypes, sapComponentRegistry,
+     file = "R/sysdata.rda", compress = "xz", version = 2)

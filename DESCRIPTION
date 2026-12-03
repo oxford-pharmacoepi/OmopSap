@@ -1,4 +1,4 @@
-Package: shinySAP
+Package: OmopSap
 Title: Structured Capture of Statistical Analysis Plans
 Version: 0.0.0.900
 Authors@R: c(
@@ -20,7 +20,7 @@ Imports:
     jsonlite,
     omopgenerics,
     purrr,
-    stats,
+    rlang,
     tools
 Suggests:
     bslib,
@@ -42,6 +42,7 @@ Suggests:
     zip
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0
+VignetteBuilder: knitr
 Depends: 
     R (>= 3.5)
 URL: https://oxford-pharmacoepi.github.io/shinySAP/

@@ -8,7 +8,7 @@
 # does NOT recurse into subdirectories -- so template files must sit flat in R/,
 # and this file must sort before them ("analysis_registry.R" < "analysis_type_*.R").
 # It also sorts before cohort_kinds.R, dynamic_items.R, problems.R and utils.R,
-# so nothing here may call them -- or  -- at the top level. Inside a
+# so nothing here may call them -- or OmopSap:: -- at the top level. Inside a
 # function body they are fine.
 
 # The half of the card every analysis shares; everything else is `parameters`.
@@ -106,7 +106,7 @@ analysis_template <- function(type) {
 }
 
 analysis_type_label <- function(type) {
-  types <- sapSchemaTypes("analysis")
+  types <- OmopSap::sapSchemaTypes("analysis")
   hit <- names(types)[match(as.character(type %||% ""), types)]
   if (is.na(hit)) as.character(type %||% "") else hit
 }
@@ -114,8 +114,8 @@ analysis_type_label <- function(type) {
 # Every schema type must have a template, or a saved analysis of that type would
 # lose its parameters on load. Called from app.R once the registry is complete.
 assert_templates_cover_schema <- function() {
-  missing_analyses <- setdiff(sapSchemaTypes("analysis"), names(ANALYSIS_TEMPLATES))
-  missing_cohorts  <- setdiff(sapSchemaTypes("cohort"), names(COHORT_TEMPLATES))
+  missing_analyses <- setdiff(OmopSap::sapSchemaTypes("analysis"), names(ANALYSIS_TEMPLATES))
+  missing_cohorts  <- setdiff(OmopSap::sapSchemaTypes("cohort"), names(COHORT_TEMPLATES))
   if (length(missing_analyses) || length(missing_cohorts)) {
     stop("Schema types without a template: ",
          paste(c(missing_analyses, missing_cohorts), collapse = ", "))
@@ -145,7 +145,7 @@ denominator_outcome_ui <- function(ns, pf) bslib::layout_columns(
 # denominator / outcome cohort SET to use. Blank means all, the estimator's own
 # default. Free tokens, because the ids are assigned when the set is generated.
 cohort_ids_of_interest_ui <- function(ns, pf, keys = c("denominator", "outcome")) {
-  inputs <- lapply(keys, function(key) {
+  inputs <- purrr::map(keys, function(key) {
     id <- paste0(key, "_cohort_ids_of_interest")
     current <- chr_vec(pf(id, character(0)))
     shiny::selectizeInput(ns(id), sprintf("%s cohort ids of interest", tools::toTitleCase(key)),
@@ -183,15 +183,15 @@ strata_ui <- function(ns, pf, free = FALSE) shiny::tagList(
 # Selectize tokens -> the SAP's list of groups; NULL when there are none.
 parse_strata <- function(x) {
   toks <- chr_vec(x)
-  groups <- lapply(toks, function(tok) chr_vec(strsplit(tok, ",", fixed = TRUE)[[1]]))
-  groups <- groups[vapply(groups, length, integer(1)) > 0]
+  groups <- purrr::map(toks, function(tok) chr_vec(strsplit(tok, ",", fixed = TRUE)[[1]]))
+  groups <- groups[purrr::map_int(groups, length) > 0]
   vec_or_null(groups)
 }
 
 # The SAP's list of groups -> selectize tokens, for pf() on the way back in.
 strata_tokens <- function(groups) {
   if (!length(groups)) return(character(0))
-  vapply(groups, function(g) paste(as.character(unlist(g)), collapse = ", "), character(1))
+  purrr::map_chr(groups, function(g) paste(as.character(unlist(g)), collapse = ", "))
 }
 
 # A read-only echo of what the chosen denominator already fixes, so nobody
@@ -212,7 +212,7 @@ denominator_summary <- function(cohort, picked = NULL) {
     return(shiny::div(class = "alert alert-warning py-2 small mb-3",
                       sprintf("'%s' is not defined on the Cohorts tab, so nothing can be inherited from it.", picked)))
   }
-  if (!sapIsDenominatorType(cohort$type)) {
+  if (!OmopSap::sapIsDenominatorType(cohort$type)) {
     return(shiny::div(
       class = "alert alert-warning py-2 small mb-3",
       sprintf(paste("'%s' is not a denominator cohort, so it fixes no age groups, sex or time at risk.",

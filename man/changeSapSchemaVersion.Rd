@@ -2,20 +2,30 @@
 % Please edit documentation in R/utils.R
 \name{changeSapSchemaVersion}
 \alias{changeSapSchemaVersion}
-\title{Change the SAP schema version of a sap obejct}
+\title{Change the SAP schema version}
 \usage{
-changeSapSchemaVersion(sap, sapSchemaVersion = currentSapSchemaVersion())
+changeSapSchemaVersion(
+  sap,
+  sapSchemaVersion = currentSapSchemaVersion(),
+  validation = "none"
+)
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
 
-\item{sapSchemaVersion}{A valid SAP schema version, it must be a choice of
-\code{supportedSapSchemaVersions()}. Current recommended version:
-"0.1.0".}
+\item{sapSchemaVersion}{SAP schema version, supplied as a single string from
+\code{\link[=supportedSapSchemaVersions]{supportedSapSchemaVersions()}}. The default is \code{\link[=currentSapSchemaVersion]{currentSapSchemaVersion()}}.}
+
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
+Constructors and editing functions always validate individual fields and
+values, regardless of this option.}
 }
 \value{
-The original \code{sap} object addapted to the new schema.
+The original \code{omop_sap} object when its version already matches.
+Migrations between different schema versions are not yet implemented.
 }
 \description{
-Change the SAP schema version of a sap obejct
+Change the SAP schema version
 }

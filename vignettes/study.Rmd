@@ -1,0 +1,115 @@
+---
+title: "Study metadata"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Study metadata}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, error = FALSE)
+options(width = 80)
+```
+
+```{r libraries}
+library(OmopSap)
+
+```
+
+The study component describes the study as a whole: its identifier, title,
+authors, version, and description. Create it with `createSapStudy()` and pass it
+to `createSap()`.
+
+## Create study metadata
+
+Only `studyId` is required. It is the study's identifier, such as its registration
+number; the title can change without changing that identifier.
+
+```{r create-study}
+study <- createSapStudy(
+  studyId = "EUPAS1000000000",
+  title = "Acetaminophen use in routine care",
+  authors = c("Alice Smith", "Ben Jones"),
+  version = "1.0.0",
+  description = c(
+    "Describe acetaminophen use in routinely collected healthcare data.",
+    "Estimate incidence in adults during the study period."
+  )
+)
+```
+
+```{r print-study, message=TRUE}
+study
+```
+
+| Argument | Input | Default |
+|:--|:--|:--|
+| `studyId` | One string identifying the study | Required |
+| `title` | Character vector, joined with newlines | `""` |
+| `authors` | Character vector of author names | `character()` |
+| `version` | One string containing only numbers, `.` and `-` | `"1.0.0"` |
+| `description` | Character vector, joined with newlines | `""` |
+
+These fields cannot contain `NULL` or `NA`. Use `""` for an empty title or
+description and `character()` for an empty author list. Empty fields are shown
+as a dash when printing.
+
+The study version is your document version. It is separate from
+`sapSchemaVersion(sap)`, which identifies the structure used to store the SAP.
+
+## Add the study to a SAP
+
+```{r add-study, message=TRUE}
+sap <- createSap(study = study)
+sap$study
+```
+
+The stored field names use snake case, so the identifier is available as
+`sap$study$study_id`. Constructor arguments use camel case where a name has more
+than one word.
+
+## Update metadata
+
+Use `updateStudy()` with a stored field name: `study_id`, `title`, `authors`,
+`version`, or `description`. Assign the returned SAP to keep the change.
+
+```{r update-study, message=TRUE}
+sap <- sap |>
+  updateStudy("title", "Acetaminophen use among adults in routine care") |>
+  updateStudy("authors", c("Alice Smith", "Ben Jones", "Carla Lee")) |>
+  updateStudy("version", "1.1.0")
+
+sap$study
+```
+
+To clear an optional text field, supply its empty value:
+
+```{r clear-study-field, message=TRUE}
+sap <- sap |>
+  updateStudy("description", "")
+
+sap$study$description
+```
+
+`updateStudy()` validates the field being changed. Its `validation` argument
+controls the additional cross-component checks performed by `checkSap()`;
+the default, `"none"`, is useful while assembling a plan.
+
+## Construct from a list
+
+`newSapStudy()` is useful when metadata already exists as a named list. Supply
+all five fields using their stored names, including empty values where needed.
+
+```{r study-from-list, message=TRUE}
+newSapStudy(list(
+  study_id = "EUPAS1000000000",
+  title = "Acetaminophen use in routine care",
+  authors = c("Alice Smith", "Ben Jones"),
+  version = "1.0.0",
+  description = "Describe acetaminophen use in adults."
+))
+```
+
+For the complete workflow, see
+[Create a SAP programmatically](getting-started.html).

@@ -35,7 +35,7 @@ COHORT_DISPLAY_ONLY_IDS <- "cohort_set_preview"
 #
 # age_group and time_at_risk are lists of numeric pairs, list(c(0, 17), c(18, 30)),
 # so they share a parser. An open upper bound is Inf in R (and null in the file;
-# shinySAP's JSON layer handles that).
+# OmopSap's JSON layer handles that).
 
 # "0, 30" / "0-30" / "18-64" / "0, Inf" / "65+"  ->  c(lo, hi), hi = Inf if open.
 parse_bounds <- function(s) {
@@ -58,9 +58,19 @@ parse_bounds <- function(s) {
 
 # A textarea of one interval per line -> a list of numeric pairs (NULL if none).
 parse_bound_list <- function(x) {
-  pairs <- lapply(split_lines(x), parse_bounds)
-  pairs <- pairs[!vapply(pairs, is.null, logical(1))]
+  pairs <- purrr::map(split_lines(x), parse_bounds)
+  pairs <- purrr::discard(pairs, is.null)
   if (length(pairs)) pairs else NULL
+}
+
+# Format intervals for text inputs and previews.
+format_bound_list <- function(pairs, open = "Inf") {
+  purrr::map_chr(pairs, function(pair) {
+    pair <- as.numeric(unlist(pair))
+    upper <- if (is.finite(pair[[2]])) format(pair[[2]]) else as.character(open)
+
+    return(paste0(format(pair[[1]]), ", ", upper))
+  })
 }
 
 # The registry ----------------------------------------------------------------
@@ -105,7 +115,7 @@ cohort_to_prefill <- function(ch) {
 
 # The label the schema gives a type id.
 cohort_type_label <- function(type) {
-  types <- sapSchemaTypes("cohort")
+  types <- OmopSap::sapSchemaTypes("cohort")
   hit <- names(types)[match(as.character(type %||% ""), types)]
   if (is.na(hit)) as.character(type %||% "") else hit
 }
@@ -118,19 +128,19 @@ cohort_type_label <- function(type) {
 grouped_cohort_choices <- function(index) {
   index <- index %||% list()
   if (!length(index)) return(list())
-  types <- sapSchemaTypes("cohort")
+  types <- OmopSap::sapSchemaTypes("cohort")
   label_of <- function(id) {
     nm <- trimws(as.character(index[[id]]$name %||% ""))
     if (nzchar(nm)) nm else id
   }
-  type_of <- vapply(names(index), function(id) as.character(index[[id]]$type %||% ""), character(1))
+  type_of <- purrr::map_chr(names(index), function(id) as.character(index[[id]]$type %||% ""))
   out <- list()
   for (i in seq_along(types)) {
     ids <- names(index)[type_of == types[[i]]]
-    if (length(ids)) out[[names(types)[[i]]]] <- stats::setNames(ids, vapply(ids, label_of, character(1)))
+    if (length(ids)) out[[names(types)[[i]]]] <- stats::setNames(ids, purrr::map_chr(ids, label_of))
   }
   untyped <- names(index)[!type_of %in% types]
-  if (length(untyped)) out[["No type chosen"]] <- stats::setNames(untyped, vapply(untyped, label_of, character(1)))
+  if (length(untyped)) out[["No type chosen"]] <- stats::setNames(untyped, purrr::map_chr(untyped, label_of))
   out
 }
 
@@ -167,7 +177,7 @@ denominator_requirements_collect <- function(input) compact(list(
 ))
 
 denominator_requirements_flatten <- function(p) list(
-  age_group                = join_lines(sapFormatBounds(p$age_group, open = AGE_MAX)),
+  age_group                = join_lines(format_bound_list(p$age_group, open = AGE_MAX)),
   sex                      = p$sex,
   days_prior_observation   = p$days_prior_observation,
   requirement_interactions = p$requirement_interactions %||% TRUE
@@ -203,12 +213,12 @@ denominator_cohort_set <- function(cohort) {
 # One generated cohort as a line: "Age 18, 64 | Female | 365 days prior observation".
 format_denominator_cohort <- function(x) {
   parts <- c(
-    sprintf("Age %s", sapFormatBounds(list(x$age_group), open = AGE_MAX)),
+    sprintf("Age %s", format_bound_list(list(x$age_group), open = AGE_MAX)),
     x$sex,
     sprintf("%s days prior observation", format(x$days_prior_observation))
   )
   if (!is.null(x$time_at_risk)) {
-    parts <- c(parts, sprintf("time at risk %s", sapFormatBounds(list(x$time_at_risk))))
+    parts <- c(parts, sprintf("time at risk %s", format_bound_list(list(x$time_at_risk))))
   }
   paste(parts, collapse = " | ")
 }
@@ -227,7 +237,7 @@ denominator_panel <- function(cohort, intro, lead = NULL) {
   }
   bounds <- function(pairs, open = "Inf") {
     if (!length(pairs)) return("--")
-    paste(sapFormatBounds(pairs, open = open), collapse = " | ")
+    paste(format_bound_list(pairs, open = open), collapse = " | ")
   }
   is_target <- identical(as.character(cohort$type %||% ""), "target_denominator")
   shiny::div(
@@ -264,7 +274,7 @@ denominator_cohort_set_ui <- function(cohort, lead = NULL) {
       style = "max-height: 18rem; overflow: auto;",
       class = "border rounded bg-body px-2 py-1",
       shiny::tags$ol(class = "mb-0 ps-5 font-monospace",
-                     lapply(set, function(x) shiny::tags$li(format_denominator_cohort(x))))
+                     purrr::map(set, function(x) shiny::tags$li(format_denominator_cohort(x))))
     )
   )
 }
@@ -369,7 +379,7 @@ register_cohort_type(
       target_cohort_id               = p$target_cohort_id,
       target_cohort_date_range_start = date_bound(p$target_cohort_date_range, 1),
       target_cohort_date_range_end   = date_bound(p$target_cohort_date_range, 2),
-      time_at_risk                   = join_lines(sapFormatBounds(p$time_at_risk)),
+      time_at_risk                   = join_lines(format_bound_list(p$time_at_risk)),
       requirements_at_entry          = p$requirements_at_entry %||% TRUE
     ),
     denominator_requirements_flatten(p)

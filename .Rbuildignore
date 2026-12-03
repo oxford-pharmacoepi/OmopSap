@@ -8,6 +8,7 @@
 ^\.lintr$
 ^scripts$
 ^README\.Rmd$
+^AGENTS\.md$
 ^LICENSE\.md$
 ^data-raw$
 ^_pkgdown\.yml$

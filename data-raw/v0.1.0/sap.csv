@@ -1,0 +1,9 @@
+argument,type
+study,study
+data_sources,data_sources
+data_source_modifications,data_source_modifications
+codelists,codelists
+cohorts,cohorts
+analyses,analyses
+sap_schema_version,schemaversion
+generated_at,datetime

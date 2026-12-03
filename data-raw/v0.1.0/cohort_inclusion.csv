@@ -1,0 +1,6 @@
+argument,type,type_id,default,description
+inclusion_type,cohort_inclusion_type,NA,,NA
+age_range,interval,require_age,,"Age range in years."
+index_date,character1,require_age,"""cohort_start_date""","Date column used to calculate age."
+at_first,logical1,require_age,FALSE,"Apply only at each subject's first cohort entry."
+sex,sex1,require_sex,,"Sex to retain: `Male` or `Female`."

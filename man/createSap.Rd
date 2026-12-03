@@ -11,28 +11,90 @@ createSap(
   codelists = list(),
   cohorts = list(),
   analyses = list(),
-  validate = TRUE
+  validation = "message"
 )
 }
 \arguments{
-\item{study}{A \code{sap_study} object.}
+\item{study}{An \code{omop_sap_study} object.}
 
-\item{dataSources}{List of \code{sap_data_source} objects.}
+\item{dataSources}{An \code{omop_sap_data_source} collection created with
+\code{\link[=createSapDataSource]{createSapDataSource()}} or \code{\link[=newSapDataSource]{newSapDataSource()}}. It may be empty or contain
+multiple data sources, identified by unique acronyms.}
 
-\item{dataSourceModifications}{List of \code{sap_data_source_modification} objects.}
+\item{dataSourceModifications}{An ordered \code{omop_sap_data_source_modification}
+collection created with \code{\link[=createSapDataSourceModification]{createSapDataSourceModification()}} or
+\code{\link[=newSapDataSourceModification]{newSapDataSourceModification()}}. It may be empty or contain multiple
+steps. Their supplied order is preserved.}
 
-\item{codelists}{List of \code{sap_codelist} objects.}
+\item{codelists}{External \code{omopgenerics} codelist objects, a list of these
+objects, or a prepared \code{omop_sap_codelist} collection. Columns are cast to
+integer for \code{concept_id}, Date for \code{valid_start_date} and \code{valid_end_date},
+logical for \code{excluded}, \code{descendants}, and \code{mapped}, and character for all
+other columns.}
 
-\item{cohorts}{List of \code{sap_cohort} objects.}
+\item{cohorts}{A named \code{omop_sap_cohort} collection created with
+\code{\link[=createSapCohort]{createSapCohort()}} or \code{\link[=newSapCohort]{newSapCohort()}}. Names must be unique within the
+collection. Each cohort contains one base cohort and ordered inclusion
+criteria.}
 
-\item{analyses}{List of \code{sap_analysis} objects.}
+\item{analyses}{A named \code{omop_sap_analysis} collection created with
+\code{\link[=createSapAnalysis]{createSapAnalysis()}} or \code{\link[=newSapAnalysis]{newSapAnalysis()}}. Names must be unique within
+the collection.}
 
-\item{validate}{Whether to validate the complete SAP. With \code{FALSE} the
-document is assembled from drafts and \code{\link[=checkSap]{checkSap()}} reports its problems.}
+\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+checks, \code{"silent"} checks without output, \code{"message"} displays the results,
+\code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
+Constructors and editing functions always validate individual fields and
+values, regardless of this option.}
 }
 \value{
-An object of class \code{sap}.
+An object of class \code{omop_sap}.
 }
 \description{
 Create a complete SAP from its components
+}
+\details{
+\code{study}, \code{dataSources}, \code{dataSourceModifications}, \code{cohorts}, and \code{analyses}
+also accept raw lists. These are validated by \code{\link[=newSapStudy]{newSapStudy()}},
+\code{\link[=newSapDataSource]{newSapDataSource()}}, \code{\link[=newSapDataSourceModification]{newSapDataSourceModification()}}, \code{\link[=newSapCohort]{newSapCohort()}}, and
+\code{\link[=newSapAnalysis]{newSapAnalysis()}}, respectively.
+Unused names on parameter vectors and grouping lists are removed during
+construction. Names identifying data sources, codelists, cohorts, and
+analyses are retained.
+}
+\examples{
+library(OmopSap)
+library(omopgenerics)
+
+# create study metadata
+study <- createSapStudy(studyId = "EUPAS00000000")
+study
+
+# create data source
+dataSource <- createSapDataSource(
+  dataSourceName = "Example data",
+  dataSourceAcronym = "ED"
+)
+
+# create codelists
+codelists <- newCodelist(list(
+  acetaminophen = c(1125315L, 1127078L, 1127433L, 19133768L, 40162522L)
+))
+codelists
+
+# create cohorts
+cohorts <- createSapCohort(
+  cohortName = "acetaminophen_users",
+  cohortType = "concept",
+  conceptSet = "acetaminophen"
+)
+
+sap <- createSap(
+  study = study,
+  dataSources = dataSource,
+  codelists = codelists,
+  cohorts = cohorts
+)
+sap
+
 }

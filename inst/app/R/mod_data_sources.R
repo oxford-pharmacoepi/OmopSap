@@ -2,7 +2,7 @@
 #
 # The databases the study runs against: the schema's `data_source` is an id and
 # a name (its optional `description` is an external object this app does not
-# author). Every card is a draft newSapDataSource() written back
+# author). Every card is a draft OmopSap::newSapDataSource() written back
 # through the section's CRUD.
 
 source_item_ui <- function(id, prefill = NULL) {
@@ -33,7 +33,7 @@ source_item_server <- function(id, sap_id, prefill = NULL, on_remove = function(
       paste0(if (nzchar(nm)) nm else "Untitled", " -- ", sap_id)
     }))
 
-    shiny::observe(write(newSapDataSource(
+    shiny::observe(write(OmopSap::newSapDataSource(
       sap_id,
       name        = chr_or_null(read("name")),
       description = prefill$.component$description,
@@ -70,8 +70,8 @@ data_sources_server <- function(id, sap) {
   shiny::moduleServer(id, function(input, output, session) {
     coll <- sap_collection(
       sap, "data_sources",
-      new_component = function(id) newSapDataSource(id, validate = FALSE),
-      copy = function(source, id) newSapDataSource(
+      new_component = function(id) OmopSap::newSapDataSource(id, validate = FALSE),
+      copy = function(source, id) OmopSap::newSapDataSource(
         id, name = copy_name(source$name), description = source$description, validate = FALSE)
     )
     item_server <- function(iid, sap_id, prefill, on_remove) {
@@ -99,10 +99,10 @@ data_sources_server <- function(id, sap) {
 item_choices <- function(items) {
   items <- Filter(function(x) !is.null(x$id), items %||% list())
   if (!length(items)) return(character(0))
-  ids <- vapply(items, function(x) as.character(x$id), character(1))
-  labels <- vapply(items, function(x) {
+  ids <- purrr::map_chr(items, function(x) as.character(x$id))
+  labels <- purrr::map_chr(items, function(x) {
     nm <- trimws(as.character(x$name %||% ""))
     if (nzchar(nm)) nm else as.character(x$id)
-  }, character(1))
+  })
   stats::setNames(ids, labels)
 }

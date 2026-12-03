@@ -1,0 +1,4 @@
+type,parameter,value,description
+trim_observation_period,dateRange,date_range,"Observation dates; `NA` leaves a bound open."
+filter_type,table,omop_tables,"OMOP clinical tables to filter."
+filter_type,typeConceptId,omop_type_concept_ids,"Type concept IDs to retain."

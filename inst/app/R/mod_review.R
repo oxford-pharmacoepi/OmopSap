@@ -67,8 +67,8 @@ review_server <- function(id, sap, problems = shiny::reactive(list()), app_dir =
         class = "alert alert-warning",
         shiny::tags$strong(sprintf("%d item(s) need attention before this SAP is complete:",
                             length(found))),
-        shiny::tags$ul(class = "mb-0 mt-2", lapply(found, function(p) {
-          shiny::tags$li(shiny::tags$strong(p$name), shiny::tags$ul(lapply(p$messages, shiny::tags$li)))
+        shiny::tags$ul(class = "mb-0 mt-2", purrr::map(found, function(p) {
+          shiny::tags$li(shiny::tags$strong(p$name), shiny::tags$ul(purrr::map(p$messages, shiny::tags$li)))
         }))
       )
     })
@@ -79,13 +79,13 @@ review_server <- function(id, sap, problems = shiny::reactive(list()), app_dir =
     output$n_cohorts   <- shiny::renderText(length(sap()$cohorts))
     output$n_analyses  <- shiny::renderText(length(sap()$analyses))
 
-    output$json <- shiny::renderText(as.character(sapToJson(sap())))
+    output$json <- shiny::renderText(as.character(OmopSap::sapToJson(sap())))
 
     output$download <- shiny::downloadHandler(
       filename = function() sprintf("%s.json", sap_file_base(sap()$study)),
       # shiny hands over an extension-less temp file, which exportSap() would
       # rename to .json; write the JSON straight into it instead.
-      content  = function(file) writeLines(sapToJson(sap(), stamp = TRUE), file, useBytes = TRUE)
+      content  = function(file) writeLines(OmopSap::sapToJson(sap(), stamp = TRUE), file, useBytes = TRUE)
     )
 
     # -- Preview --------------------------------------------------------------
@@ -130,19 +130,19 @@ review_server <- function(id, sap, problems = shiny::reactive(list()), app_dir =
     }
 
     html_path  <- shiny::reactiveVal(NULL)
-    study_dir  <- tempfile("shinysap_study_")  # session-scoped; one per module instance
+    study_dir  <- tempfile("OmopSap_study_")  # session-scoped; one per module instance
     study_files <- shiny::reactiveVal(NULL)    # named list: relative path -> content string
 
     shiny::observeEvent(input$gen_code, {
       tryCatch({
         unlink(study_dir, recursive = TRUE)
-        writeSapStudy(sap(), study_dir)
+        OmopSap::writeSapStudy(sap(), study_dir)
         paths <- list(
           "codelist/codelistCreation.R" = file.path(study_dir, "codelist", "codelistCreation.R"),
           "cohorts/instantiateCohorts.R" = file.path(study_dir, "cohorts", "instantiateCohorts.R"),
           "analyses/estimates.R"         = file.path(study_dir, "analyses", "estimates.R")
         )
-        contents <- lapply(paths, function(p) {
+        contents <- purrr::map(paths, function(p) {
           if (file.exists(p)) paste(readLines(p, warn = FALSE), collapse = "\n") else ""
         })
         study_files(contents)

@@ -2,13 +2,12 @@
 % Please edit documentation in R/documentationHelpers.R
 \name{sapSchemaVersionDoc}
 \alias{sapSchemaVersionDoc}
-\title{Helper for consistent documentation of \code{sapSchemaVersion}.}
+\title{Shared SAP schema version argument}
 \arguments{
-\item{sapSchemaVersion}{A valid SAP schema version, it must be a choice of
-\code{supportedSapSchemaVersions()}. Current recommended version:
-"0.1.0".}
+\item{sapSchemaVersion}{SAP schema version, supplied as a single string from
+\code{\link[=supportedSapSchemaVersions]{supportedSapSchemaVersions()}}. The default is \code{\link[=currentSapSchemaVersion]{currentSapSchemaVersion()}}.}
 }
 \description{
-Helper for consistent documentation of \code{sapSchemaVersion}.
+Shared SAP schema version argument
 }
 \keyword{internal}

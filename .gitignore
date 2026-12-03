@@ -8,14 +8,15 @@ rsconnect/
 .gstack/
 codelist/
 
-# Generated study directories: shinySAP renders these from a SAP
+# Generated study directories: OmopSap renders these from a SAP
 # (R/sap_study_export.R), so they are build output, not source.
 sampleStudy/
 docs
 
-# The app writes working SAPs here; sample SAPs live in tests/testthat/fixtures/.
+# The app writes working SAPs here.
 inst/app/output/
 
 # R CMD build/check artefacts
 *.Rcheck/
 shinySAP_*.tar.gz
+OmopSap_*.tar.gz

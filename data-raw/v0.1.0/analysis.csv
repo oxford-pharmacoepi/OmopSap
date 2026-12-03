@@ -1,0 +1,54 @@
+argument,type,type_id,default,description
+analysis_type,analysis_type,NA,,Analysis type.
+data_source_name,source_names,NA,character(),Data source acronyms; empty means all.
+denominator_cohort_name,cohort_names,incidence,,Names of denominator cohorts in the SAP.
+outcome_cohort_name,cohort_names,incidence,NULL,Names of outcome cohorts in the SAP.
+censor_cohort_name,cohort_names,incidence,NULL,Names of censoring cohorts in the SAP.
+interval,time_interval,incidence,NULL,Calendar interval used to report estimates.
+complete_database_intervals,logical1,incidence,TRUE,Keep only complete database intervals.
+washout,integer,incidence,NULL,Prior outcome-free days required.
+repeated_events,logical1,incidence,FALSE,Allow repeated outcome events.
+strata,strata,incidence,list(),Groups of columns used to stratify estimates.
+include_overall_strata,logical1,incidence,TRUE,Include estimates for the overall population.
+denominator_cohort_name,cohort_names,point_prevalence,,Names of denominator cohorts in the SAP.
+outcome_cohort_name,cohort_names,point_prevalence,NULL,Names of outcome cohorts in the SAP.
+interval,prevalence_interval,point_prevalence,NULL,Calendar interval used to report estimates.
+time_point,time_point,point_prevalence,NULL,Time point within each prevalence interval.
+strata,strata,point_prevalence,list(),Groups of columns used to stratify estimates.
+include_overall_strata,logical1,point_prevalence,TRUE,Include estimates for the overall population.
+denominator_cohort_name,cohort_names,period_prevalence,,Names of denominator cohorts in the SAP.
+outcome_cohort_name,cohort_names,period_prevalence,NULL,Names of outcome cohorts in the SAP.
+interval,time_interval,period_prevalence,NULL,Calendar interval used to report estimates.
+complete_database_intervals,logical1,period_prevalence,TRUE,Keep only complete database intervals.
+full_contribution,logical1,period_prevalence,FALSE,Require observation throughout the interval.
+level,level,period_prevalence,"""person""",Estimate prevalence at person or record level.
+strata,strata,period_prevalence,list(),Groups of columns used to stratify estimates.
+include_overall_strata,logical1,period_prevalence,TRUE,Include estimates for the overall population.
+target_cohort_name,cohort_names,single_event_survival,,Names of target cohorts in the SAP.
+outcome_cohort_name,cohort_names,single_event_survival,,Names of outcome cohorts in the SAP.
+outcome_date_variable,character1,single_event_survival,"""cohort_start_date""",Outcome cohort column containing the event date.
+outcome_washout,integer,single_event_survival,NULL,Prior outcome-free days required.
+censor_on_cohort_exit,logical1,single_event_survival,FALSE,End follow-up when the target cohort ends.
+censor_on_date,date,single_event_survival,NULL,Date at which to end follow-up.
+follow_up_days,integer,single_event_survival,NULL,Maximum follow-up duration in days.
+strata,strata,single_event_survival,list(),Groups of columns used to stratify estimates.
+event_gap,integer,single_event_survival,30,Days between reported event counts.
+estimate_gap,integer,single_event_survival,1,Days between reported survival estimates.
+restricted_mean_follow_up,integer,single_event_survival,NULL,Follow-up limit for restricted mean survival.
+minimum_survival_days,integer,single_event_survival,1,Minimum survival duration in days.
+target_cohort_name,cohort_names,competing_risk_survival,,Names of target cohorts in the SAP.
+outcome_cohort_name,cohort_names,competing_risk_survival,,Names of outcome cohorts in the SAP.
+competing_outcome_cohort_name,cohort_names,competing_risk_survival,,Names of competing outcome cohorts in the SAP.
+outcome_date_variable,character1,competing_risk_survival,"""cohort_start_date""",Outcome cohort column containing the event date.
+competing_outcome_date_variable,character1,competing_risk_survival,"""cohort_start_date""",Competing outcome column containing the event date.
+outcome_washout,integer,competing_risk_survival,NULL,Prior outcome-free days required.
+competing_outcome_washout,integer,competing_risk_survival,NULL,Prior competing-outcome-free days required.
+censor_on_cohort_exit,logical1,competing_risk_survival,FALSE,End follow-up when the target cohort ends.
+censor_on_date,date,competing_risk_survival,NULL,Date at which to end follow-up.
+weight,character1,competing_risk_survival,NULL,Column containing observation weights.
+follow_up_days,integer,competing_risk_survival,NULL,Maximum follow-up duration in days.
+strata,strata,competing_risk_survival,list(),Groups of columns used to stratify estimates.
+event_gap,integer,competing_risk_survival,30,Days between reported event counts.
+estimate_gap,integer,competing_risk_survival,1,Days between reported survival estimates.
+restricted_mean_follow_up,integer,competing_risk_survival,NULL,Follow-up limit for restricted mean survival.
+minimum_survival_days,integer,competing_risk_survival,1,Minimum survival duration in days.

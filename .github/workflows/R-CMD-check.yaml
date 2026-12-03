@@ -49,9 +49,3 @@ jobs:
         with:
           upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
-
-      # The app is installed with the package; the smoke test launches it from
-      # the installed copy (scripts/precheck.sh is the single definition).
-      - name: Smoke test the app
-        if: runner.os == 'Linux'
-        run: bash scripts/precheck.sh smoke

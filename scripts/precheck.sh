@@ -116,10 +116,10 @@ for s in "${STEPS[@]}"; do
                         cat(length(files), "files parse\n")' 2>&1)
       if [ $? -eq 0 ]; then ok "$out"; else echo "$out"; bad "parse"; fi
       # Under R CMD check the app's tests can reach package internals by
-      # accident; under runApp() they cannot. Every call must be shinySAP::.
+      # accident; under runApp() they cannot. Every call must be OmopSap::.
       exported=$(sed -n 's/^export(\(.*\))$/\1/p' NAMESPACE | paste -sd'|' -)
       bare=$(grep -nE "(^|[^:A-Za-z0-9_.])($exported)\(" inst/app/R/*.R inst/app/app.R | grep -vE "^\S+:\s*#" || true)
-      if [ -z "$bare" ]; then ok "app calls the package as shinySAP::"; else echo "$bare"; bad "unqualified package call in the app"; fi
+      if [ -z "$bare" ]; then ok "app calls the package as OmopSap::"; else echo "$bare"; bad "unqualified package call in the app"; fi
       ;;
 
     install)
@@ -135,10 +135,10 @@ for s in "${STEPS[@]}"; do
       ;;
 
     smoke)
-      step "smoke: shinySap() serves a page from the installed package"
+      step "smoke: runSapApp() serves a page from the installed package"
       ensure_lib || continue
       log=$(mktemp)
-      R_LIBS="$LIB:${R_LIBS:-}" Rscript -e 'shinySAP::shinySap(port = 8123, launch.browser = FALSE, outputDir = tempdir())' > "$log" 2>&1 &
+      R_LIBS="$LIB:${R_LIBS:-}" Rscript -e 'OmopSap::runSapApp(port = 8123, launch.browser = FALSE, outputDir = tempdir())' > "$log" 2>&1 &
       pid=$!
       up=0
       for _ in $(seq 1 30); do
@@ -153,9 +153,10 @@ for s in "${STEPS[@]}"; do
       step "render: the preview renders against the fixture (needs pandoc)"
       ensure_lib || continue
       out=$(R_LIBS="$LIB:${R_LIBS:-}" Rscript -e '
-        library(shinySAP)
+        library(OmopSap)
+
         sap <- importSap("tests/testthat/fixtures/sap-c1-001-v1.0.0.json")
-        rmd <- file.path(system.file("app", package = "shinySAP"), "sap_preview.Rmd")
+        rmd <- file.path(system.file("app", package = "OmopSap"), "sap_preview.Rmd")
         out <- rmarkdown::render(rmd, output_format = "html_document", output_file = tempfile(fileext = ".html"),
                                  params = list(sap = sap), envir = new.env(), quiet = TRUE)
         cat("rendered", out, "\n")' 2>&1)
