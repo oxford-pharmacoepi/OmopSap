@@ -156,11 +156,16 @@ sap <- sap |>
   removeDataSourceModification(modificationId = 2)
 
 sap$data_source_modifications
-checkSap(sap, validation = "error")
+problems <- checkSap(sap, validation = "silent")
+problems
 ```
 
 Editing functions default to `validation = "none"` for cross-component checks.
 Run `checkSap()` when the required data source descriptions have been added.
+It also reports sources that no analysis selects. This draft defines
+modifications without analyses, so its sources are still reported as unused.
+When adding analyses, an empty `dataSourceName` selection uses all defined
+sources.
 
 ## Construct from a list
 

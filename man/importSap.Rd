@@ -9,7 +9,7 @@ importSap(file, validation = "message")
 \arguments{
 \item{file}{Path to a JSON file written by \code{\link[=exportSap]{exportSap()}}.}
 
-\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+\item{validation}{SAP consistency checks and reporting: \code{"none"} skips these
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
 \code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
 Constructors and editing functions always validate individual fields and

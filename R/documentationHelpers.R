@@ -2,7 +2,7 @@
 #' Shared SAP arguments
 #'
 #' @param sap An `omop_sap` object.
-#' @param validation Reference checking and reporting: `"none"` skips reference
+#' @param validation SAP consistency checks and reporting: `"none"` skips these
 #'   checks, `"silent"` checks without output, `"message"` displays the results,
 #'   `"warning"` warns about problems, and `"error"` stops if problems are found.
 #'   Constructors and editing functions always validate individual fields and

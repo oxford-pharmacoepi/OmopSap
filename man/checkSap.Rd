@@ -2,14 +2,14 @@
 % Please edit documentation in R/sap_problems.R
 \name{checkSap}
 \alias{checkSap}
-\title{Check references between SAP components}
+\title{Check consistency between SAP components}
 \usage{
 checkSap(sap, validation = "message")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
 
-\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+\item{validation}{SAP consistency checks and reporting: \code{"none"} skips these
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
 \code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
 Constructors and editing functions always validate individual fields and
@@ -17,14 +17,14 @@ values, regardless of this option.}
 }
 \value{
 Invisibly, a tibble with \code{path} and \code{message}, containing one row for
-each missing reference. A SAP without missing references returns zero rows
-with the same columns. With \code{validation = "none"}, reference checks are
-skipped and an empty tibble is returned.
+each missing reference or unused component. A SAP without these problems
+returns zero rows with the same columns. With \code{validation = "none"}, checks
+are skipped and an empty tibble is returned.
 }
 \description{
 Check that referenced data sources, cohorts, and codelists are defined in the
-SAP. Component constructors validate individual inputs; this function checks
-the references between those components after they have been assembled.
+SAP, and report unused components. Component constructors validate individual
+inputs; this function checks the assembled plan.
 }
 \details{
 References are identified by their input types in the component CSV files.
@@ -33,6 +33,14 @@ codelist names are checked in cohort base parameters, inclusion criteria,
 and analyses wherever their input types declare a reference. Empty data
 source selections mean all data sources; optional \code{NULL} references are
 skipped.
+
+A cohort is used if an analysis references it, directly or through another
+cohort's dependencies. Data sources must be selected by an analysis; selecting
+one only in a modification does not count as use. An analysis with an empty
+source selection uses all defined sources. A codelist is used when another
+component references it, even if the referencing cohort is not analysed.
+Unused components follow the same reporting options as missing references,
+including stopping when \code{validation = "error"}.
 }
 \examples{
 library(OmopSap)
@@ -40,7 +48,14 @@ library(omopgenerics)
 
 sap <- createSap(
   study = createSapStudy("EUPAS00000000"),
-  cohorts = createSapCohort("cases", "concept", conceptSet = "diabetes"),
+  cohorts = c(
+    createSapCohort("population", "denominator"),
+    createSapCohort("cases", "concept", conceptSet = "diabetes")
+  ),
+  analyses = createSapAnalysis(
+    "incidence", "incidence", denominatorCohortName = "population",
+    outcomeCohortName = "cases"
+  ),
   validation = "none"
 )
 checkSap(sap)
