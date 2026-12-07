@@ -16,26 +16,25 @@ options(width = 80)
 library(OmopSap)
 library(omopgenerics)
 library(dplyr)
-
 ```
 
 A Statistical Analysis Plan (SAP) describes a study before its analyses are
-run. In OmopSap, the plan is an R object assembled from validated components
-and saved as a JSON file. This guide creates a complete example without a
-database connection.
+run. **OmopSap** can be used to create the SAP and embed it into an R object
+from assembled components. The SAP can be exported (and imported) as a JSON
+file. This guide creates a complete example.
 
-The example describes an incidence study of recorded diabetes in a fictional
-primary care database. Its codelist is deliberately small to illustrate the
-API; replace it with a reviewed definition for your study.
+The example describes an incidence study of diabetes in a fictional primary
+care database. Its codelist is deliberately small to illustrate the
+API; replace it with a reviewed codelists and definition for your study.
 
 ## The components of a SAP
 
 | Component | What it contains | How entries are identified |
 | --- | --- | --- |
-| [Study](study.html) | Identifier, title, authors, version, description | One study per SAP |
-| [Data sources](data-sources.html) | Source descriptions and OMOP mapping details | Unique acronyms |
+| [Study](study.html) | Metadata of the study: study id, title, authors, version, description, ... | One study per SAP |
+| [Data sources](data-sources.html) | Data Source descriptions | Unique acronyms |
 | [Data source modifications](data-source-modifications.html) | Preparatory changes to selected sources | Ordered positions starting at 1 |
-| [Codelists](codelists.html) | Concept IDs or concept set expressions | Unique codelist names |
+| [Codelists](codelists.html) | List of concept IDs or concept set expressions | Unique codelist names |
 | [Cohorts](cohorts.html) | One base definition and optional inclusion criteria | Unique cohort names; inclusions are ordered |
 | [Analyses](analyses.html) | Analysis type, cohort references, and settings | Unique analysis names |
 
@@ -43,8 +42,8 @@ Only study metadata is required to start a SAP. Other components can be added
 as the protocol develops:
 
 ```{r minimal-sap}
-sap <- createSap(createSapStudy("SAP-EXAMPLE"))
-names(sap)
+sap <- createSap(study = createSapStudy(studyId = "SAP-EXAMPLE"))
+sap
 ```
 
 The sections below construct each component separately and then combine them.
