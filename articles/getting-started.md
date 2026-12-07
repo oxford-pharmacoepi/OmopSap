@@ -8,23 +8,23 @@ library(dplyr)
 ```
 
 A Statistical Analysis Plan (SAP) describes a study before its analyses
-are run. In OmopSap, the plan is an R object assembled from validated
-components and saved as a JSON file. This guide creates a complete
-example without a database connection.
+are run. **OmopSap** can be used to create the SAP and embed it into an
+R object from assembled components. The SAP can be exported (and
+imported) as a JSON file. This guide creates a complete example.
 
-The example describes an incidence study of recorded diabetes in a
-fictional primary care database. Its codelist is deliberately small to
-illustrate the API; replace it with a reviewed definition for your
+The example describes an incidence study of diabetes in a fictional
+primary care database. Its codelist is deliberately small to illustrate
+the API; replace it with a reviewed codelists and definition for your
 study.
 
 ## The components of a SAP
 
 | Component | What it contains | How entries are identified |
 |----|----|----|
-| [Study](https://oxford-pharmacoepi.github.io/OmopSap/articles/study.md) | Identifier, title, authors, version, description | One study per SAP |
-| [Data sources](https://oxford-pharmacoepi.github.io/OmopSap/articles/data-sources.md) | Source descriptions and OMOP mapping details | Unique acronyms |
+| [Study](https://oxford-pharmacoepi.github.io/OmopSap/articles/study.md) | Metadata of the study: study id, title, authors, version, description, … | One study per SAP |
+| [Data sources](https://oxford-pharmacoepi.github.io/OmopSap/articles/data-sources.md) | Data Source descriptions | Unique acronyms |
 | [Data source modifications](https://oxford-pharmacoepi.github.io/OmopSap/articles/data-source-modifications.md) | Preparatory changes to selected sources | Ordered positions starting at 1 |
-| [Codelists](https://oxford-pharmacoepi.github.io/OmopSap/articles/codelists.md) | Concept IDs or concept set expressions | Unique codelist names |
+| [Codelists](https://oxford-pharmacoepi.github.io/OmopSap/articles/codelists.md) | List of concept IDs or concept set expressions | Unique codelist names |
 | [Cohorts](https://oxford-pharmacoepi.github.io/OmopSap/articles/cohorts.md) | One base definition and optional inclusion criteria | Unique cohort names; inclusions are ordered |
 | [Analyses](https://oxford-pharmacoepi.github.io/OmopSap/articles/analyses.md) | Analysis type, cohort references, and settings | Unique analysis names |
 
@@ -33,13 +33,22 @@ added as the protocol develops:
 
 ``` r
 
-sap <- createSap(createSapStudy("SAP-EXAMPLE"))
+sap <- createSap(study = createSapStudy(studyId = "SAP-EXAMPLE"))
 #> ✔ No problems detected in SAP.
-names(sap)
-#> [1] "study"                     "data_sources"             
-#> [3] "data_source_modifications" "codelists"                
-#> [5] "cohorts"                   "analyses"                 
-#> [7] "sap_schema_version"        "generated_at"
+sap
+#> ── OMOP Study metadata ────────────────────────────────────────────────────────
+#> • Study ID: SAP-EXAMPLE
+#> • Title: ─
+#> • Authors: ─
+#> • Version: ‘1.0.0’
+#> ── Data Sources ───────────────────────────────────────────────────────────────
+#> ! No Data Sources included in this study.
+#> ── OMOP Codelists ─────────────────────────────────────────────────────────────
+#> ℹ No codelists included in this study.
+#> ── OMOP Cohorts ───────────────────────────────────────────────────────────────
+#> ℹ No cohorts included in this study.
+#> ── OMOP Analyses ──────────────────────────────────────────────────────────────
+#> ℹ No analyses included in this study.
 ```
 
 The sections below construct each component separately and then combine

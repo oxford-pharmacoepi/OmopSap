@@ -82,12 +82,13 @@
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://darwin-eu.github.io/omopgenerics/" class="external-link">omopgenerics</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span></code></pre></div>
 <p>A Statistical Analysis Plan (SAP) describes a study before its
-analyses are run. In OmopSap, the plan is an R object assembled from
-validated components and saved as a JSON file. This guide creates a
-complete example without a database connection.</p>
-<p>The example describes an incidence study of recorded diabetes in a
-fictional primary care database. Its codelist is deliberately small to
-illustrate the API; replace it with a reviewed definition for your
+analyses are run. <strong>OmopSap</strong> can be used to create the SAP
+and embed it into an R object from assembled components. The SAP can be
+exported (and imported) as a JSON file. This guide creates a complete
+example.</p>
+<p>The example describes an incidence study of diabetes in a fictional
+primary care database. Its codelist is deliberately small to illustrate
+the API; replace it with a reviewed codelists and definition for your
 study.</p>
 <div class="section level2">
 <h2 id="the-components-of-a-sap">The components of a SAP<a class="anchor" aria-label="anchor" href="#the-components-of-a-sap"></a>
@@ -106,12 +107,13 @@ study.</p>
 <tbody>
 <tr class="odd">
 <td><a href="study.html">Study</a></td>
-<td>Identifier, title, authors, version, description</td>
+<td>Metadata of the study: study id, title, authors, version,
+description, …</td>
 <td>One study per SAP</td>
 </tr>
 <tr class="even">
 <td><a href="data-sources.html">Data sources</a></td>
-<td>Source descriptions and OMOP mapping details</td>
+<td>Data Source descriptions</td>
 <td>Unique acronyms</td>
 </tr>
 <tr class="odd">
@@ -122,7 +124,7 @@ modifications</a></td>
 </tr>
 <tr class="even">
 <td><a href="codelists.html">Codelists</a></td>
-<td>Concept IDs or concept set expressions</td>
+<td>List of concept IDs or concept set expressions</td>
 <td>Unique codelist names</td>
 </tr>
 <tr class="odd">
@@ -140,13 +142,22 @@ modifications</a></td>
 <p>Only study metadata is required to start a SAP. Other components can
 be added as the protocol develops:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sap</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/createSap.html">createSap</a></span><span class="op">(</span><span class="fu"><a href="../reference/createSapStudy.html">createSapStudy</a></span><span class="op">(</span><span class="st">"SAP-EXAMPLE"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">sap</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/createSap.html">createSap</a></span><span class="op">(</span>study <span class="op">=</span> <span class="fu"><a href="../reference/createSapStudy.html">createSapStudy</a></span><span class="op">(</span>studyId <span class="op">=</span> <span class="st">"SAP-EXAMPLE"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> No problems detected in SAP.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sap</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "study"                     "data_sources"             </span></span>
-<span><span class="co">#&gt; [3] "data_source_modifications" "codelists"                </span></span>
-<span><span class="co">#&gt; [5] "cohorts"                   "analyses"                 </span></span>
-<span><span class="co">#&gt; [7] "sap_schema_version"        "generated_at"</span></span></code></pre></div>
+<span><span class="va">sap</span></span>
+<span><span class="co">#&gt; ── <span style="color: #0000BB;">OMOP Study metadata</span> ────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> <span style="font-style: italic;">Study ID</span>: <span style="font-weight: bold;">SAP-EXAMPLE</span></span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> <span style="font-style: italic;">Title</span>: ─</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> <span style="font-style: italic;">Authors</span>: ─</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">•</span> <span style="font-style: italic;">Version</span>: ‘1.0.0’</span></span>
+<span><span class="co">#&gt; ── <span style="color: #0000BB;">Data Sources</span> ───────────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> <span style="font-style: italic;">No Data Sources included in this study.</span></span></span>
+<span><span class="co">#&gt; ── <span style="color: #0000BB;">OMOP Codelists</span> ─────────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> <span style="font-style: italic;">No codelists included in this study.</span></span></span>
+<span><span class="co">#&gt; ── <span style="color: #0000BB;">OMOP Cohorts</span> ───────────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> <span style="font-style: italic;">No cohorts included in this study.</span></span></span>
+<span><span class="co">#&gt; ── <span style="color: #0000BB;">OMOP Analyses</span> ──────────────────────────────────────────────────────────────</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> <span style="font-style: italic;">No analyses included in this study.</span></span></span></code></pre></div>
 <p>The sections below construct each component separately and then
 combine them.</p>
 </div>
