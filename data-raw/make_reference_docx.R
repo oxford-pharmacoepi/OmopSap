@@ -1,4 +1,4 @@
-# Regenerates inst/app/reference.docx: pandoc's default reference document with the
+# Regenerates inst/templates/reference.docx: pandoc's default reference document with the
 # body-text styles set to justified alignment. The reference docx is where the
 # Word output gets every paragraph style, so justification has to live here --
 # there is no rmarkdown/officedown option for it.
@@ -34,7 +34,7 @@ for (id in c("BodyText", "FirstParagraph", "Compact")) {
 }
 xml2::write_xml(doc, styles_path)
 
-out <- file.path(getwd(), "inst", "app", "reference.docx")
+out <- file.path(getwd(), "inst", "templates", "reference.docx")
 old <- setwd(file.path(work, "unzipped"))
 unlink(out)
 utils::zip(out, files = list.files(recursive = TRUE, all.files = TRUE),

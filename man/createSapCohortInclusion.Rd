@@ -18,8 +18,8 @@ An \code{omop_sap_cohort_inclusion} collection containing one criterion.
 }
 \description{
 Create an inclusion criterion with the arguments for its \code{inclusionType}.
-Use \code{sapTypeInfo("cohort_inclusion")} to list available types and
-\code{sapTypeInfo("cohort_inclusion", "require_age")} to see a type's arguments,
+Use \code{sapSchemaInfo("cohort_inclusion")} to list available types and
+\code{sapSchemaInfo("cohort_inclusion", "require_age")} to see a type's arguments,
 accepted inputs, and defaults. The same information is listed below.
 Arguments without a default are required; omitted arguments with defaults
 use those values.

@@ -12,8 +12,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, error = 
 options(width = 80)
 
 argumentTable <- function(component, type) {
-  sapTypeInfo(component, type) |>
+  sapSchemaInfo(component, type) |>
+    dplyr::filter(!is.na(.data$type_id)) |>
     dplyr::mutate(default = dplyr::coalesce(.data$default, "Required")) |>
+    dplyr::select("argument", "type", "default", "description") |>
     knitr::kable(col.names = c("Argument", "Input type", "Default", "Description"))
 }
 ```
@@ -61,8 +63,8 @@ Stored fields use snake case.
 Discover the available types and their arguments in the console:
 
 ```{r discover-cohort, message=TRUE}
-sapTypeInfo("cohort")
-sapTypeInfo("cohort", "concept")
+sapSchemaInfo("cohort")
+sapSchemaInfo("cohort", "concept")
 ```
 
 ### Denominator
@@ -179,8 +181,8 @@ argumentTable("cohort_inclusion", "require_sex")
 ```
 
 The same information is available interactively with
-`sapTypeInfo("cohort_inclusion", "require_age")` and
-`sapTypeInfo("cohort_inclusion", "require_sex")`.
+`sapSchemaInfo("cohort_inclusion", "require_age")` and
+`sapSchemaInfo("cohort_inclusion", "require_sex")`.
 
 ## Assemble and edit cohorts in a SAP
 

@@ -3,7 +3,7 @@
 #' @description
 #' Construct inclusion criteria from lists. Use [createSapCohortInclusion()] to
 #' create a criterion with named arguments and see the parameter tables for
-#' each type. `sapTypeInfo("cohort_inclusion", "require_age")` shows the inputs
+#' each type. `sapSchemaInfo("cohort_inclusion", "require_age")` shows the inputs
 #' for one type; omit the type to list all available inclusion types.
 #'
 #' @param x A named inclusion list, a list of inclusion lists, or an
@@ -54,8 +54,8 @@ newSapCohortInclusion <- function(x, sapSchemaVersion = currentSapSchemaVersion(
 #'
 #' @description
 #' Create an inclusion criterion with the arguments for its `inclusionType`.
-#' Use `sapTypeInfo("cohort_inclusion")` to list available types and
-#' `sapTypeInfo("cohort_inclusion", "require_age")` to see a type's arguments,
+#' Use `sapSchemaInfo("cohort_inclusion")` to list available types and
+#' `sapSchemaInfo("cohort_inclusion", "require_age")` to see a type's arguments,
 #' accepted inputs, and defaults. The same information is listed below.
 #' Arguments without a default are required; omitted arguments with defaults
 #' use those values.
@@ -97,7 +97,7 @@ createSapCohortInclusion <- function(inclusionType, ...) {
 #' @description
 #' Change the type or parameters of an existing inclusion criterion. See
 #' [createSapCohortInclusion()] for parameter tables, or use
-#' `sapTypeInfo("cohort_inclusion", "require_age")` to inspect one type.
+#' `sapSchemaInfo("cohort_inclusion", "require_age")` to inspect one type.
 #'
 #' @param inclusionId A single positive whole-number position identifying an
 #'   existing criterion in the cohort.

@@ -1,0 +1,14 @@
+.sortable-items.shiny-input-container {
+  width: 100%;
+  max-width: none;
+}
+
+.sortable-items .default-sortable .rank-list-item {
+  display: flex;
+  align-items: flex-start;
+}
+
+.sortable-items .rank-list-item label {
+  flex: 1;
+  min-width: 0;
+}

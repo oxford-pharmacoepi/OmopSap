@@ -3,7 +3,7 @@
 #' @description
 #' Construct modifications from lists. Use [createSapDataSourceModification()]
 #' to create a modification with named arguments and see the parameter tables
-#' for each type. `sapTypeInfo("data_source_modification", "filter_type")` shows
+#' for each type. `sapSchemaInfo("data_source_modification", "filter_type")` shows
 #' the inputs for one type; omit the type to list all available modifications.
 #'
 #' @param x A named modification list, a list of modification lists, or an
@@ -22,6 +22,8 @@
 #' `length(x) + 1`; use `x[[i]] <- NULL` to remove it. Named (`$`) assignment and
 #' subset (`[`) assignment are not supported.
 #'
+#' @inheritParams sapSchemaVersionDoc
+#'
 #' @return An object of class `omop_sap_data_source_modification`.
 #' @export
 #'
@@ -37,7 +39,8 @@
 #' modifications <- newSapDataSourceModification(list())
 #' modifications
 #'
-newSapDataSourceModification <- function(x) {
+newSapDataSourceModification <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
+  sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
   omopgenerics::assertList(x, na = TRUE)
   if (inherits(x, "omop_sap_data_source_modification")) {
     x <- unclass(x)
@@ -47,7 +50,7 @@ newSapDataSourceModification <- function(x) {
     x <- list(x)
   }
   modifications <- x |>
-    purrr::map(validateDataSourceModification) |>
+    purrr::map(\(modification) validateDataSourceModification(modification, version = sapSchemaVersion)) |>
     unname()
   modifications <- structure(modifications, class = c("omop_sap_data_source_modification", "list"))
 
@@ -58,8 +61,8 @@ newSapDataSourceModification <- function(x) {
 #'
 #' @description
 #' Create a modification with the arguments for its `modificationType`.
-#' Use `sapTypeInfo("data_source_modification")` to list available types and
-#' `sapTypeInfo("data_source_modification", "filter_type")` to see a type's
+#' Use `sapSchemaInfo("data_source_modification")` to list available types and
+#' `sapSchemaInfo("data_source_modification", "filter_type")` to see a type's
 #' arguments, accepted inputs, and defaults. The same information is listed
 #' below. Arguments without a default are required.
 #'
@@ -117,7 +120,7 @@ createSapDataSourceModification <- function(modificationType,
 #' @description
 #' Change the type, data sources, or parameters of an existing modification.
 #' See [createSapDataSourceModification()] for parameter tables, or use
-#' `sapTypeInfo("data_source_modification", "filter_type")` to inspect one type.
+#' `sapSchemaInfo("data_source_modification", "filter_type")` to inspect one type.
 #'
 #' @param modificationId A single positive whole number identifying an existing
 #'   modification by its position in `sap$data_source_modifications`.
@@ -296,14 +299,19 @@ modificationArguments <- function(x, call = parent.frame()) {
   return(x)
 }
 
-validateDataSourceModification <- function(x, call = parent.frame()) {
+validateDataSourceModification <- function(x,
+                                           call = parent.frame(),
+                                           version = currentSapSchemaVersion()) {
   x <- modificationArguments(x, call = call)
   if (!"data_source_modification_type" %in% names(x)) {
     cli::cli_abort("{.arg data_source_modification_type} is a compulsory field.", call = call)
   }
-  fields <- componentValidationSchema("omop_sap_data_source_modification", call = call)
+  fields <- componentValidationSchema("omop_sap_data_source_modification", call = call, version = version)
   type <- x$data_source_modification_type
-  omopgenerics::assertChoice(type, unique(fields$type), length = 1, nm = "modificationType", call = call)
+  omopgenerics::assertChoice(
+    type, schemaTypes("data_source_modification", version),
+    length = 1, nm = "modificationType", call = call
+  )
   x$data_source_modification_type <- unname(type)
   fields <- fields |>
     dplyr::filter(.data$type == .env$type)
@@ -313,7 +321,7 @@ validateDataSourceModification <- function(x, call = parent.frame()) {
   extra <- setdiff(names(x), expected)
   if (length(missing) > 0) {
     missing <- gsub("_([a-z])", "\\U\\1", missing, perl = TRUE)
-    hint <- paste0('sapTypeInfo("data_source_modification", "', type, '")')
+    hint <- paste0('sapSchemaInfo("data_source_modification", "', type, '")')
     cli::cli_abort(c(
       x = "Missing arguments for {.val {type}}: {.arg {missing}}.",
       i = "Use {.code {hint}} to see the arguments and defaults."

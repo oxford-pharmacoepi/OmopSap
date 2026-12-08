@@ -12,8 +12,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, error = 
 options(width = 80)
 
 argumentTable <- function(type) {
-  sapTypeInfo("analysis", type) |>
+  sapSchemaInfo("analysis", type) |>
+    dplyr::filter(!is.na(.data$type_id)) |>
     dplyr::mutate(default = dplyr::coalesce(.data$default, "Required")) |>
+    dplyr::select("argument", "type", "default", "description") |>
     knitr::kable(col.names = c("Argument", "Input type", "Default", "Description"))
 }
 ```
@@ -34,12 +36,12 @@ exporting a complete SAP.
 
 ## Discover analysis types
 
-Use `sapTypeInfo()` to list types and inspect their arguments, accepted inputs,
+Use `sapSchemaInfo()` to list types and inspect their arguments, accepted inputs,
 and defaults:
 
 ```{r discover-analyses, message=TRUE}
-sapTypeInfo("analysis")
-sapTypeInfo("analysis", "incidence")
+sapSchemaInfo("analysis")
+sapSchemaInfo("analysis", "incidence")
 ```
 
 `createSapAnalysis()` creates a collection containing one analysis. The name

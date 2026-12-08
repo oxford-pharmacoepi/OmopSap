@@ -2,15 +2,17 @@
 % Please edit documentation in R/sap_import_export.R
 \name{exportSap}
 \alias{exportSap}
-\title{Export a SAP to a JSON file}
+\title{Export a SAP}
 \usage{
-exportSap(sap, path = getwd(), validation = "none")
+exportSap(sap, path = getwd(), type = "json", validation = "none")
 }
 \arguments{
 \item{sap}{An \code{omop_sap} object.}
 
 \item{path}{Directory in which to save the file. Missing directories are
 created, including parent directories.}
+
+\item{type}{Export format: \code{"json"}, \code{"html"}, \code{"docx"}, or \code{"md"}.}
 
 \item{validation}{Reference checking and reporting: \code{"none"} skips reference
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
@@ -20,13 +22,18 @@ values, regardless of this option.}
 }
 \value{
 The file path, invisibly. The file is named
-\verb{sap_<study_id>_<version>.json}, with dots in the version replaced by dashes.
+\verb{sap_<study_id>_<version>.<type>}, with dots in the version replaced by dashes.
 Characters in the study ID other than letters, numbers, \verb{_}, \code{.}, and \code{-}
 are replaced by underscores.
 An existing file with the same name is replaced.
 }
 \description{
-Export a SAP to a JSON file
+Export a SAP
+}
+\details{
+JSON preserves the structured SAP for \code{\link[=importSap]{importSap()}}. The other formats are
+readable documents. Markdown export requires knitr; HTML and Word export
+require rmarkdown, knitr, and Pandoc.
 }
 \examples{
 library(OmopSap)

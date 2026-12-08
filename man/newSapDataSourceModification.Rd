@@ -4,7 +4,7 @@
 \alias{newSapDataSourceModification}
 \title{Construct an ordered collection of data source modifications}
 \usage{
-newSapDataSourceModification(x)
+newSapDataSourceModification(x, sapSchemaVersion = currentSapSchemaVersion())
 }
 \arguments{
 \item{x}{A named modification list, a list of modification lists, or an
@@ -13,6 +13,9 @@ newSapDataSourceModification(x)
 declared for its type in the versioned CSV definition. Camel case parameter
 names are accepted and stored in snake case. Missing \code{data_source_name}
 defaults to \code{character()}, meaning all data sources.}
+
+\item{sapSchemaVersion}{SAP schema version, supplied as a single string from
+\code{\link[=supportedSapSchemaVersions]{supportedSapSchemaVersions()}}. The default is \code{\link[=currentSapSchemaVersion]{currentSapSchemaVersion()}}.}
 }
 \value{
 An object of class \code{omop_sap_data_source_modification}.
@@ -20,7 +23,7 @@ An object of class \code{omop_sap_data_source_modification}.
 \description{
 Construct modifications from lists. Use \code{\link[=createSapDataSourceModification]{createSapDataSourceModification()}}
 to create a modification with named arguments and see the parameter tables
-for each type. \code{sapTypeInfo("data_source_modification", "filter_type")} shows
+for each type. \code{sapSchemaInfo("data_source_modification", "filter_type")} shows
 the inputs for one type; omit the type to list all available modifications.
 }
 \details{

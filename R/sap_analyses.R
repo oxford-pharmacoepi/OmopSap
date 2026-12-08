@@ -5,7 +5,7 @@
 #' determines which additional arguments are accepted by [createSapAnalysis()]
 #' and [updateAnalysis()].
 #'
-#' Use `sapTypeInfo("analysis")` to list available types. Supply a type as its
+#' Use `sapSchemaInfo("analysis")` to list available types. Supply a type as its
 #' second argument to see the arguments, accepted inputs, and defaults for that
 #' analysis. The same information is listed below. Arguments without a default
 #' are required; omitted arguments with defaults use those values.

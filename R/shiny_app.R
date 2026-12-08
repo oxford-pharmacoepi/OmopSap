@@ -23,14 +23,7 @@
 runSapApp <- function(outputDir = getOption("OmopSap.output_dir", tools::R_user_dir("OmopSap", "data")),
                      launch.browser = interactive(), # nolint: object_name_linter. (shiny::runApp's own name)
                      ...) {
-  for (pkg in c("shiny", "bslib", "htmltools")) {
-    if (!requireNamespace(pkg, quietly = TRUE)) {
-      cli::cli_abort(c(
-        x = paste0("Package {.pkg ", pkg, "} is needed to run the app."),
-        i = paste0("Install it with {.code install.packages(\"", pkg, "\")}.")
-      ))
-    }
-  }
+  rlang::check_installed(c("shiny", "bslib", "htmltools", "sortable"), reason = "to run the app.")
   appDir <- system.file("app", package = "OmopSap")
   if (!nzchar(appDir)) {
     cli::cli_abort(c(x = "The app directory is not installed with this copy of OmopSap."))
@@ -44,8 +37,8 @@ runSapApp <- function(outputDir = getOption("OmopSap.output_dir", tools::R_user_
 # The document preview needs a pandoc. A CI runner and RStudio have one; a bare
 # terminal on a Mac usually does not, but RStudio's copy is at a known place.
 # Nothing here is fatal: without pandoc the app runs and only the preview is off.
-ensurePandoc <- function() {
-  if (!requireNamespace("rmarkdown", quietly = TRUE)) return(invisible(FALSE))
+ensurePandoc <- function(quiet = FALSE) {
+  if (!rlang::is_installed("rmarkdown")) return(invisible(FALSE))
   if (rmarkdown::pandoc_available()) return(invisible(TRUE))
   candidates <- c(
     "/Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64",
@@ -58,9 +51,11 @@ ensurePandoc <- function() {
       if (rmarkdown::pandoc_available()) return(invisible(TRUE))
     }
   }
-  cli::cli_inform(c(
-    i = "No pandoc found: the app runs, but the document preview is disabled.",
-    i = "Install pandoc or run the app from RStudio."
-  ))
+  if (!quiet) {
+    cli::cli_inform(c(
+      i = "No pandoc found: the app runs, but the document preview is disabled.",
+      i = "Install pandoc or run the app from RStudio."
+    ))
+  }
   invisible(FALSE)
 }

@@ -26,8 +26,8 @@ An \code{omop_sap_data_source_modification} collection containing one step.
 }
 \description{
 Create a modification with the arguments for its \code{modificationType}.
-Use \code{sapTypeInfo("data_source_modification")} to list available types and
-\code{sapTypeInfo("data_source_modification", "filter_type")} to see a type's
+Use \code{sapSchemaInfo("data_source_modification")} to list available types and
+\code{sapSchemaInfo("data_source_modification", "filter_type")} to see a type's
 arguments, accepted inputs, and defaults. The same information is listed
 below. Arguments without a default are required.
 }

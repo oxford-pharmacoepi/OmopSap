@@ -67,8 +67,8 @@ Create named cohorts from a base cohort type and optional ordered inclusion
 criteria, or edit the cohorts stored in a SAP. The base type determines which
 additional arguments are accepted by \code{\link[=createSapCohort]{createSapCohort()}} and \code{\link[=updateCohort]{updateCohort()}}.
 
-Use \code{sapTypeInfo("cohort")} to list available types and
-\code{sapTypeInfo("cohort", "concept")} to see a type's arguments, accepted inputs,
+Use \code{sapSchemaInfo("cohort")} to list available types and
+\code{sapSchemaInfo("cohort", "concept")} to see a type's arguments, accepted inputs,
 and defaults. The same information is listed below. Arguments without a
 default are required; omitted arguments with defaults use those values.
 }

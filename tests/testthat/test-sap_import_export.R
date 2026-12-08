@@ -10,6 +10,123 @@ test_that("minimal SAP files use the study identifier and version", {
   expect_identical(imported, sap)
 })
 
+test_that("JSON remains the default and can be selected explicitly", {
+  directory <- withr::local_tempdir()
+  sap <- createSap(createSapStudy("S1", version = "1.2.3"))
+
+  defaultFile <- exportSap(sap, path = directory)
+  defaultJson <- readLines(defaultFile, warn = FALSE)
+  explicitFile <- exportSap(sap, path = directory, type = "json")
+
+  expect_identical(explicitFile, defaultFile)
+  expect_identical(readLines(explicitFile, warn = FALSE), defaultJson)
+  expect_identical(importSap(explicitFile), sap)
+  expect_error(exportSap(sap, path = directory, type = "pdf"))
+})
+
+test_that("Markdown exports contain rendered SAP values", {
+  skip_if_not_installed("knitr")
+  sap <- createSap(createSapStudy("S1", version = "1.2.3", title = "Study for export"))
+  directory <- withr::local_tempdir()
+  withr::local_dir(withr::local_tempdir())
+
+  file <- exportSap(sap, path = directory, type = "md")
+  content <- paste(readLines(file, warn = FALSE), collapse = "\n")
+  expect_identical(file, file.path(directory, "sap_S1_1-2-3.md"))
+  expect_match(content, "Study for export", fixed = TRUE)
+  expect_match(content, sap$sap_schema_version, fixed = TRUE)
+  expect_false(grepl("```{r", content, fixed = TRUE))
+})
+
+test_that("HTML and Word report a missing Pandoc", {
+  skip_if_not_installed("knitr")
+  skip_if_not_installed("rmarkdown")
+  local_mocked_bindings(ensurePandoc = \(quiet = FALSE) FALSE)
+  sap <- createSap(createSapStudy("S1"))
+  directory <- withr::local_tempdir()
+
+  expect_true(file.exists(exportSap(sap, path = directory, type = "md")))
+  purrr::walk(c("html", "docx"), \(type) {
+    expect_error(exportSap(sap, path = directory, type = type), "Pandoc")
+  })
+})
+
+test_that("HTML and Word exports contain SAP values and use the requested extension", {
+  skip_if_not_installed("rmarkdown")
+  skip_if_not_installed("knitr")
+  withr::local_envvar(c(RSTUDIO_PANDOC = Sys.getenv("RSTUDIO_PANDOC", unset = NA_character_)))
+  skip_if_not(OmopSap:::ensurePandoc(quiet = TRUE), "Pandoc is not available")
+  directory <- withr::local_tempdir()
+  withr::local_dir(withr::local_tempdir())
+  sap <- createSap(
+    createSapStudy("S1", version = "1.2.3", title = "Study for export"),
+    cohorts = createSapCohort(
+      "cases", "concept", conceptSet = "diabetes",
+      inclusions = c(
+        createSapCohortInclusion("require_age", ageRange = c(18L, 65L)),
+        createSapCohortInclusion("require_sex", sex = "Female")
+      )
+    ),
+    codelists = omopgenerics::newCodelist(list(diabetes = 1L))
+  )
+
+  purrr::walk(c("html", "docx"), \(type) {
+    file <- exportSap(sap, path = directory, type = type)
+    expect_identical(file, file.path(directory, paste0("sap_S1_1-2-3.", type)))
+    expect_true(file.exists(file))
+    if (type == "docx") {
+      xml <- unzip(file, files = "word/document.xml", exdir = withr::local_tempdir())
+      content <- paste(readLines(xml, warn = FALSE), collapse = "\n")
+    } else {
+      content <- paste(readLines(file, warn = FALSE), collapse = "\n")
+    }
+    expect_match(content, "Study for export", fixed = TRUE)
+    expect_match(content, "diabetes", fixed = TRUE)
+    expect_match(content, "require_age", fixed = TRUE)
+    expect_match(content, "require_sex", fixed = TRUE)
+    expect_lt(regexpr("require_age", content, fixed = TRUE)[[1]],
+              regexpr("require_sex", content, fixed = TRUE)[[1]])
+    expect_match(content, sap$sap_schema_version, fixed = TRUE)
+  })
+})
+
+test_that("document exports preserve multiline text and escape markup", {
+  skip_if_not_installed("rmarkdown")
+  skip_if_not_installed("knitr")
+  withr::local_envvar(c(RSTUDIO_PANDOC = Sys.getenv("RSTUDIO_PANDOC", unset = NA_character_)))
+  skip_if_not(OmopSap:::ensurePandoc(quiet = TRUE), "Pandoc is not available")
+  directory <- withr::local_tempdir()
+  sap <- createSap(
+    createSapStudy("S1", title = "First line | detail\nSecond line"),
+    cohorts = createSapCohort("<script>alert('cohort')</script>", "death"),
+    codelists = omopgenerics::newCodelistWithDetails(list(codes = dplyr::tibble(
+      concept_id = 1L, concept_name = "Code | detail\nAnother line"
+    )))
+  )
+
+  purrr::walk(c("md", "html", "docx"), \(type) {
+    file <- exportSap(sap, path = directory, type = type)
+    if (type == "docx") {
+      file <- unzip(file, files = "word/document.xml", exdir = withr::local_tempdir())
+    }
+    content <- paste(readLines(file, warn = FALSE), collapse = "\n")
+    purrr::walk(c("First line", "detail", "Second line", "Code", "Another line"), \(value) {
+      expect_match(content, value, fixed = TRUE)
+    })
+    expect_false(grepl("<script>alert('cohort')</script>", content, fixed = TRUE))
+    expect_match(content, "cohort", fixed = TRUE)
+    if (type == "md") {
+      expect_match(content, "First line &#124; detail<br />Second line", fixed = TRUE)
+      expect_match(content, "Code &#124; detail<br />Another line", fixed = TRUE)
+    } else {
+      pattern <- if (type == "html") "(?s)<td[^>]*>.*?</td>" else "(?s)<w:tc>.*?</w:tc>"
+      cells <- regmatches(content, gregexpr(pattern, content, perl = TRUE))[[1]]
+      expect_true(any(grepl("First line", cells, fixed = TRUE) & grepl("Second line", cells, fixed = TRUE)))
+      expect_true(any(grepl("Code", cells, fixed = TRUE) & grepl("Another line", cells, fixed = TRUE)))
+    }
+  })
+})
+
 test_that("files preserve codelist types, columns, missing values, and empty tables", {
   details <- dplyr::tibble(
     concept_id = c(1L, 2L), concept_name = c("Diabetes", NA_character_),

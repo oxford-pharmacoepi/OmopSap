@@ -24,19 +24,21 @@ the SAP; constructing them does not modify a database.
 
 ## Discover modification types
 
-Use `sapTypeInfo()` to list types or inspect the arguments for one type.
+Use `sapSchemaInfo()` to list types or inspect the arguments for one type.
 
 ```{r inspect-modification-types, message=TRUE}
-sapTypeInfo("data_source_modification")
-sapTypeInfo("data_source_modification", "filter_type")
+sapSchemaInfo("data_source_modification")
+sapSchemaInfo("data_source_modification", "filter_type")
 ```
 
 The following tables are generated from the same public type information.
 `Required` means an argument must be supplied through `...`.
 
 ```{r modification-type-table, echo=FALSE}
-modificationTypes <- suppressMessages(sapTypeInfo("data_source_modification"))
-knitr::kable(modificationTypes, col.names = c("Type", "Description"))
+modificationTypes <- sapSchemaInfo("data_source_modification")
+modificationTypes |>
+  dplyr::select("type_id", "label") |>
+  knitr::kable(col.names = c("Type", "Description"))
 ```
 
 ### Common arguments
@@ -54,10 +56,12 @@ is checked by `checkSap()` after assembling the SAP.
 ### Type-specific arguments
 
 ```{r modification-parameter-tables, echo=FALSE, results='asis'}
-purrr::walk(modificationTypes$type, \(type) {
+purrr::walk(modificationTypes$type_id, \(type) {
   cat("\n\n#### `", type, "`\n\n", sep = "")
-  parameters <- suppressMessages(sapTypeInfo("data_source_modification", type)) |>
-    dplyr::mutate(default = dplyr::coalesce(.data$default, "Required"))
+  parameters <- sapSchemaInfo("data_source_modification", type) |>
+    dplyr::filter(!.data$argument %in% c("data_source_modification_type", "data_source_name")) |>
+    dplyr::mutate(default = dplyr::coalesce(.data$default, "Required")) |>
+    dplyr::select("argument", "type", "default", "description")
   knitr::kable(
     parameters,
     col.names = c("Argument", "Input type", "Default", "Description")

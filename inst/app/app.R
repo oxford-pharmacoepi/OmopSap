@@ -1,279 +1,552 @@
-# OmopSap -- the SAP authoring app.
-#
-# A Shiny app DIRECTORY inside the OmopSap package (inst/app), not package
-# code: shiny::runApp() sources R/ into a shared environment (loadSupport,
-# alphabetical and non-recursive) before evaluating this file, and runs with
-# the working directory set here. Everything the app needs from the package it
-# calls as OmopSap::<fn>(); the package schema is the only definition of a SAP.
-#
-# Launch with OmopSap::runSapApp(), or
-# shiny::runApp(system.file("app", package = "OmopSap")).
+rlang::check_installed("OmopSap", reason = "to run the app.")
 
-if (!requireNamespace("OmopSap", quietly = TRUE)) {
-  stop("The OmopSap package must be installed to run this app: it holds the SAP schema.")
+sectionUi <- function(id, title, description) {
+  shiny::tagList(
+    shiny::h3(title),
+    shiny::p(description, class = "text-muted"),
+    shiny::uiOutput(paste0(id, "_items")),
+    shiny::div(
+      class = "d-flex gap-2 flex-wrap",
+      shiny::actionButton(paste0(id, "_add"), "Add", class = "btn-primary"),
+      shiny::actionButton(paste0(id, "_edit"), "Edit"),
+      shiny::actionButton(paste0(id, "_duplicate"), "Duplicate"),
+      shiny::actionButton(paste0(id, "_remove"), "Remove")
+    )
+  )
 }
-
-# Where SAPs are saved. runSapApp(outputDir =) sets the option before launching;
-# without it, a per-user data folder -- never the app directory itself, which
-# under an installed package is inside the R library.
-OUTPUT_DIR <- getOption("OmopSap.output_dir", tools::R_user_dir("OmopSap", "data"))
-
-# The app's own directory (runApp() sets the working directory to it): where
-# the preview template and its reference document live.
-APP_DIR <- normalizePath(".")
-
-# Every schema type must have a template, or a loaded analysis would lose its
-# parameters. Fails at startup rather than on the first save.
-assert_templates_cover_schema()
 
 ui <- bslib::page_navbar(
   title = "OmopSap",
-  id = "nav",
-  theme = bslib::bs_theme(version = 5, preset = "shiny"),
-  window_title = "OmopSap",
-  header = shiny::tags$head(shiny::tags$style(shiny::HTML("
-    /* item_card(): the header toggles the body. The chevron points down when the
-       card is open and right when it is shut; Bootstrap flips aria-expanded. */
-    .item-card-toggle .item-card-chevron { transition: transform .15s ease-in-out; }
-    .item-card-toggle[aria-expanded='false'] .item-card-chevron { transform: rotate(-90deg); }
-    .item-card-toggle:focus { box-shadow: none; }
-
-    /* Load SAP in the navbar: strip bslib::fileInput() down to its button -- no
-       filename box, no progress bar -- and dress it as a nav link in the
-       theme's primary blue. It shares one right-pinned nav_item with the
-       autosave status (bslib::nav_spacer() does the pinning). */
-    .navbar-load { margin-bottom: 0; width: auto !important; }
-    .navbar-load .form-control, .navbar-load .progress { display: none; }
-    .navbar-load .btn-file {
-      background: none; border: none;
-      font-size: var(--bs-nav-link-font-size, 1rem);
-      font-weight: 700;
-      color: var(--bs-primary, #0d6efd);
-      padding: var(--bs-nav-link-padding-y, .5rem) var(--bs-nav-link-padding-x, .5rem);
-    }
-    .navbar-load .btn-file:hover,
-    .navbar-load .btn-file:focus { color: var(--bs-link-hover-color, #0a58ca); }
-
-    /* The navbar Save link: dressed like Load SAP beside it, in the theme's
-       success green. Bootstrap pins `.navbar-text a` to the navbar's active
-       colour, so these selectors must OUT-RANK that rule. */
-    .navbar-text a.navbar-save {
-      font-size: var(--bs-nav-link-font-size, 1rem);
-      font-weight: 700;
-      color: var(--bs-success, #198754);
-      text-decoration: none;
-    }
-    .navbar-text a.navbar-save:hover,
-    .navbar-text a.navbar-save:focus { color: var(--bs-success-text-emphasis, #146c43); }
-  "))),
-  bslib::nav_panel("Study", shiny::div(class = "container-fluid py-3", study_ui("study"))),
-  bslib::nav_panel("Data sources", shiny::div(class = "container-fluid py-3", data_sources_ui("sources"))),
-  bslib::nav_panel("Modifications", shiny::div(class = "container-fluid py-3",
-                                               data_source_modifications_ui("mods"))),
-  bslib::nav_panel("Codelists", shiny::div(class = "container-fluid py-3", codelists_ui("codelists"))),
-  bslib::nav_panel("Cohorts", shiny::div(class = "container-fluid py-3", cohorts_ui("cohorts"))),
-  bslib::nav_panel("Analyses", shiny::div(class = "container-fluid py-3", analyses_ui("analyses"))),
-  bslib::nav_panel("Review", shiny::div(class = "container-fluid py-3", review_ui("review"))),
-  bslib::nav_spacer(),
-  # One group at the right edge: Save beside Load, both acting on the whole SAP.
-  # Save is a LINK: it reads "Save" until the working file exists, then
-  # "Saved HH:MM", and clicking it either way writes THE working file -- one
-  # file per SAP, rewritten in place, never a new copy.
-  bslib::nav_item(
-    shiny::div(
-      class = "d-flex align-items-center gap-3",
-      shiny::div(class = "navbar-text py-0", shiny::uiOutput("save_status", inline = TRUE)),
-      shiny::div(class = "vr my-2"),
-      htmltools::tagAppendAttributes(
-        shiny::fileInput("load", NULL, accept = ".json",
-                         buttonLabel = shiny::tagList(shiny::icon("upload"), "Load SAP"),
-                         placeholder = ""),
-        class = "navbar-load"
+  id = "navigation",
+  theme = bslib::bs_theme(version = 5),
+  header = shiny::tagList(
+    shiny::tags$head(shiny::tags$script(src = "order.js"), shiny::tags$link(rel = "stylesheet", href = "order.css")),
+    shiny::div(id = "order_announcement", class = "visually-hidden", `aria-live` = "polite")
+  ),
+  bslib::nav_panel("Study", shiny::div(class = "container py-3",
+    shiny::h3("Study"),
+    shiny::uiOutput("study_summary"),
+    shiny::actionButton("study_edit", "Edit study", class = "btn-primary")
+  )),
+  bslib::nav_panel("Data sources", shiny::div(class = "container py-3",
+    sectionUi("source", "Data sources", "Describe the data sources used in the study.")
+  )),
+  bslib::nav_panel("Modifications", shiny::div(class = "container py-3",
+    sectionUi("modification", "Data source modifications",
+              "Drag the handle or use its arrow keys to change the order in which steps are applied.")
+  )),
+  bslib::nav_panel("Codelists", shiny::div(class = "container py-3",
+    shiny::h3("Codelists"),
+    shiny::p(paste("Upload codelists, codelists with details or concept set expressions as CSV files",
+                   "or JSON files containing concept set items (such as ATLAS or omopgenerics exports)."),
+             class = "text-muted"),
+    shiny::uiOutput("codelist_items"),
+    shiny::actionButton("codelist_add", "Upload codelist", class = "btn-primary"),
+    shiny::actionButton("codelist_edit", "Replace"),
+    shiny::actionButton("codelist_duplicate", "Duplicate"),
+    shiny::actionButton("codelist_remove", "Remove")
+  )),
+  bslib::nav_panel("Cohorts", shiny::div(class = "container py-3",
+    shiny::h3("Cohorts"),
+    shiny::p("Choose a cohort to define its population and inclusion criteria.", class = "text-muted"),
+    shiny::uiOutput("cohort_items"),
+    shiny::actionButton("cohort_add", "Add cohort", class = "btn-primary mb-3"),
+    shiny::conditionalPanel(
+      condition = "output.cohort_available === 'yes'",
+      bslib::card(
+        bslib::card_body(
+          shiny::uiOutput("cohort_summary"),
+          shiny::div(class = "d-flex gap-2 flex-wrap mb-4",
+            shiny::actionButton("cohort_edit", "Edit cohort"),
+            shiny::actionButton("cohort_duplicate", "Duplicate cohort"),
+            shiny::actionButton("cohort_remove", "Remove cohort")
+          ),
+          shiny::h4("Inclusion criteria"),
+          shiny::p("Drag the handle or use its arrow keys to change the order in which criteria are applied.",
+                   class = "text-muted"),
+          shiny::uiOutput("inclusion_items"),
+          shiny::div(class = "d-flex gap-2 flex-wrap",
+            shiny::actionButton("inclusion_add", "Add criterion", class = "btn-primary"),
+            shiny::actionButton("inclusion_edit", "Edit"),
+            shiny::actionButton("inclusion_duplicate", "Duplicate"),
+            shiny::actionButton("inclusion_remove", "Remove")
+          )
+        )
       )
     )
-  )
+  )),
+  bslib::nav_panel("Analyses", shiny::div(class = "container py-3",
+    sectionUi("analysis", "Analyses", "Define the analyses in the plan.")
+  )),
+  bslib::nav_panel("Review", shiny::div(class = "container py-3", reviewUi("review"))),
+  bslib::nav_spacer(),
+  bslib::nav_item(shiny::div(class = "d-flex gap-2 align-items-center",
+    shiny::actionButton("save", "Save", class = "btn-outline-primary"),
+    shiny::fileInput("load", NULL, accept = ".json", buttonLabel = "Load SAP", width = "220px"),
+    shiny::textOutput("save_status", inline = TRUE)
+  ))
 )
 
 server <- function(input, output, session) {
-  # The single source of truth: ONE OmopSap `sap` object, held here and changed
-  # only through the package's CRUD (see R/section_crud.R). It starts as a draft
-  # with an empty study and is never validated on the way in -- a plan is
-  # written incrementally -- so checkSap() below reports what is still missing.
-  sap <- shiny::reactiveVal(OmopSap::createSap(OmopSap::newSapStudy(validate = FALSE), validate = FALSE))
+  initialSap <- OmopSap::createSap(OmopSap::createSapStudy(""), validation = "none")
+  sap <- shiny::reactiveVal(initialSap)
+  editor <- shiny::reactiveVal(NULL)
+  workingFile <- shiny::reactiveVal(NULL)
+  savedAt <- shiny::reactiveVal(NULL)
+  pendingRemoval <- shiny::reactiveVal(NULL)
+  codelistEditing <- shiny::reactiveVal(NULL)
+  inclusionCohort <- shiny::reactiveVal(NULL)
+  orderState <- new.env(parent = emptyenv())
+  orderState$counter <- 0L
+  saveDir <- shiny::reactiveVal(getOption("OmopSap.output_dir", tools::R_user_dir("OmopSap", "data")))
 
-  # Change-only views the sections read: pickers and summaries wake when a name,
-  # type or id changes, not on every keystroke elsewhere in the plan.
-  source_choices   <- sap_view(sap, function(s) item_choices(s$data_sources))
-  codelist_choices <- sap_view(sap, function(s) item_choices(s$codelists))
-  cohort_light     <- sap_view(sap, function(s) stats::setNames(
-    purrr::map(s$cohorts, function(x) list(name = x$name, type = x$type)),
-    OmopSap::sapComponentIds(s, "cohorts")))
-  cohort_full      <- sap_view(sap, function(s) stats::setNames(
-    s$cohorts, OmopSap::sapComponentIds(s, "cohorts")))
-  cohort_choices   <- shiny::reactive(grouped_cohort_choices(cohort_light()))
-
-  study     <- study_server("study", sap)
-  sources   <- data_sources_server("sources", sap)
-  mods      <- data_source_modifications_server("mods", sap, source_choices = source_choices)
-  codelists <- codelists_server("codelists", sap)
-  cohorts   <- cohorts_server("cohorts", sap, source_choices = source_choices,
-                              codelist_choices = codelist_choices, cohort_index = cohort_light)
-  analyses  <- analyses_server("analyses", sap, cohort_choices = cohort_choices,
-                               cohort_index = cohort_full, source_choices = source_choices)
-
-  # Structural problems from the schema, then the few semantic checks the schema
-  # cannot express (problems.R). Warn-not-block: shown on Review and counted at
-  # save time, never a barrier to saving.
-  problems <- shiny::reactive(c(
-    OmopSap:::format_check_problems(OmopSap::checkSap(sap()), sap()),
-    OmopSap:::semantic_problems(sap())
-  ))
-
-  # A loaded file replaces the object outright. The sections drop their cards
-  # first (a loaded plan may reuse ids already on screen) and rebuild them from
-  # the new object in the next flush; the study card re-reads its inputs.
-  load_sap <- function(loaded) {
-    for (section in list(sources, mods, codelists, cohorts, analyses)) section$reset()
-    sap(loaded)
-    study$refresh()
-    bslib::nav_select("nav", selected = "Study", session = session)
-  }
-
-  shiny::observeEvent(input$load, {
-    loaded <- tryCatch(OmopSap::importSap(input$load$datapath, validate = FALSE), error = function(e) e)
-    if (inherits(loaded, "error")) {
-      shiny::showNotification(paste("Could not read that file:", conditionMessage(loaded)),
-                              type = "error", duration = 10)
-      return()
-    }
-    failed <- tryCatch({
-      load_sap(loaded)
-      NULL
-    }, error = function(e) e)
-    if (!is.null(failed)) {
-      shiny::showNotification(paste("Could not load that SAP:", conditionMessage(failed)), type = "error")
-      return()
-    }
-    # The loaded file IS the working file from here on: every save and autosave
-    # rewrites it. The browser only surfaces the file's NAME, so it is anchored
-    # in the current save folder.
-    nm <- input$load$name
-    if (!is.null(nm) && nzchar(nm)) {
-      working_file(file.path(save_dir(), nm))
-      sticky_name(TRUE)   # the user picked this name; it never auto-renames
-    }
-    shiny::showNotification("SAP loaded.", type = "message")
-  })
-
-  # -- The working file -------------------------------------------------------
-  # A SAP lives in ONE file. It comes into existence at the FIRST of: loading a
-  # SAP, the first clicked Save (the dialog asks where, once), or the first
-  # autosave (the default folder). From then on EVERY write rewrites that same
-  # file. Autosave is debounced: sap() invalidates on every keystroke.
-  working_file <- shiny::reactiveVal(NULL)
-  save_dir     <- shiny::reactiveVal(OUTPUT_DIR)
-  saved_at     <- shiny::reactiveVal(NULL)
-  sticky_name  <- shiny::reactiveVal(FALSE)
-
-  # Where the next write lands. An app-derived name follows the study id and
-  # version, so typing the id after the first autosave renames the file rather
-  # than stranding it under a title-derived name.
-  next_path <- function(s) {
-    path <- working_file()
-    if (is.null(path)) return(working_sap_path(s$study, save_dir()))
-    if (sticky_name()) return(path)
-    working_sap_path(s$study, dirname(path))
-  }
-
-  # After a successful write: adopt the path, and remove the file it superseded
-  # (only ever an app-derived earlier name), so the SAP keeps living in one file.
-  adopt <- function(path) {
-    old <- working_file()
-    if (!is.null(old) && !identical(old, path) && file.exists(old)) unlink(old)
-    working_file(path)
-    save_dir(dirname(path))
-    saved_at(Sys.time())
-  }
-
-  persist <- function(s) {
-    path <- tryCatch(export_working(s, next_path(s)), error = function(e) NULL)
-    if (is.null(path)) return(invisible(NULL))
-    adopt(path)
-    invisible(path)
-  }
-
-  sap_settled <- shiny::debounce(shiny::reactive(sap()), 2000)
-  shiny::observeEvent(sap_settled(), {
-    s <- sap_settled()
-    if (sap_is_empty(s)) return()   # the app as it starts: nothing to keep yet
-    persist(s)
-  })
-
-  output$save_status <- shiny::renderUI({
-    at <- saved_at()
-    shiny::actionLink(
-      "save_now",
-      class = "navbar-save",
-      title = if (is.null(at)) "Save the SAP to a file; every later save rewrites it"
-              else sprintf("Every save and autosave rewrites %s. Click to save now.", working_file()),
-      if (is.null(at)) shiny::tagList(shiny::icon("floppy-disk"), "Save")
-      else shiny::tagList(shiny::icon("check"), sprintf("Saved %s", format(at, "%H:%M")))
+  output$study_summary <- shiny::renderUI({
+    study <- sap()$study
+    shiny::tags$dl(
+      purrr::imap(unclass(study), \(value, name) {
+        shiny::tagList(shiny::tags$dt(gsub("_", " ", name)),
+                       shiny::tags$dd(paste(value, collapse = ", ")))
+      })
     )
   })
 
-  # A clicked Save: once the working file exists it simply rewrites it. Only the
-  # FIRST save has a question to ask -- where -- and a browser app cannot open
-  # the OS's own save dialog for a server-side write, so the folder is a text field.
-  shiny::observeEvent(input$save_now, {
-    s <- sap()
-    if (!is.null(working_file())) {
-      path <- save_working(s, next_path(s), length(problems()))
-      if (!is.null(path)) adopt(path)
+  itemChoices <- function(component, value) {
+    if (component == "source") return(names(value$data_sources))
+    if (component == "codelist") return(names(value$codelists))
+    if (component == "cohort") return(names(value$cohorts))
+    if (component == "analysis") return(names(value$analyses))
+    return(character())
+  }
+
+  orderedItems <- function(component, labels, items, selected, cohort = NULL) {
+    values <- as.character(seq_along(items))
+    if (is.null(selected) || !selected %in% values) selected <- values[[1]]
+    orderState$counter <- orderState$counter + 1L
+    ids <- paste(component, orderState$counter, values, sep = "_")
+    orderState[[component]] <- list(ids = ids, items = items, cohort = cohort)
+    rows <- purrr::map(seq_along(items), \(i) {
+      shiny::tagList(
+        shiny::span(class = "drag-handle me-2", title = "Drag or use arrow keys to reorder",
+                    role = "button", tabindex = "0",
+                    `aria-label` = paste("Reorder item", i, "using the up or down arrow keys"),
+                    style = "cursor: grab; touch-action: none;", shiny::icon("grip-vertical")),
+        shiny::tags$label(
+          shiny::tags$input(type = "radio", name = paste0(component, "_selected"),
+                            value = values[[i]], checked = if (values[[i]] == selected) "checked"),
+          shiny::span(class = "ms-2", labels[[i]])
+        )
+      )
+    })
+    names(rows) <- ids
+    shiny::div(
+      id = paste0(component, "_selected"),
+      class = "form-group shiny-input-radiogroup shiny-input-container sortable-items",
+      role = "radiogroup", `aria-label` = if (component == "inclusion") "Inclusion criteria" else "Modifications",
+      shiny::div(class = "shiny-options-group",
+        sortable::rank_list(labels = rows, input_id = paste0(component, "_order"),
+                            options = sortable::sortable_options(handle = ".drag-handle", animation = 150))
+      )
+    )
+  }
+
+  for (component in c("source", "codelist", "cohort", "analysis")) {
+    local({
+      current <- component
+      output[[paste0(current, "_items")]] <- shiny::renderUI({
+        choices <- itemChoices(current, sap())
+        if (length(choices) == 0) return(shiny::p("None added yet.", class = "text-muted"))
+        selected <- shiny::isolate(input[[paste0(current, "_selected")]])
+        shiny::selectInput(paste0(current, "_selected"), "Select", choices = choices,
+                           selected = selected, width = "100%")
+      })
+    })
+  }
+
+  output$modification_items <- shiny::renderUI({
+    value <- sap()
+    items <- unclass(value$data_source_modifications)
+    if (!length(items)) return(shiny::p("None added yet.", class = "text-muted"))
+    labels <- purrr::imap(items, \(item, i) paste(i, item$data_source_modification_type, sep = ": "))
+    orderedItems("modification", labels, items, shiny::isolate(input$modification_selected))
+  })
+
+  output$cohort_available <- shiny::renderText({
+    name <- input$cohort_selected
+    if (!is.null(name) && name %in% names(sap()$cohorts)) "yes" else "no"
+  })
+  shiny::outputOptions(output, "cohort_available", suspendWhenHidden = FALSE)
+
+  output$cohort_summary <- shiny::renderUI({
+    value <- sap()
+    name <- input$cohort_selected
+    if (is.null(name) || !name %in% names(value$cohorts)) return(NULL)
+    base <- value$cohorts[[name]]$base_cohort
+    type <- cohortTypeLabel("cohort", base$cohort_type, value$sap_schema_version)
+    fields <- cohortFieldSummary("cohort", base$cohort_type, base, value$sap_schema_version)
+    shiny::tagList(
+      shiny::h4(name),
+      shiny::p(shiny::strong("Base cohort: "), type),
+      if (length(fields)) shiny::tags$ul(class = "text-muted", purrr::map(fields, shiny::tags$li))
+    )
+  })
+
+  output$inclusion_items <- shiny::renderUI({
+    value <- sap()
+    cohort <- input$cohort_selected
+    if (is.null(cohort) || !cohort %in% names(value$cohorts)) return(NULL)
+    items <- value$cohorts[[cohort]]$inclusions
+    previous <- shiny::isolate(inclusionCohort())
+    selected <- if (identical(previous, cohort)) shiny::isolate(input$inclusion_selected) else NULL
+    inclusionCohort(cohort)
+    if (!length(items)) return(shiny::p("No inclusion criteria added.", class = "text-muted"))
+    choices <- purrr::imap(items, \(item, i) {
+      label <- cohortTypeLabel("cohort_inclusion", item$inclusion_type, value$sap_schema_version)
+      fields <- cohortFieldSummary("inclusion", item$inclusion_type, item, value$sap_schema_version)
+      shiny::tagList(
+        shiny::strong(paste0(i, ". ", label)),
+        if (length(fields)) shiny::span(class = "text-muted ms-2", paste(fields, collapse = " · "))
+      )
+    })
+    choices <- unname(choices)
+    orderedItems("inclusion", choices, unclass(items), selected, cohort)
+  })
+
+  validInclusion <- function(value, cohort, key) {
+    if (is.null(cohort) || !cohort %in% names(value$cohorts) || is.null(key)) return(FALSE)
+    index <- suppressWarnings(as.integer(key))
+    return(length(index) == 1 && !is.na(index) && index >= 1 &&
+             index <= length(value$cohorts[[cohort]]$inclusions))
+  }
+
+  startEditor <- function(component, key = NULL) {
+    value <- sap()
+    cohort <- if (component == "inclusion") input$cohort_selected else NULL
+    if (component == "inclusion" && (is.null(cohort) || !cohort %in% names(value$cohorts))) {
+      shiny::showNotification("Select a cohort first.", type = "warning")
       return()
     }
-    if (is.null(s$study$study_id) || is.null(s$study$title)) {
-      shiny::showNotification("Give the study an id and a title before saving.", type = "warning")
+    if (component == "inclusion" && !is.null(key) && !validInclusion(value, cohort, key)) {
+      shiny::showNotification("Select a criterion first.", type = "warning")
+      return()
+    }
+    item <- editorItem(value, component, key, cohort)
+    typeField <- switch(component, cohort = "cohort_type", inclusion = "inclusion_type",
+                        modification = "data_source_modification_type", analysis = "analysis_type", NULL)
+    types <- if (!is.null(typeField)) editorTypeInfo(component, value$sap_schema_version) else NULL
+    type <- if (!is.null(typeField) && !is.null(item[[typeField]])) item[[typeField]] else NULL
+    if (!is.null(typeField) && is.null(type) && nrow(types)) type <- types$type_id[[1]]
+    editor(list(component = component, key = key, cohort = cohort, values = item,
+                originalType = if (is.null(typeField)) NULL else item[[typeField]], initialType = type))
+    label <- if (component == "inclusion") "inclusion criterion" else gsub("_", " ", component)
+    shiny::showModal(shiny::modalDialog(
+      title = paste(if (is.null(key) && component != "study") "Add" else "Edit", label),
+      if (component %in% c("cohort", "analysis")) {
+        shiny::textInput("editor_name", "Name", value = if (is.null(key)) "" else key, width = "100%")
+      },
+      if (!is.null(typeField)) {
+        shiny::selectInput("editor_type", "Type", choices = stats::setNames(types$type_id, types$label),
+                           selected = type, width = "100%")
+      },
+      shiny::uiOutput("editor_fields"),
+      footer = shiny::tagList(shiny::modalButton("Cancel"),
+                              shiny::actionButton("editor_save", "Apply", class = "btn-primary")),
+      size = "l", easyClose = FALSE
+    ))
+  }
+
+  output$editor_fields <- shiny::renderUI({
+    state <- editor()
+    shiny::req(state)
+    typed <- state$component %in% c("cohort", "inclusion", "modification", "analysis")
+    type <- if (typed) input$editor_type else NULL
+    if (typed) shiny::req(type)
+    value <- shiny::isolate(sap())
+    fields <- editorFields(state$component, type, value$sap_schema_version)
+    original <- if (!typed || identical(type, state$originalType)) state$values else list()
+    if ("section" %in% names(fields)) {
+      return(purrr::map(unique(fields$section), \(section) {
+        selected <- fields[fields$section == section, , drop = FALSE]
+        shiny::tagList(shiny::h5(gsub("_", " ", section)),
+                       editorUiFields(selected, original, editorChoices(value)))
+      }))
+    }
+    editorUiFields(fields, original, editorChoices(value))
+  })
+
+  shiny::observeEvent(input$editor_save, {
+    state <- editor()
+    shiny::req(state)
+    typed <- state$component %in% c("cohort", "inclusion", "modification", "analysis")
+    type <- if (typed) input$editor_type else NULL
+    tryCatch({
+      value <- sap()
+      fields <- editorFields(state$component, type, value$sap_schema_version)
+      original <- if (!typed || identical(type, state$originalType)) state$values else list()
+      values <- editorValues(fields, input, original)
+      name <- if (state$component %in% c("cohort", "analysis")) trimws(input$editor_name) else NULL
+      value <- editorSave(value, state$component, state$key, name, type, values, state$cohort)
+      sap(value)
+      if (state$component == "cohort") {
+        session$onFlushed(\() shiny::updateSelectInput(session, "cohort_selected", selected = name),
+                          once = TRUE)
+      }
+      shiny::removeModal()
+      editor(NULL)
+    }, error = \(e) shiny::showNotification(notificationMessage(e), type = "error", duration = 10))
+  })
+
+  confirmRemoval <- function(component, key, cohort = NULL) {
+    if (is.null(key) || !nzchar(key)) {
+      shiny::showNotification("Select an item first.", type = "warning")
+      return()
+    }
+    if (component == "inclusion" && !validInclusion(sap(), cohort, key)) {
+      shiny::showNotification("Select a criterion first.", type = "warning")
+      return()
+    }
+    pendingRemoval(list(component = component, key = key, cohort = cohort))
+    shiny::showModal(shiny::modalDialog(
+      title = "Remove item",
+      paste("Remove", gsub("_", " ", component), key, "?"),
+      footer = shiny::tagList(shiny::modalButton("Cancel"),
+                              shiny::actionButton("confirm_remove", "Remove", class = "btn-danger"))
+    ))
+  }
+  shiny::observeEvent(input$confirm_remove, {
+    item <- pendingRemoval()
+    shiny::req(item)
+    tryCatch({
+      sap(editorRemove(sap(), item$component, item$key, item$cohort))
+      pendingRemoval(NULL)
+      shiny::removeModal()
+    }, error = \(e) shiny::showNotification(notificationMessage(e), type = "error", duration = 10))
+  })
+
+  shiny::observeEvent(input$study_edit, startEditor("study"))
+  for (component in c("source", "modification", "cohort", "inclusion", "analysis")) {
+    local({
+      current <- component
+      shiny::observeEvent(input[[paste0(current, "_add")]], startEditor(current))
+      shiny::observeEvent(input[[paste0(current, "_edit")]], {
+        key <- input[[paste0(current, "_selected")]]
+        if (is.null(key) || !nzchar(key)) {
+          shiny::showNotification("Select an item first.", type = "warning")
+        } else {
+          startEditor(current, key)
+        }
+      })
+      shiny::observeEvent(input[[paste0(current, "_remove")]], {
+        confirmRemoval(current, input[[paste0(current, "_selected")]], input$cohort_selected)
+      })
+    })
+  }
+  shiny::observeEvent(input$codelist_remove, {
+    confirmRemoval("codelist", input$codelist_selected)
+  })
+  for (component in c("source", "modification", "codelist", "cohort", "inclusion", "analysis")) {
+    local({
+      current <- component
+      shiny::observeEvent(input[[paste0(current, "_duplicate")]], {
+        key <- input[[paste0(current, "_selected")]]
+        if (is.null(key) || !nzchar(key)) {
+          shiny::showNotification("Select an item first.", type = "warning")
+          return()
+        }
+        value <- sap()
+        cohort <- input$cohort_selected
+        if (current == "inclusion" && !validInclusion(value, cohort, key)) {
+          shiny::showNotification("Select a criterion first.", type = "warning")
+          return()
+        }
+        tryCatch({
+          copy <- if (current == "cohort") editorCopyName(key, names(value$cohorts)) else NULL
+          sap(editorDuplicate(value, current, key, cohort))
+          if (current == "cohort") {
+            session$onFlushed(\() shiny::updateSelectInput(session, "cohort_selected", selected = copy),
+                              once = TRUE)
+          } else if (current == "inclusion") {
+            selected <- as.character(as.integer(key) + 1L)
+            session$onFlushed(\() shiny::updateRadioButtons(session, "inclusion_selected", selected = selected),
+                              once = TRUE)
+          }
+        }, error = \(e) shiny::showNotification(notificationMessage(e), type = "error", duration = 10))
+      })
+    })
+  }
+
+  for (component in c("modification", "inclusion")) {
+    local({
+      current <- component
+      shiny::observeEvent(input[[paste0(current, "_order")]], {
+        order <- input[[paste0(current, "_order")]]
+        state <- orderState[[current]]
+        if (is.null(state) || !is.character(order) || length(order) != length(state$ids) ||
+            anyDuplicated(order) || !setequal(order, state$ids)) return()
+        value <- sap()
+        cohort <- input$cohort_selected
+        items <- if (current == "modification") unclass(value$data_source_modifications) else {
+          if (is.null(cohort) || !cohort %in% names(value$cohorts) ||
+              !identical(cohort, state$cohort)) return()
+          unclass(value$cohorts[[cohort]]$inclusions)
+        }
+        if (!identical(items, state$items)) return()
+        index <- match(order, state$ids)
+        if (identical(index, seq_along(items))) return()
+        selected <- suppressWarnings(as.integer(input[[paste0(current, "_selected")]]))
+        items <- items[index]
+        if (current == "modification") {
+          value$data_source_modifications <- OmopSap::newSapDataSourceModification(
+            items, sapSchemaVersion = value$sap_schema_version
+          )
+        } else {
+          cohorts <- unclass(value$cohorts)
+          cohorts[[cohort]]$inclusions <- items
+          value$cohorts <- OmopSap::newSapCohort(cohorts, sapSchemaVersion = value$sap_schema_version)
+        }
+        sap(value)
+        if (length(selected) == 1 && !is.na(selected) && selected %in% index) {
+          newSelected <- as.character(match(selected, index))
+          session$onFlushed(\() {
+            shiny::updateRadioButtons(session, paste0(current, "_selected"), selected = newSelected)
+          }, once = TRUE)
+        }
+      })
+    })
+  }
+
+  uploadCodelist <- function(key = NULL) {
+    codelistEditing(key)
+    shiny::showModal(shiny::modalDialog(
+      title = if (is.null(key)) "Upload codelist" else paste("Replace", key),
+      shiny::fileInput("codelist_file", "Files", accept = c(".csv", ".json"),
+                       multiple = is.null(key)),
+      footer = shiny::tagList(shiny::modalButton("Cancel"),
+                              shiny::actionButton("codelist_import", "Upload", class = "btn-primary"))
+    ))
+  }
+  shiny::observeEvent(input$codelist_add, uploadCodelist())
+  shiny::observeEvent(input$codelist_edit, {
+    key <- input$codelist_selected
+    if (is.null(key) || !nzchar(key)) {
+      shiny::showNotification("Select a codelist first.", type = "warning")
+      return()
+    }
+    uploadCodelist(key)
+  })
+  shiny::observeEvent(input$codelist_import, {
+    tryCatch({
+      shiny::req(input$codelist_file)
+      files <- dplyr::as_tibble(input$codelist_file)
+      content <- purrr::map(seq_len(nrow(files)), \(i) {
+        tryCatch(
+          readCodelistFile(files$datapath[[i]], files$name[[i]]),
+          error = \(e) stop(paste0(files$name[[i]], ": ", conditionMessage(e)), call. = FALSE)
+        )
+      })
+      key <- codelistEditing()
+      if (is.null(key)) {
+        listNames <- unlist(purrr::map(content, names), use.names = FALSE)
+        duplicate <- unique(c(listNames[duplicated(listNames)], intersect(listNames, names(sap()$codelists))))
+        if (length(duplicate)) stop(paste("Codelists already exist:", paste(duplicate, collapse = ", ")))
+        sap(OmopSap::appendCodelist(sap(), content, validation = "none"))
+      } else {
+        if (length(content) != 1 || length(content[[1]]) != 1) {
+          stop("Choose a file containing one codelist.")
+        }
+        names(content[[1]]) <- key
+        sap(OmopSap::updateCodelist(sap(), content[[1]], validation = "none"))
+      }
+      codelistEditing(NULL)
+      shiny::removeModal()
+    }, error = \(e) shiny::showNotification(notificationMessage(e), type = "error", duration = 10))
+  })
+
+  shiny::observeEvent(input$load, {
+    tryCatch({
+      loaded <- OmopSap::importSap(input$load$datapath, validation = "none")
+      inclusionCohort(NULL)
+      sap(loaded)
+      workingFile(NULL)
+      savedAt(NULL)
+      shiny::showNotification("SAP loaded. Save to create a working file.", type = "message")
+    }, error = \(e) shiny::showNotification(notificationMessage(e), type = "error", duration = 10))
+  })
+
+  persist <- function(value) {
+    path <- workingFile()
+    if (is.null(path)) {
+      dir <- saveDir()
+      dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+      if (!dir.exists(dir)) stop("Could not create the save folder.")
+      id <- gsub("[^[:alnum:]_.-]", "_", value$study$study_id)
+      if (!nzchar(id)) id <- "draft"
+      version <- gsub(".", "-", value$study$version, fixed = TRUE)
+      base <- paste0("sap_", id, "_", version)
+      path <- file.path(dir, paste0(base, ".json"))
+      suffix <- 1L
+      while (file.exists(path)) {
+        path <- file.path(dir, paste0(base, "_", suffix, ".json"))
+        suffix <- suffix + 1L
+      }
+    }
+    staging <- tempfile("sap_export_")
+    dir.create(staging)
+    on.exit(unlink(staging, recursive = TRUE), add = TRUE)
+    exported <- OmopSap::exportSap(value, path = staging, validation = "none")
+    if (!file.copy(exported, path, overwrite = TRUE)) stop("Could not save the SAP.")
+    workingFile(path)
+    savedAt(Sys.time())
+    return(invisible(path))
+  }
+  saveNow <- function() {
+    tryCatch({
+      path <- persist(sap())
+      shiny::showNotification(paste("Saved to", path), type = "message")
+      shiny::removeModal()
+    }, error = \(e) shiny::showNotification(notificationMessage(e), type = "error", duration = 10))
+  }
+  shiny::observeEvent(input$save, {
+    if (!is.null(workingFile())) {
+      saveNow()
       return()
     }
     shiny::showModal(shiny::modalDialog(
       title = "Save SAP",
-      shiny::textInput("save_dir", "Folder to save into", value = save_dir(), width = "100%"),
-      shiny::div(class = "form-text",
-                 sprintf("Creates %s in this folder (made if missing); every later save and
-                          autosave rewrites that same file. ~ is your home folder; a relative
-                          path is inside %s.",
-                         basename(working_sap_path(s$study, ".")), OUTPUT_DIR)),
-      footer = shiny::tagList(
-        shiny::modalButton("Cancel"),
-        shiny::actionButton("save_confirm", "Save", class = "btn btn-success",
-                            icon = shiny::icon("floppy-disk"))
-      ),
-      easyClose = TRUE
+      shiny::textInput("save_folder", "Folder", value = saveDir(), width = "100%"),
+      footer = shiny::tagList(shiny::modalButton("Cancel"),
+                              shiny::actionButton("save_confirm", "Save", class = "btn-primary"))
     ))
   })
-
   shiny::observeEvent(input$save_confirm, {
-    dir <- path.expand(trimws(input$save_dir %||% ""))
-    if (!nzchar(dir)) {
-      shiny::showNotification("Name a folder to save into.", type = "warning")
+    folder <- trimws(input$save_folder)
+    if (!nzchar(folder)) {
+      shiny::showNotification("Enter a folder.", type = "warning")
       return()
     }
-    # The working directory is the app's own folder, so a relative path is
-    # resolved against the output folder instead.
-    if (!grepl("^(/|[A-Za-z]:)", dir)) dir <- file.path(OUTPUT_DIR, dir)
-    s <- sap()
-    path <- tryCatch(save_working(s, working_sap_path(s$study, dir), length(problems())),
-                     error = function(e) {
-                       shiny::showNotification(paste("Could not save there:", conditionMessage(e)),
-                                               type = "error")
-                       NULL
-                     })
-    if (is.null(path)) return()
-    adopt(path)
-    shiny::removeModal()
+    folder <- path.expand(folder)
+    if (!grepl("^(/|[A-Za-z]:)", folder)) folder <- file.path(saveDir(), folder)
+    saveDir(folder)
+    saveNow()
+  })
+  settled <- shiny::debounce(shiny::reactive(sap()), 2000)
+  shiny::observeEvent(settled(), {
+    value <- settled()
+    study <- value$study
+    empty <- !nzchar(study$study_id) && !nzchar(study$title) &&
+      !length(study$authors) && !nzchar(study$description) &&
+      !length(value$data_sources) && !length(value$data_source_modifications) &&
+      !length(value$codelists) && !length(value$cohorts) && !length(value$analyses)
+    if (empty && is.null(workingFile())) return()
+    tryCatch(persist(value), error = \(e) {
+      shiny::showNotification(paste("Autosave failed:", notificationMessage(e)), type = "error", duration = 10)
+    })
+  }, ignoreInit = TRUE)
+  output$save_status <- shiny::renderText({
+    if (is.null(savedAt())) return("Not saved")
+    paste("Saved", format(savedAt(), "%H:%M:%S"))
   })
 
-  review_server("review", sap = sap, problems = problems, app_dir = APP_DIR)
+  reviewServer("review", shiny::reactive(sap()))
 }
 
 shiny::shinyApp(ui, server)

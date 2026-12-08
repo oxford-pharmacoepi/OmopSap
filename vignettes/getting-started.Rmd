@@ -119,12 +119,12 @@ created with `newCodelistWithDetails()` and
 ## Define cohorts and inclusions
 
 Each cohort has exactly one base definition, chosen using `cohortType`, and
-zero or more ordered inclusion criteria. Use `sapTypeInfo()` to discover the
+zero or more ordered inclusion criteria. Use `sapSchemaInfo()` to discover the
 available types and their arguments:
 
 ```{r discover-cohorts}
-sapTypeInfo("cohort")
-sapTypeInfo("cohort", "concept")
+sapSchemaInfo("cohort")
+sapSchemaInfo("cohort", "concept")
 ```
 
 Create an adult denominator population with at least one year of prior
@@ -191,7 +191,7 @@ defined in the assembled plan. `dataSourceName = character()` selects all
 sources. See the [analysis guide](analyses.html) for every supported type.
 
 Omitted type-specific arguments receive the defaults shown by
-`sapTypeInfo("analysis", "incidence")`. An argument marked **Required** must
+`sapSchemaInfo("analysis", "incidence")`. A field with `required = TRUE` must
 be supplied; a default of `NULL` is an optional value stored as `NULL`.
 
 ## Assemble and inspect the plan
@@ -315,6 +315,18 @@ Import restores the component classes and typed values:
 importedSap <- importSap(file)
 identical(importedSap, sap)
 ```
+
+For sharing, export the same SAP as a Word, HTML, or Markdown document:
+
+```{r export-documents, eval=FALSE}
+exportSap(sap, path = path, type = "docx")
+exportSap(sap, path = path, type = "html")
+exportSap(sap, path = path, type = "md")
+```
+
+Word and HTML exports require `rmarkdown`, `knitr`, and Pandoc; Markdown
+requires `knitr`. The documents are readable reports. Use JSON to import a
+SAP and retain its structured values.
 
 The JSON includes `sap_schema_version` and `generated_at`. The schema version
 identifies the format; the study version labels your protocol revision.
