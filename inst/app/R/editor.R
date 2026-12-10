@@ -30,11 +30,11 @@ editorTypeInfo <- function(component, version) {
   OmopSap::sapSchemaInfo(schemaComponent, sapSchemaVersion = version)
 }
 
-editorValues <- function(fields, input, original = list()) {
+editorValues <- function(fields, input, original = list(), prefix = "field_") {
   for (i in seq_len(nrow(fields))) {
     field <- fields[i, , drop = FALSE]
     if (field$type[[1]] == "cohort_names" && isTRUE(field$required[[1]])) {
-      value <- input[[paste0("field_", field$argument[[1]])]]
+      value <- input[[paste0(prefix, field$argument[[1]])]]
       if (!any(!is.na(value) & nzchar(trimws(value)))) {
         stop(paste0(schemaFieldLabel(field), ": select at least one cohort. ",
                     "Add a cohort first if none are available."), call. = FALSE)
@@ -44,7 +44,7 @@ editorValues <- function(fields, input, original = list()) {
   values <- purrr::map(seq_len(nrow(fields)), \(i) {
     field <- fields[i, , drop = FALSE]
     argument <- field$argument[[1]]
-    id <- paste0("field_", argument)
+    id <- paste0(prefix, argument)
     if (argument %in% names(original)) {
       schemaFieldValue(field, input, id, original[[argument]])
     } else {
@@ -54,11 +54,11 @@ editorValues <- function(fields, input, original = list()) {
   return(stats::setNames(values, fields$argument))
 }
 
-editorUiFields <- function(fields, values, choices) {
+editorUiFields <- function(fields, values, choices, prefix = "field_") {
   purrr::map(seq_len(nrow(fields)), \(i) {
     field <- fields[i, , drop = FALSE]
     argument <- field$argument[[1]]
-    id <- paste0("field_", argument)
+    id <- paste0(prefix, argument)
     if (argument %in% names(values)) {
       schemaFieldUi(field, id, values[[argument]], choices)
     } else {

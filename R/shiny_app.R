@@ -25,13 +25,11 @@ runSapApp <- function(outputDir = getOption("OmopSap.output_dir", tools::R_user_
                      ...) {
   rlang::check_installed(c("shiny", "bslib", "htmltools", "sortable"), reason = "to run the app.")
   appDir <- system.file("app", package = "OmopSap")
-  if (!nzchar(appDir)) {
-    cli::cli_abort(c(x = "The app directory is not installed with this copy of OmopSap."))
-  }
+
   omopgenerics::assertCharacter(outputDir, length = 1, na = FALSE, nm = "outputDir")
   options(OmopSap.output_dir = normalizePath(outputDir, mustWork = FALSE))
   ensurePandoc()
-  invisible(shiny::runApp(appDir, launch.browser = launch.browser, ...))
+  invisible(shiny::runApp(appDir = appDir, launch.browser = launch.browser, ...))
 }
 
 # The document preview needs a pandoc. A CI runner and RStudio have one; a bare

@@ -91,7 +91,7 @@ reviewServer <- function(id, sap) {
       shiny::tags$iframe(
         src = paste0(prefix, "/", basename(path)),
         sandbox = "allow-scripts",
-        style = "width: 100%; height: 80vh; border: 1px solid #ddd;"
+        class = "document-preview"
       )
     })
     downloadDocument <- function(file, type) {

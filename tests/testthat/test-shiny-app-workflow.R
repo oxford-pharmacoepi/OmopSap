@@ -25,20 +25,32 @@ test_that("the app edits, saves and reloads a plan", {
   )[[1]]
 
   suppressWarnings(shiny::testServer(app$server, {
-    session$setInputs(study_edit = 1)
     session$setInputs(
-      field_study_id = "S1", field_title = "Study title", field_authors = "Alice\nBob",
-      field_version = "1.0.0", field_description = "Description", editor_save = 1
+      study_field_study_id = "S1", study_field_title = "Study title",
+      study_field_authors = "Alice\nBob", study_field_version = "1.0.0",
+      study_field_description = "Description", study_apply = 1
     )
     expect_identical(sap()$study$study_id, "S1")
     expect_identical(sap()$study$authors, c("Alice", "Bob"))
+    expect_match(output$study_fields$html, 'id="study_field_title"')
+    expect_match(output$study_fields$html, '>Study title</textarea>')
+    session$setInputs(study_field_title = "Unsaved draft")
+    studyFields <- output$study_fields$html
+    revision <- studyRevision()
 
     session$setInputs(codelist_add = 1)
     session$setInputs(codelist_file = list(name = basename(first), datapath = first,
                                            size = file.info(first)$size, type = "text/csv"),
                       codelist_import = 1)
     expect_identical(sap()$codelists$example$content$concept_id, c(1L, 2L))
-    session$setInputs(codelist_selected = "example", codelist_edit = 1)
+    expect_identical(input$study_field_title, "Unsaved draft")
+    expect_identical(output$study_fields$html, studyFields)
+    expect_identical(studyRevision(), revision)
+    session$setInputs(study_cancel = 1)
+    expect_gt(studyRevision(), revision)
+    expect_match(output$study_fields$html, '>Study title</textarea>')
+    session$setInputs(item_open = list(component = "codelist", key = "example"))
+    session$setInputs(codelist_edit = 1)
     session$setInputs(codelist_file = list(name = basename(replacement), datapath = replacement,
                                            size = file.info(replacement)$size, type = "text/csv"),
                       codelist_import = 2)
@@ -52,8 +64,10 @@ test_that("the app edits, saves and reloads a plan", {
       field_requirement_interactions = TRUE, editor_save = 2
     )
     expect_true("population" %in% names(sap()$cohorts))
+    expect_null(openCohort())
 
-    session$setInputs(cohort_selected = "population", inclusion_add = 1)
+    session$setInputs(item_open = list(component = "cohort", key = "population"))
+    session$setInputs(inclusion_add = 1)
     session$setInputs(
       editor_type = "require_age", field_age_range = "18, 65",
       field_index_date = "cohort_start_date", field_at_first = FALSE, editor_save = 3
@@ -61,7 +75,6 @@ test_that("the app edits, saves and reloads a plan", {
     expect_equal(sap()$cohorts$population$inclusions[[1]]$age_range, c(18, 65))
     session$setInputs(inclusion_add = 2)
     session$setInputs(editor_type = "require_sex", field_sex = "Female", editor_save = 4)
-    session$setInputs(inclusion_selected = "2")
     ids <- sortableIds(output$inclusion_items$html)
     session$setInputs(inclusion_order = rev(ids))
     expect_identical(sap()$cohorts$population$inclusions[[1]]$inclusion_type, "require_sex")
@@ -69,7 +82,7 @@ test_that("the app edits, saves and reloads a plan", {
 
     session$setInputs(cohort_add = 2)
     session$setInputs(editor_type = "death", editor_name = "deaths", editor_save = 5)
-    session$setInputs(cohort_selected = "population")
+    session$setInputs(item_open = list(component = "cohort", key = "population"))
     session$setInputs(analysis_add = 1)
     session$setInputs(
       editor_type = "incidence", editor_name = "incidence", field_data_source_name = character(),
@@ -79,7 +92,7 @@ test_that("the app edits, saves and reloads a plan", {
       field_strata = "", field_include_overall_strata = TRUE, editor_save = 6
     )
     expect_identical(sap()$analyses$incidence$denominator_cohort_name, "population")
-    expect_match(output$cohort_items$html, '<option value="population" selected>')
+    expect_match(output$cohort_items$html, 'data-key="population" aria-expanded="true"')
 
     session$setInputs(save = 1)
     session$setInputs(save_folder = outputDir, save_confirm = 1)
@@ -88,15 +101,25 @@ test_that("the app edits, saves and reloads a plan", {
     saved <- OmopSap::importSap(path, validation = "none")
     expect_identical(saved, sap())
 
-    session$setInputs(analysis_selected = "incidence", analysis_remove = 1)
+    session$setInputs(item_open = list(component = "analysis", key = "incidence"))
+    session$setInputs(analysis_remove = 1)
     expect_true("incidence" %in% names(sap()$analyses))
     expect_identical(pendingRemoval()$key, "incidence")
     session$setInputs(confirm_remove = 1)
     expect_false("incidence" %in% names(sap()$analyses))
 
+    session$setInputs(analysis_add = 2)
+    expect_identical(editor()$component, "analysis")
+    session$setInputs(study_field_title = "Another unsaved draft")
+    revision <- studyRevision()
     session$setInputs(load = list(name = basename(path), datapath = path, size = file.info(path)$size,
                                   type = "application/json"))
     expect_identical(sap(), saved)
+    expect_gt(studyRevision(), revision)
+    expect_match(output$study_fields$html, '>Study title</textarea>')
+    expect_null(editor())
+    expect_null(openCohort())
+    expect_null(openCodelist())
   }))
 })
 
@@ -191,6 +214,9 @@ test_that("multiple codelist files are detected and uploaded together", {
     expect_identical(sap()$codelists$expression_csv$content$concept_name, "Three")
     expect_identical(sap()$codelists$expression_json$content$concept_name, "Six")
     expect_true(sap()$codelists$expression_json$content$excluded)
+    expect_match(output$codelist_items$html, 'data-key="details_csv"')
+    session$setInputs(item_open = list(component = "codelist", key = "details_csv"))
+    expect_match(output$codelist_preview, "00123", fixed = TRUE)
 
     before <- sap()
     session$setInputs(codelist_add = 2, codelist_file = upload(c(fresh, invalid)),
@@ -205,7 +231,8 @@ test_that("multiple codelist files are detected and uploaded together", {
     session$setInputs(codelist_file = upload(c(fresh, invalidFlag)), codelist_import = 6)
     expect_identical(sap(), before)
 
-    session$setInputs(codelist_selected = "expression_json", codelist_edit = 1)
+    session$setInputs(item_open = list(component = "codelist", key = "expression_json"))
+    session$setInputs(codelist_edit = 1)
     session$setInputs(codelist_file = upload(files[1:2]), codelist_import = 7)
     expect_identical(sap(), before)
     session$setInputs(codelist_file = upload(files[[1]]), codelist_import = 8)
@@ -234,7 +261,8 @@ test_that("inclusion criteria stay with their cohort when edited and reordered",
     session$setInputs(cohort_add = 2)
     session$setInputs(editor_type = "death", editor_name = "second", editor_save = 2)
 
-    session$setInputs(cohort_selected = "first", inclusion_add = 1)
+    session$setInputs(item_open = list(component = "cohort", key = "first"))
+    session$setInputs(inclusion_add = 1)
     session$setInputs(
       editor_type = "require_age", field_age_range = "18, 65",
       field_index_date = "cohort_start_date", field_at_first = FALSE, editor_save = 3
@@ -243,21 +271,23 @@ test_that("inclusion criteria stay with their cohort when edited and reordered",
     session$setInputs(editor_type = "require_sex", field_sex = "Female", editor_save = 4)
     expect_identical(sap()$cohorts$first$inclusions[[1]]$age_range, c(18, 65))
     expect_length(sap()$cohorts$second$inclusions, 0)
-    expect_match(output$cohort_summary$html, "first")
+    expect_identical(openCohort(), "first")
     expect_match(output$inclusion_items$html, "Require age")
     expect_match(output$inclusion_items$html, "Require sex")
     expect_match(output$inclusion_items$html, "18")
     expect_match(output$inclusion_items$html, "65")
     expect_match(output$inclusion_items$html, "Female")
 
-    session$setInputs(inclusion_selected = "1", inclusion_duplicate = 1)
+    session$setInputs(item_open = list(component = "inclusion", key = "1"))
+    session$setInputs(editor_type = "require_age", field_age_range = "18, 65",
+                      field_index_date = "cohort_start_date", field_at_first = FALSE,
+                      inclusion_duplicate = 1)
     expect_identical(sap()$cohorts$first$inclusions[[2]], sap()$cohorts$first$inclusions[[1]])
-    session$setInputs(inclusion_selected = "2", inclusion_edit = 1)
+    session$setInputs(item_open = list(component = "inclusion", key = "2"))
     session$setInputs(
       editor_type = "require_age", field_age_range = "20, 70",
       field_index_date = "cohort_start_date", field_at_first = FALSE, editor_save = 5
     )
-    session$setInputs(inclusion_selected = "3")
     ids <- sortableIds(output$inclusion_items$html)
     session$setInputs(inclusion_order = ids[c(1, 3, 2)])
     expect_identical(
@@ -265,14 +295,14 @@ test_that("inclusion criteria stay with their cohort when edited and reordered",
       c("require_age", "require_sex", "require_age")
     )
     expect_identical(sap()$cohorts$first$inclusions[[3]]$age_range, c(20, 70))
-    session$setInputs(inclusion_selected = "1")
     ids <- sortableIds(output$inclusion_items$html)
     session$setInputs(inclusion_order = ids[c(2, 1, 3)])
     expect_identical(
       purrr::map_chr(sap()$cohorts$first$inclusions, "inclusion_type"),
       c("require_sex", "require_age", "require_age")
     )
-    session$setInputs(inclusion_selected = "2", inclusion_remove = 1)
+    session$setInputs(item_open = list(component = "inclusion", key = "2"))
+    session$setInputs(inclusion_remove = 1)
     expect_length(sap()$cohorts$first$inclusions, 3)
     session$setInputs(confirm_remove = 1)
     expect_length(sap()$cohorts$first$inclusions, 2)
@@ -283,32 +313,31 @@ test_that("inclusion criteria stay with their cohort when edited and reordered",
     )
 
     first <- sap()$cohorts$first$inclusions
-    session$setInputs(cohort_selected = "second", inclusion_add = 3)
+    session$setInputs(item_open = list(component = "cohort", key = "second"))
+    session$setInputs(inclusion_add = 3)
     session$setInputs(editor_type = "require_sex", field_sex = "Male", editor_save = 6)
     expect_identical(sap()$cohorts$second$inclusions[[1]]$sex, "Male")
     expect_identical(sap()$cohorts$first$inclusions, first)
-    expect_match(output$cohort_summary$html, "second")
+    expect_identical(openCohort(), "second")
     expect_match(output$inclusion_items$html, "Male")
     expect_no_match(output$inclusion_items$html, "Female")
-    expect_match(output$inclusion_items$html, 'value="1" checked="checked"')
-    session$setInputs(cohort_selected = "first")
+    session$setInputs(item_open = list(component = "cohort", key = "first"))
     expect_identical(sap()$cohorts$first$inclusions, first)
-    expect_match(output$cohort_summary$html, "first")
+    expect_identical(openCohort(), "first")
     expect_match(output$inclusion_items$html, "Female")
     expect_match(output$inclusion_items$html, "20")
     expect_match(output$inclusion_items$html, "70")
     expect_no_match(output$inclusion_items$html, "Male")
-    expect_match(output$inclusion_items$html, 'value="1" checked="checked"')
 
-    session$setInputs(inclusion_selected = "1")
-    session$setInputs(cohort_selected = "second")
-    session$setInputs(inclusion_edit = 2)
+    session$setInputs(item_open = list(component = "cohort", key = "second"))
+    session$setInputs(item_open = list(component = "inclusion", key = "1"))
     expect_identical(editor()$cohort, "second")
     expect_identical(editor()$key, "1")
     session$setInputs(editor_type = "require_sex", field_sex = "Female", editor_save = 7)
     expect_identical(sap()$cohorts$second$inclusions[[1]]$sex, "Female")
     expect_identical(sap()$cohorts$first$inclusions, first)
 
+    session$setInputs(item_open = list(component = "inclusion", key = "1"))
     session$setInputs(inclusion_remove = 2)
     session$setInputs(confirm_remove = 2)
     expect_length(sap()$cohorts$second$inclusions, 0)
@@ -374,7 +403,7 @@ test_that("missing required analysis fields produce readable notifications", {
   }))
 })
 
-test_that("dragging ordered items preserves selections and rejects stale orders", {
+test_that("dragging ordered items rejects invalid and stale orders", {
   skip_if_not_installed("shiny")
   skip_if_not_installed("bslib")
   skip_if_not_installed("htmltools")
@@ -388,10 +417,6 @@ test_that("dragging ordered items preserves selections and rejects stale orders"
   withr::local_options(OmopSap.output_dir = withr::local_tempdir())
 
   suppressWarnings(shiny::testServer(app$server, {
-    updates <- list()
-    session$sendInputMessage <- \(inputId, message) {
-      updates[[length(updates) + 1]] <<- list(id = inputId, message = message)
-    }
     sap(createSap(
       createSapStudy("study1"),
       dataSourceModifications = c(
@@ -413,7 +438,7 @@ test_that("dragging ordered items preserves selections and rejects stale orders"
       validation = "none"
     ))
 
-    session$setInputs(modification_selected = "1", cohort_selected = "first", inclusion_selected = "2")
+    session$setInputs(item_open = list(component = "cohort", key = "first"))
     modificationIds <- sortableIds(output$modification_items$html)
     inclusionIds <- sortableIds(output$inclusion_items$html)
     expect_length(modificationIds, 3)
@@ -428,8 +453,6 @@ test_that("dragging ordered items preserves selections and rejects stale orders"
     expect_identical(sap(), original)
     session$setInputs(modification_order = modificationIds[c(3, 1, 2)])
     expect_identical(purrr::map_int(sap()$data_source_modifications, "type_concept_id"), c(3L, 1L, 2L))
-    expect_identical(updates[[length(updates)]]$id, "modification_selected")
-    expect_identical(updates[[length(updates)]]$message$value, "2")
     afterModification <- sap()
     session$setInputs(modification_order = rev(modificationIds))
     expect_identical(sap(), afterModification)
@@ -439,10 +462,8 @@ test_that("dragging ordered items preserves selections and rejects stale orders"
     expect_identical(purrr::map_chr(sap()$cohorts$first$inclusions, "inclusion_type"),
                      c("require_sex", "require_age", "require_sex"))
     expect_identical(sap()$cohorts$first$inclusions[[1]]$sex, "Male")
-    expect_identical(updates[[length(updates)]]$id, "inclusion_selected")
-    expect_identical(updates[[length(updates)]]$message$value, "3")
     afterInclusion <- sap()
-    session$setInputs(cohort_selected = "second")
+    session$setInputs(item_open = list(component = "cohort", key = "second"))
     secondIds <- sortableIds(output$inclusion_items$html)
     session$setInputs(inclusion_order = rev(inclusionIds))
     expect_identical(sap(), afterInclusion)
@@ -450,4 +471,66 @@ test_that("dragging ordered items preserves selections and rejects stale orders"
     expect_identical(purrr::map_chr(sap()$cohorts$second$inclusions, "sex"), c("Female", "Male"))
     expect_identical(sap()$cohorts$first$inclusions, afterInclusion$cohorts$first$inclusions)
   }))
+})
+
+test_that("items open inline without losing an unfinished edit", {
+  skip_if_not_installed("shiny")
+  skip_if_not_installed("bslib")
+  skip_if_not_installed("htmltools")
+  skip_if_not_installed("sortable")
+  appDir <- system.file("app", package = "OmopSap")
+  app <- new.env(parent = globalenv())
+  purrr::walk(list.files(file.path(appDir, "R"), full.names = TRUE), \(file) {
+    sys.source(file, envir = app)
+  })
+  sys.source(file.path(appDir, "app.R"), envir = app)
+  withr::local_options(OmopSap.output_dir = withr::local_tempdir())
+
+  shiny::testServer(app$server, {
+    sap(createSap(
+      createSapStudy("study"),
+      dataSources = c(createSapDataSource("First", "ONE"), createSapDataSource("Second", "TWO")),
+      cohorts = c(
+        createSapCohort("first", "death", inclusions = createSapCohortInclusion("require_sex", sex = "Female")),
+        createSapCohort("second", "death")
+      ),
+      validation = "none"
+    ))
+    expect_match(output$source_items$html, 'data-key="ONE"')
+    expect_match(output$source_items$html, 'data-key="TWO"')
+    expect_no_match(output$source_items$html, "<select", fixed = TRUE)
+    session$setInputs(item_open = list(component = "source", key = "ONE"))
+    expect_match(output$source_items$html, 'data-key="ONE" aria-expanded="true"')
+    expect_match(output$source_items$html, 'id="editor_panel"')
+    expect_match(output$editor_panel$html, 'id="editor_fields"')
+    session$setInputs(field_data_source_name = "Draft")
+    session$setInputs(source_duplicate = 1)
+    expect_named(sap()$data_sources, c("ONE", "TWO"))
+    expect_identical(input$field_data_source_name, "Draft")
+    session$setInputs(item_open = list(component = "source", key = "TWO"))
+    expect_identical(editor()$key, "ONE")
+    expect_identical(input$field_data_source_name, "Draft")
+    session$setInputs(editor_cancel = 1)
+    expect_null(editor())
+    expect_identical(sap()$data_sources$ONE$administrative_details$data_source_name, "First")
+
+    expect_match(output$cohort_items$html, 'data-key="first"')
+    expect_match(output$cohort_items$html, 'data-key="second"')
+    session$setInputs(item_open = list(component = "cohort", key = "first"))
+    expect_identical(openCohort(), "first")
+    expect_match(output$cohort_items$html, 'data-key="first" aria-expanded="true"')
+    expect_match(output$cohort_detail$html, 'id="inclusion_items"')
+    expect_match(output$inclusion_items$html, "Require sex")
+    session$setInputs(item_open = list(component = "inclusion", key = "1"))
+    expect_identical(editor()$cohort, "first")
+    expect_match(output$inclusion_items$html, 'id="editor_panel"')
+    expect_match(output$inclusion_items$html, 'aria-disabled="true"')
+    session$setInputs(editor_type = "require_sex", field_sex = "Male", editor_save = 1)
+    expect_identical(sap()$cohorts$first$inclusions[[1]]$sex, "Male")
+    expect_length(sap()$cohorts$second$inclusions, 0)
+    expect_match(output$inclusion_items$html, 'aria-disabled="false"')
+    session$setInputs(cohort_duplicate = 1)
+    expect_true("first_copy" %in% names(sap()$cohorts))
+    expect_null(openCohort())
+  })
 })

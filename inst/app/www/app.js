@@ -1,6 +1,7 @@
 document.addEventListener("keydown", function(event) {
   const handle = event.target.closest(".drag-handle");
-  if (!handle || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+  if (!handle || handle.getAttribute("aria-disabled") === "true" ||
+      !["ArrowUp", "ArrowDown"].includes(event.key)) return;
 
   event.preventDefault();
   const item = handle.closest(".rank-list-item");
@@ -31,4 +32,13 @@ document.addEventListener("keydown", function(event) {
   Shiny.setInputValue(list.id + ":sortablejs.rank_list",
                       items.map(row => row.getAttribute("data-rank-id")),
                       { priority: "event" });
+});
+
+document.addEventListener("click", function(event) {
+  const button = event.target.closest(".item-open");
+  if (!button) return;
+  Shiny.setInputValue("item_open", {
+    component: button.dataset.component,
+    key: button.dataset.key
+  }, { priority: "event" });
 });
