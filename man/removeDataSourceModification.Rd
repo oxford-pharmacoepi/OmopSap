@@ -14,7 +14,7 @@ from \code{sap$data_source_modifications}. Positions refer to the original
 collection, before any removal; duplicates are removed once. Unknown
 positions are reported and skipped.}
 
-\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+\item{validation}{SAP consistency checks and reporting: \code{"none"} skips these
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
 \code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
 Constructors and editing functions always validate individual fields and

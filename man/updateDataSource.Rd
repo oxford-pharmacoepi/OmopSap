@@ -32,7 +32,7 @@ the name, acronym, and website URLs must be single strings. Optional fields can 
 with \code{NULL} or \code{NA_character_}; the name and acronym must remain non-empty
 and non-missing.}
 
-\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+\item{validation}{SAP consistency checks and reporting: \code{"none"} skips these
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
 \code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
 Constructors and editing functions always validate individual fields and

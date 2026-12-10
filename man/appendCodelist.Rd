@@ -14,7 +14,7 @@ appendCodelist(sap, ..., validation = "none")
 Codelist names come from the objects; names assigned to arguments in \code{...}
 are ignored.}
 
-\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+\item{validation}{SAP consistency checks and reporting: \code{"none"} skips these
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
 \code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
 Constructors and editing functions always validate individual fields and

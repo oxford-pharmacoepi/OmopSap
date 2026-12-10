@@ -1,5 +1,9 @@
 # Development version
 
+* Extend `checkSap()` to report unused codelists, data sources, and cohorts.
+  Cohorts must feed an analysis, directly or through cohort dependencies; data
+  sources must be selected by an analysis. Codelists referenced by cohorts count
+  as used even before those cohorts are analysed.
 * Standardize constructor names as `newSapStudy()`, `createSapStudy()`,
   `newSapCohortInclusion()`, and `createSapCohortInclusion()`. Rename the app
   launcher to `runSapApp()`. `checkSap()` is the public reference checker;

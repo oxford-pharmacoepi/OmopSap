@@ -13,7 +13,7 @@ appendDataSource(sap, dataSources, validation = "none")
 \code{\link[=createSapDataSource]{createSapDataSource()}} or \code{\link[=newSapDataSource]{newSapDataSource()}}. It may be empty or contain
 multiple data sources, identified by unique acronyms.}
 
-\item{validation}{Reference checking and reporting: \code{"none"} skips reference
+\item{validation}{SAP consistency checks and reporting: \code{"none"} skips these
 checks, \code{"silent"} checks without output, \code{"message"} displays the results,
 \code{"warning"} warns about problems, and \code{"error"} stops if problems are found.
 Constructors and editing functions always validate individual fields and
