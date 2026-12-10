@@ -48,14 +48,20 @@ importSap <- function(file, validation = "message") {
   return(sap)
 }
 
-#' Export a SAP to a JSON file
+#' Export a SAP
 #'
 #' @param path Directory in which to save the file. Missing directories are
 #'   created, including parent directories.
+#' @param type Export format: `"json"`, `"html"`, `"docx"`, or `"md"`.
 #' @inheritParams sapDoc
 #'
+#' @details
+#' JSON preserves the structured SAP for [importSap()]. The other formats are
+#' readable documents. Markdown export requires knitr; HTML and Word export
+#' require rmarkdown, knitr, and Pandoc.
+#'
 #' @return The file path, invisibly. The file is named
-#'   `sap_<study_id>_<version>.json`, with dots in the version replaced by dashes.
+#'   `sap_<study_id>_<version>.<type>`, with dots in the version replaced by dashes.
 #'   Characters in the study ID other than letters, numbers, `_`, `.`, and `-`
 #'   are replaced by underscores.
 #'   An existing file with the same name is replaced.
@@ -79,23 +85,73 @@ importSap <- function(file, validation = "message") {
 #'
 exportSap <- function(sap,
                       path = getwd(),
+                      type = "json",
                       validation = "none") {
   # input validation
+  omopgenerics::assertChoice(type, c("json", "html", "docx", "md"), length = 1)
   sap <- validateSap(sap, validation = validation)
   path <- validateDirectory(path)
 
   # path
-  file <- file.path(path, paste0(sapFileName(sap), ".json"))
+  file <- file.path(path, paste0(sapFileName(sap), ".", type))
 
-  # create json format
-  json <- sapToJson(sap)
+  if (type == "json") {
+    json <- sapToJson(sap) |>
+      enc2utf8()
+    writeLines(json, con = file, useBytes = TRUE)
+  } else {
+    exportSapDocument(sap, file, type)
+  }
 
-  # encode to utf8
-  json <- enc2utf8(json)
+  invisible(file)
+}
 
-  # write file
-  writeLines(json, con = file, useBytes = TRUE)
+exportSapDocument <- function(sap, file, type) {
+  rlang::check_installed("knitr", reason = "to export documents.")
+  if (type != "md") {
+    rlang::check_installed("rmarkdown", reason = paste0("to export ", type, " documents."))
+    if (!ensurePandoc(quiet = TRUE)) {
+      cli::cli_abort("Pandoc is required to export {.val {type}}. Install Pandoc or RStudio.")
+    }
+  }
 
+  templateDir <- system.file("templates", package = "OmopSap")
+  if (!nzchar(templateDir)) {
+    cli::cli_abort("The SAP document templates are not installed with OmopSap.")
+  }
+  directory <- tempfile("sap-document-")
+  dir.create(directory)
+  on.exit(unlink(directory, recursive = TRUE), add = TRUE)
+  template <- file.path(directory, "sap_preview.Rmd")
+  if (!file.copy(file.path(templateDir, "sap_preview.Rmd"), template)) {
+    cli::cli_abort("Could not copy the SAP document template.")
+  }
+
+  if (type == "md") {
+    # Remove R Markdown metadata while keeping the rendered document title.
+    lines <- readLines(template, encoding = "UTF-8", warn = FALSE)
+    metadataEnd <- which(lines == "---")[[2]]
+    lines <- c("# Statistical Analysis Plan", "", lines[-seq_len(metadataEnd)])
+    environment <- new.env(parent = globalenv())
+    environment$params <- list(sap = sap)
+    knitr::knit(text = lines, output = file, envir = environment, quiet = TRUE)
+  } else {
+    outputFormat <- if (type == "html") {
+      rmarkdown::html_document(toc = TRUE, toc_float = TRUE, self_contained = TRUE)
+    } else {
+      rmarkdown::word_document(reference_docx = file.path(templateDir, "reference.docx"))
+    }
+    rmarkdown::render(
+      input = template,
+      output_format = outputFormat,
+      output_file = basename(file),
+      output_dir = normalizePath(dirname(file)),
+      intermediates_dir = directory,
+      params = list(sap = sap),
+      envir = new.env(parent = globalenv()),
+      quiet = TRUE
+    )
+  }
   invisible(file)
 }
 
@@ -105,6 +161,7 @@ sapFileName <- function(sap) {
   paste0("sap_", id, "_", gsub(".", "-", sap$study$version, fixed = TRUE))
 }
 
+# export to json
 sapToJson <- function(sap) {
   # unclass sap to bypass further validation
   sap <- unclass(sap)
@@ -235,6 +292,11 @@ exportDataSourceModifications <- function(dataSourceModifications, version) {
     })
 }
 
+# export to docx
+
+# export to html
+
+# import from json
 sapFromJson <- function(json) {
   # read json
   sap <- jsonlite::fromJSON(json, simplifyVector = FALSE)

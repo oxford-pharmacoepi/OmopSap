@@ -71,7 +71,7 @@ Create named analyses or edit the analyses stored in a SAP. The analysis type
 determines which additional arguments are accepted by \code{\link[=createSapAnalysis]{createSapAnalysis()}}
 and \code{\link[=updateAnalysis]{updateAnalysis()}}.
 
-Use \code{sapTypeInfo("analysis")} to list available types. Supply a type as its
+Use \code{sapSchemaInfo("analysis")} to list available types. Supply a type as its
 second argument to see the arguments, accepted inputs, and defaults for that
 analysis. The same information is listed below. Arguments without a default
 are required; omitted arguments with defaults use those values.

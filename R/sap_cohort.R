@@ -5,8 +5,8 @@
 #' criteria, or edit the cohorts stored in a SAP. The base type determines which
 #' additional arguments are accepted by [createSapCohort()] and [updateCohort()].
 #'
-#' Use `sapTypeInfo("cohort")` to list available types and
-#' `sapTypeInfo("cohort", "concept")` to see a type's arguments, accepted inputs,
+#' Use `sapSchemaInfo("cohort")` to list available types and
+#' `sapSchemaInfo("cohort", "concept")` to see a type's arguments, accepted inputs,
 #' and defaults. The same information is listed below. Arguments without a
 #' default are required; omitted arguments with defaults use those values.
 #'

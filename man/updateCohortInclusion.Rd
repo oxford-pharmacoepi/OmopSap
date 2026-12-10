@@ -32,7 +32,7 @@ The updated \code{omop_sap} object.
 \description{
 Change the type or parameters of an existing inclusion criterion. See
 \code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}} for parameter tables, or use
-\code{sapTypeInfo("cohort_inclusion", "require_age")} to inspect one type.
+\code{sapSchemaInfo("cohort_inclusion", "require_age")} to inspect one type.
 }
 \examples{
 library(OmopSap)

@@ -57,7 +57,7 @@ validateInput <- function(x,
     )
     if (!is.null(typeId) && component %in% names(families)) {
       missingArguments <- gsub("_([a-z])", "\\U\\1", missing, perl = TRUE)
-      hint <- paste0('sapTypeInfo("', families[[component]], '", "', typeId, '")')
+      hint <- paste0('sapSchemaInfo("', families[[component]], '", "', typeId, '")')
       message <- c(
         x = "Missing arguments for {.val {typeId}}: {.arg {missingArguments}}.",
         i = "Use {.code {hint}} to see the arguments and defaults."
@@ -106,7 +106,10 @@ componentValidationSchema <- function(component,
   # Modification CSVs declare type-specific parameters. Expose ordinary fields
   # when a type is selected, retaining the raw table for type discovery.
   if (identical(component, "omop_sap_data_source_modification") && !is.null(typeId)) {
-    omopgenerics::assertChoice(typeId, unique(fields$type), length = 1, nm = "modificationType", call = call)
+    omopgenerics::assertChoice(
+      typeId, schemaTypes("data_source_modification", version),
+      length = 1, nm = "modificationType", call = call
+    )
     selected <- fields |>
       dplyr::filter(.data$type == .env$typeId)
     fields <- dplyr::tibble(
@@ -281,7 +284,7 @@ validateCodelists <- function(x, nm, call, version) {
   prepareCodelists(x, call = call, version = version)
 }
 validateModifications <- function(x, nm, call, version) {
-  newSapDataSourceModification(x)
+  newSapDataSourceModification(x, sapSchemaVersion = version)
 }
 validateCohorts <- function(x, nm, call, version) {
   if (inherits(x, "omop_sap_cohort")) {

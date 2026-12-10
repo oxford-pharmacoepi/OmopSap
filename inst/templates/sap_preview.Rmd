@@ -1,0 +1,155 @@
+---
+title: "Statistical Analysis Plan"
+params:
+  sap: NULL
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+sap <- params$sap
+
+formatValue <- function(value) {
+  if (is.null(value) || length(value) == 0) return("")
+  if (inherits(value, "Date")) return(paste(ifelse(is.na(value), "open", as.character(value)), collapse = ", "))
+  if (length(value) == 1 && is.atomic(value) && is.na(value)) return("")
+  if (is.list(value)) return(paste(purrr::map_chr(value, formatValue), collapse = "; "))
+  paste(ifelse(is.na(value), "open", as.character(value)), collapse = ", ")
+}
+
+documentTable <- function(x) {
+  marker <- "OMOPSAPLINEBREAK"
+  values <- c(names(x), unlist(x, use.names = FALSE))
+  while (any(grepl(marker, values, fixed = TRUE), na.rm = TRUE)) {
+    marker <- paste0(marker, "X")
+  }
+  prepareText <- function(value) {
+    value <- gsub("&", "&amp;", value, fixed = TRUE)
+    value <- gsub("<", "&lt;", value, fixed = TRUE)
+    value <- gsub(">", "&gt;", value, fixed = TRUE)
+    for (char in c(33L, 36L, 42L, 91L, 92L, 93L, 94L, 95L, 96L, 126L)) {
+      value <- gsub(intToUtf8(char), paste0("&#", char, ";"), value, fixed = TRUE)
+    }
+    gsub("\r\n?|\n", marker, value)
+  }
+  names(x) <- prepareText(names(x))
+  x[] <- lapply(x, \(column) {
+    if (is.character(column) || is.factor(column)) prepareText(as.character(column)) else column
+  })
+  table <- knitr::kable(x, format = "pipe")
+  table[] <- gsub(marker, "<br />", table, fixed = TRUE)
+  table
+}
+
+fieldTable <- function(x, component = NULL, type = NULL) {
+  if (!is.null(component)) {
+    fields <- OmopSap::sapSchemaInfo(component, type = type, sapSchemaVersion = sap$sap_schema_version)
+    fields <- fields$argument[fields$argument %in% names(x)]
+    fields <- unique(c(fields, names(x)))
+  } else {
+    fields <- names(x)
+  }
+  rows <- purrr::map(fields, \(field) {
+    value <- if (field == "data_source_name" && length(x[[field]]) == 0) {
+      "All data sources"
+    } else {
+      formatValue(x[[field]])
+    }
+    if (!nzchar(value)) return(NULL)
+    data.frame(Field = gsub("_", " ", field), Value = value, check.names = FALSE)
+  }) |>
+    dplyr::bind_rows()
+  if (nrow(rows)) documentTable(rows)
+}
+
+heading <- function(text, level = 2) {
+  text <- gsub("\r\n?|\n", " ", text)
+  text <- utf8ToInt(text) |>
+    purrr::map_chr(\(char) {
+      if (char %in% c(33:47, 58:64, 91:96, 123:126)) {
+        paste0("&#", char, ";")
+      } else {
+        intToUtf8(char)
+      }
+    }) |>
+    paste(collapse = "")
+  cat("\n\n", strrep("#", level), " ", text, "\n\n", sep = "")
+}
+```
+
+# Study information
+
+```{r study, results='asis'}
+fieldTable(sap$study, "study")
+```
+
+# Data sources
+
+```{r sources, results='asis'}
+if (!length(sap$data_sources)) cat("No data sources defined.\n")
+for (name in names(sap$data_sources)) {
+  heading(name)
+  for (section in names(sap$data_sources[[name]])) {
+    heading(gsub("_", " ", section), 3)
+    print(fieldTable(sap$data_sources[[name]][[section]]))
+    cat("\n\n")
+  }
+}
+```
+
+# Data source modifications
+
+```{r modifications, results='asis'}
+if (!length(sap$data_source_modifications)) cat("No modifications defined.\n")
+for (i in seq_along(sap$data_source_modifications)) {
+  modification <- sap$data_source_modifications[[i]]
+  heading(paste(i, modification$data_source_modification_type))
+  print(fieldTable(modification, "data_source_modification", modification$data_source_modification_type))
+  cat("\n\n")
+}
+```
+
+# Codelists
+
+```{r codelists, results='asis'}
+if (!length(sap$codelists)) cat("No codelists defined.\n")
+for (name in names(sap$codelists)) {
+  heading(name)
+  codelist <- sap$codelists[[name]]
+  cat("Type: ", codelist$type, "\n\n", sep = "")
+  print(documentTable(codelist$content))
+  cat("\n\n")
+}
+```
+
+# Cohorts
+
+```{r cohorts, results='asis'}
+if (!length(sap$cohorts)) cat("No cohorts defined.\n")
+for (name in names(sap$cohorts)) {
+  cohort <- sap$cohorts[[name]]
+  heading(name)
+  heading("Base cohort", 3)
+  print(fieldTable(cohort$base_cohort, "base_cohort", cohort$base_cohort$cohort_type))
+  for (i in seq_along(cohort$inclusions)) {
+    inclusion <- cohort$inclusions[[i]]
+    heading(paste("Inclusion", i), 3)
+    print(fieldTable(inclusion, "cohort_inclusion", inclusion$inclusion_type))
+  }
+  cat("\n\n")
+}
+```
+
+# Analyses
+
+```{r analyses, results='asis'}
+if (!length(sap$analyses)) cat("No analyses defined.\n")
+for (name in names(sap$analyses)) {
+  analysis <- sap$analyses[[name]]
+  heading(name)
+  print(fieldTable(analysis, "analysis", analysis$analysis_type))
+  cat("\n\n")
+}
+```
+
+`r paste("Schema version:", sap$sap_schema_version)`

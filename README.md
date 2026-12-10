@@ -183,8 +183,9 @@ not generate cohorts or run the estimators against a database.
 
 ## Save and share a plan
 
-`exportSap()` writes a JSON file; `importSap()` reconstructs its
+`exportSap()` writes JSON by default; `importSap()` reconstructs its
 components, including dates, codelists, and ordered inclusion criteria.
+Use `type = "docx"`, `"html"`, or `"md"` to export a readable document.
 
 ``` r
 path <- tempfile("OmopSap-")
@@ -216,8 +217,8 @@ inclusions, and reference checking.
 | Cohorts | [Base cohorts and ordered inclusion criteria](https://oxford-pharmacoepi.github.io/OmopSap/articles/cohorts.html) |
 | Analyses | [Analysis types, arguments, and defaults](https://oxford-pharmacoepi.github.io/OmopSap/articles/analyses.html) |
 
-Use `sapTypeInfo("cohort")` to list available cohort types, or
-`sapTypeInfo("cohort", "concept")` to inspect one type’s arguments and
+Use `sapSchemaInfo("cohort")` to list available cohort types, or
+`sapSchemaInfo("cohort", "concept")` to inspect one type’s arguments and
 defaults. The same helper covers `"cohort_inclusion"`,
 `"data_source_modification"`, and `"analysis"`.
 

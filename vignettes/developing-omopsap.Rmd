@@ -102,11 +102,11 @@ similarly named reference parameter, as in the `cohort_counts` example below.
 ## Choose input types and defaults
 
 Reuse an existing input type whenever its meaning matches the new argument.
-`?sapTypeInfo` describes the available input types, and the public helper shows
+`?sapSchemaInfo` describes the available input types, and the public helper shows
 how they appear to users:
 
 ```{r inspect-existing-type}
-sapTypeInfo("cohort_inclusion", "require_age")
+sapSchemaInfo("cohort_inclusion", "require_age")
 ```
 
 Use reference types for names that point to another SAP component:
@@ -189,7 +189,7 @@ reloading the package, the same public functions can discover and construct the
 new specification:
 
 ```{r proposed-analysis, eval=FALSE}
-sapTypeInfo("analysis", "cohort_counts")
+sapSchemaInfo("analysis", "cohort_counts")
 
 counts <- createSapAnalysis(
   analysisName = "population_counts",
@@ -274,7 +274,7 @@ Some changes have a broader scope:
 * **A new input type:** add its validator and register it in
   `validationFunction()` in `R/validate.R`. If it is a new reference type, extend
   the target mapping in `R/sap_problems.R`. Describe its accepted values in the
-  `sapTypeInfo()` documentation.
+  `sapSchemaInfo()` documentation.
 * **A new JSON representation:** update the matching import and export
   conversions in `R/sap_import_export.R`. Existing scalar and supported vector,
   date, interval, and strata types already have their conversions. A new list or
@@ -296,12 +296,12 @@ Some changes have a broader scope:
 Keep public argument documentation shared through `R/documentationHelpers.R`
 where the same argument has the same meaning. Type-specific parameter tables in
 the function help are generated from the CSV files, as is the information shown
-by `sapTypeInfo()`.
+by `sapSchemaInfo()`.
 
-The Shiny app in `inst/app/` has separate templates and an older component
-interface. CSV changes do not automatically add working controls or execution
-support there. App support requires a separate update and validation against the
-current programmatic API.
+The Shiny app in `inst/app/` builds its forms from the compiled schema. A new
+type using supported field types appears after the schema is rebuilt. A new
+field type also needs a suitable input in the app. CSV definitions do not add
+code to execute an analysis.
 
 ## Rebuild, document, and check
 
@@ -322,7 +322,7 @@ check()
 ```
 
 Include the rebuilt `R/sysdata.rda` and generated documentation with the CSV
-change. Check `sapTypeInfo()` and the relevant constructor's help page to confirm
+change. Check `sapSchemaInfo()` and the relevant constructor's help page to confirm
 that the identifier, arguments, descriptions, and defaults agree.
 
 For the proposed analysis above, an example public workflow to check after the

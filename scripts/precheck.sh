@@ -155,10 +155,9 @@ for s in "${STEPS[@]}"; do
       out=$(R_LIBS="$LIB:${R_LIBS:-}" Rscript -e '
         library(OmopSap)
 
-        sap <- importSap("tests/testthat/fixtures/sap-c1-001-v1.0.0.json")
-        rmd <- file.path(system.file("app", package = "OmopSap"), "sap_preview.Rmd")
-        out <- rmarkdown::render(rmd, output_format = "html_document", output_file = tempfile(fileext = ".html"),
-                                 params = list(sap = sap), envir = new.env(), quiet = TRUE)
+        sap <- createSap(createSapStudy("export-example"),
+                         cohorts = createSapCohort("cases", "death"), validation = "none")
+        out <- exportSap(sap, path = tempdir(), type = "html")
         cat("rendered", out, "\n")' 2>&1)
       if [ $? -eq 0 ]; then ok "$out"; else echo "$out" | tail -30; bad "render"; fi
       ;;

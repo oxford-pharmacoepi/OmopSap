@@ -30,7 +30,7 @@ The updated \code{omop_sap} object. The input object is unchanged.
 \description{
 Change the type, data sources, or parameters of an existing modification.
 See \code{\link[=createSapDataSourceModification]{createSapDataSourceModification()}} for parameter tables, or use
-\code{sapTypeInfo("data_source_modification", "filter_type")} to inspect one type.
+\code{sapSchemaInfo("data_source_modification", "filter_type")} to inspect one type.
 }
 \examples{
 library(OmopSap)

@@ -1,5 +1,9 @@
 # Development version
 
+* Export SAP documents as Word, HTML, and Markdown using `exportSap()`.
+
+* Add `sapSchemaInfo()` to inspect compiled schema types and fields.
+
 * Standardize constructor names as `newSapStudy()`, `createSapStudy()`,
   `newSapCohortInclusion()`, and `createSapCohortInclusion()`. Rename the app
   launcher to `runSapApp()`. `checkSap()` is the public reference checker;
