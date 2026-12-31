@@ -1,0 +1,62 @@
+component: study
+object: omop_sap_study
+title: Study
+type_registry: input_types.yaml
+description: >-
+  Metadata that identifies a study and describes its title, authors, version,
+  and purpose.
+fields:
+  - title: Study ID
+    json_argument: study_id
+    function_argument: studyId
+    input:
+      type: character
+      length: 1
+    required: true
+    description: >-
+      Immutable identifier for the study, such as its EU PAS Register number or
+      any other identifier.
+    example: EUPAS00000000000
+  - title: Title
+    json_argument: title
+    function_argument: title
+    input:
+      type: text
+    required: true
+    default: ""
+    description: Study title. Character vectors are joined with newline characters.
+    example: Effectiveness of treatment A in routine care
+  - title: Authors
+    json_argument: authors
+    function_argument: authors
+    input:
+      type: character
+    required: true
+    default: []
+    description: >-
+      Study authors, supplied as a character vector. An empty vector is allowed.
+    example: [A. Researcher, B. Investigator]
+  - title: Version
+    json_argument: version
+    function_argument: version
+    input:
+      type: character
+      length: 1
+      pattern: "^[0-9.-]+$"
+      pattern_message: "can only contain numbers and `.` or `-`"
+    required: true
+    description: >-
+      Study version label containing only digits, periods, and hyphens.
+    default: "1.0.0"
+    example: 1.2.10
+  - title: Description
+    json_argument: description
+    function_argument: description
+    input:
+      type: text
+    required: true
+    default: ""
+    description: >-
+      Brief description of the study. Character vectors are joined with newline
+      characters.
+    example: This study assesses the effectiveness of treatment A in the UK.

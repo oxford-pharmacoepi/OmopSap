@@ -468,15 +468,19 @@ validateDirectory <- function(x, nm = "path", call = parent.frame()) {
   return(x)
 }
 # input validations
-validateField <- function(x, field, required, input, call = parent.frame()) {
+validateField <- function(x,
+                          field,
+                          required,
+                          input,
+                          call = parent.frame()) {
   if (!isTRUE(required) && (is.null(x) || (is.character(x) && length(x) == 1L && is.na(x)))) {
     return(NA_character_)
   }
 
   x <- switch(
     input$type,
-    character = .validateCharacter(x, input, required, field, call),
-    text = .validateText(x, required, field, call),
+    character = .validateCharacter(x, input, field, call),
+    text = .validateText(x, input, field, call),
     cli::cli_abort("Unknown input type {.val {input$type}} for {.arg {field}}.", call = call)
   )
   if (is.atomic(x)) {
@@ -484,23 +488,32 @@ validateField <- function(x, field, required, input, call = parent.frame()) {
   }
   return(x)
 }
-.validateCharacter <- function(x, input, required, nm, call) {
+.validateCharacter <- function(x, input, nm, call) {
   omopgenerics::assertCharacter(
     x = x,
     length = input$length,
-    minNumCharacter = ifelse(required, 1, 0),
+    minNumCharacter = input$min_character_count %||% 0,
     nm = nm,
     call = call
   )
+  if (!is.null(input$pattern) && any(!grepl(input$pattern, x))) {
+    message <- input$pattern_message %||% "does not match the required format"
+    cli::cli_abort("{.arg {nm}} {message}.", call = call)
+  }
+  return(x)
 }
-.validateText <- function(x, required, nm, call) {
+.validateText <- function(x, input, nm, call) {
   omopgenerics::assertCharacter(x = x, nm = nm, call = call)
   if (length(x) != 1L) {
     cli::cli_inform(c(i = "{.arg {nm}} can only be length 1, collapsed using `\\n`."))
     x <- paste0(x, collapse = "\n")
   }
-  if (required && !nzchar(x)) {
-    cli::cli_abort(c(x = "{.arg {nm}} can not be empty."), call = call)
-  }
+  omopgenerics::assertCharacter(
+    x = x,
+    length = 1,
+    minNumCharacter = input$min_character_count %||% 0,
+    nm = nm,
+    call = call
+  )
   return(x)
 }

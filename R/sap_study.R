@@ -14,16 +14,52 @@
 newSapStudy <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
   # input validation
   sapSchemaVersion <- validateSapSchemaVersion(sapSchemaVersion)
-  x <- validateInput(x, "omop_sap_study", version = sapSchemaVersion)
-  x <- x |>
-    purrr::imap(\(value, field) {
-      validateObject(value, "omop_sap_study", field, version = sapSchemaVersion)
-    })
+  fields <- studyDefinition$fields
+  fieldNames <- purrr::map_chr(fields, "json_argument")
+  omopgenerics::assertList(x, na = TRUE)
+  if (length(x) > 0 && (is.null(names(x)) || anyNA(names(x)) || any(!nzchar(names(x))))) {
+    cli::cli_abort("{.arg x} must be a named list with non-empty names.")
+  }
+  present <- names(x)
+  duplicates <- unique(present[duplicated(present)])
+  if (length(duplicates) > 0) {
+    cli::cli_abort("Duplicated fields in {.cls omop_sap_study}: {duplicates}.")
+  }
+  required <- purrr::map_lgl(fields, "required")
+  missing <- setdiff(fieldNames[required], present)
+  if (length(missing) > 0) {
+    cli::cli_abort("Missing compulsory fields in {.cls omop_sap_study}: {missing}.")
+  }
+  unexpected <- setdiff(present, fieldNames)
+  if (length(unexpected) > 0) {
+    cli::cli_inform(c("!" = "Extra fields ignored in {.cls omop_sap_study}: {unexpected}."))
+  }
+  x <- purrr::map(fields, \(field) {
+    validateStudyField(x[[field$json_argument]], field$json_argument)
+  }) |>
+    rlang::set_names(fieldNames)
 
   # add the class
   x <- structure(x, class = c("omop_sap_study", "list"))
 
   return(x)
+}
+
+validateStudyField <- function(x, field, call = parent.frame()) {
+  definition <- purrr::keep(studyDefinition$fields, \(candidate) {
+    identical(candidate$json_argument, field)
+  })
+  if (length(definition) != 1L) {
+    cli::cli_abort("Field {.arg {field}} does not exist in {.cls omop_sap_study}.", call = call)
+  }
+  definition <- definition[[1]]
+  validateField(
+    x = x,
+    field = field,
+    required = definition$required,
+    input = definition$input,
+    call = call
+  )
 }
 
 #' Create the study metadata component of a SAP
@@ -115,7 +151,7 @@ cli_title <- function(title) {
 #' @export
 `[[<-.omop_sap_study` <- function(x, i, value) {
   omopgenerics::assertCharacter(i, length = 1)
-  value <- validateObject(value, "omop_sap_study", i)
+  value <- validateStudyField(value, i)
   NextMethod()
 }
 
@@ -168,7 +204,7 @@ updateStudy <- function(sap, field, value, validation = "none") {
   study <- sap$study |>
     newSapStudy(sapSchemaVersion = version) |>
     unclass()
-  study[field] <- list(validateObject(value, "omop_sap_study", field, version = version))
+  study[field] <- list(validateStudyField(value, field))
   sap$study <- study
 
   sap <- validateSap(sap, validation = validation)

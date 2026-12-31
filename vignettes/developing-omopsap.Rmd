@@ -36,14 +36,15 @@ currentSapSchemaVersion()
 supportedSapSchemaVersions()
 ```
 
-For schema version `0.1.0`, the source files are in `data-raw/v0.1.0/`:
+The remaining CSV definitions for schema version `0.1.0` are in
+`data-raw/v0.1.0/`; component definitions migrated to YAML are in `inst/`:
 
 | File | Defines |
 | --- | --- |
 | `schema.csv` | Component names, their classes, and their CSV files. |
 | `types.csv` | Available cohort, inclusion, analysis, codelist, and modification types. |
 | `sap.csv` | The fields of the complete SAP. |
-| `study.csv` | Study metadata. |
+| `inst/study.yaml` | Study metadata fields, defaults, and validation rules. |
 | `inst/data_source.yaml` | Data source sections, fields, and their documentation. |
 | `codelist.csv` | The type and content fields of a prepared codelist. |
 | `cohort.csv` | The base cohort and ordered inclusion collection. |

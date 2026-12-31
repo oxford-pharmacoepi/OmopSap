@@ -1,6 +1,5 @@
 object,component,file
 sap,omop_sap,sap.csv
-study,omop_sap_study,study.csv
 data_source_modification,omop_sap_data_source_modification,data_source_modifications.csv
 codelist,omop_sap_codelist,codelist.csv
 cohort,omop_sap_cohort,cohort.csv

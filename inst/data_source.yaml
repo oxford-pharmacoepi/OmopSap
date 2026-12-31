@@ -11,26 +11,31 @@ sections:
     title: Administrative details
     description: Identifying and administrative information about the data source.
     fields:
-      - json_argument: data_source_name
+      - title: Data Source Name
+        json_argument: data_source_name
         function_argument: dataSourceName
         input:
           type: character
           length: 1
+          min_character_count: 1
         required: true
         description: Full name of the data source.
         example: Example Primary Care Database
-      - json_argument: data_source_acronym
+      - title: Data Source Acronym
+        json_argument: data_source_acronym
         function_argument: dataSourceAcronym
         input:
           type: character
           length: 1
+          min_character_count: 1
         required: true
         description: >-
           Short, unique identifier for this data source. It is used to refer to
           the source elsewhere in the SAP. There cannot be two data sources
           with the same identifier in the same SAP.
         example: EPD
-      - json_argument: data_source_website
+      - title: Website
+        json_argument: data_source_website
         function_argument: dataSourceWebsite
         input:
           type: character
@@ -38,7 +43,8 @@ sections:
         required: false
         description: Public website for the data source.
         example: https://example.org/data
-      - json_argument: hma_ema_catalogue
+      - title: HMA-EMA Catalogue URL
+        json_argument: hma_ema_catalogue
         function_argument: hmaEmaCatalogue
         input:
           type: character
@@ -48,7 +54,8 @@ sections:
           URL of the data source's entry in the HMA-EMA Catalogue of real-world
           data sources and studies.
         example: https://catalogues.ema.europa.eu/node/1026
-      - json_argument: main_references
+      - title: References (DOIs)
+        json_argument: main_references
         function_argument: mainReferences
         input:
           type: text
@@ -62,21 +69,24 @@ sections:
     title: Data collection
     description: Characteristics and limitations of the source data.
     fields:
-      - json_argument: geography
+      - title: Geography
+        json_argument: geography
         function_argument: geography
         input:
           type: text
         required: false
         description: Geographic area covered by the data source.
         example: England and Wales
-      - json_argument: population
+      - title: Population
+        json_argument: population
         function_argument: population
         input:
           type: text
         required: false
         description: Population represented or covered by the data source.
         example: Adults registered at participating primary care practices.
-      - json_argument: healthcare_setting_type_of_data
+      - title: Health Care Settings
+        json_argument: healthcare_setting_type_of_data
         function_argument: healthcareSettingTypeOfData
         input:
           type: text
@@ -85,14 +95,16 @@ sections:
           Healthcare settings represented and types of data recorded, such as
           primary care records, hospital records, or dispensing data.
         example: Primary care electronic health records.
-      - json_argument: data_collection_process
+      - title: Data Collection Process
+        json_argument: data_collection_process
         function_argument: dataCollectionProcess
         input:
           type: text
         required: false
         description: How source data are collected, processed, and made available.
         example: Data are recorded during routine consultations and extracted quarterly.
-      - json_argument: general_representativeness
+      - title: Representativeness
+        json_argument: general_representativeness
         function_argument: generalRepresentativeness
         input:
           type: text
@@ -101,14 +113,18 @@ sections:
           How well the source population represents the population relevant to
           the study, including known differences where useful.
         example: The source is representative of patients registered at participating practices.
-      - json_argument: data_source_coding
+      - title: Coding systems
+        json_argument: data_source_coding
         function_argument: dataSourceCoding
         input:
           type: text
         required: false
-        description: Coding systems used in the source data before OMOP mapping.
+        description: >-
+          Coding systems used in the source data before OMOP mapping, like
+          ICD-10 for conditions.
         example: Diagnoses use the source's clinical terminology; medicines use product codes.
-      - json_argument: source_quality_control
+      - title: Quality control
+        json_argument: source_quality_control
         function_argument: sourceQualityControl
         input:
           type: text
@@ -119,7 +135,8 @@ sections:
           cleaning has been done: e.g. individuals with no recorded sex or year
           of birth have been removed from the data source.
         example: Data completeness and date ranges are checked before each release.
-      - json_argument: linkage
+      - title: Linkage
+        json_argument: linkage
         function_argument: linkage
         input:
           type: text
@@ -128,14 +145,16 @@ sections:
           Linkage to other data sources, including the linked sources and any
           relevant access or coverage limitations.
         example: Linked hospital records are available for a subset of patients.
-      - json_argument: mortality
+      - title: Mortality
+        json_argument: mortality
         function_argument: mortality
         input:
           type: text
         required: false
         description: How deaths are recorded, sourced, or validated.
         example: Death information is obtained from linked national records.
-      - json_argument: source_limitations
+      - title: Limitations
+        json_argument: source_limitations
         function_argument: sourceLimitations
         input:
           type: text
@@ -146,7 +165,8 @@ sections:
     title: OMOP Standardisation
     description: Mapping and quality checks applied when preparing OMOP CDM data.
     fields:
-      - json_argument: omop_mapping
+      - title: OMOP Mapping Details
+        json_argument: omop_mapping
         function_argument: omopMapping
         input:
           type: text
@@ -156,7 +176,8 @@ sections:
           standard vocabularies, including relevant versions and mapping
           decisions.
         example: Mapped to OMOP CDM v5.4 using the vocabulary release from October 2024.
-      - json_argument: omop_quality_control
+      - title: OMOP Quality Control
+        json_argument: omop_quality_control
         function_argument: omopQualityControl
         input:
           type: text

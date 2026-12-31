@@ -34,12 +34,14 @@ sapTypes <- stats::setNames(purrr::map(schemaDirs, function(dir) {
 
 
 dataSourceDefinition <- yaml::read_yaml(file.path("inst", "data_source.yaml"))
+studyDefinition <- yaml::read_yaml(file.path("inst", "study.yaml"))
 
 usethis::use_data(
   sapSchema,
   sapTypes,
   sapComponentRegistry,
   dataSourceDefinition,
+  studyDefinition,
   internal = TRUE,
   overwrite = TRUE
 )

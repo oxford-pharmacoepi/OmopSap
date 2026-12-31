@@ -2,8 +2,8 @@ description: >-
   Reusable input kinds used by component YAML files. Component fields refer to
   these kinds and declare field-specific constraints beside the field.
 required_value_rule: >-
-  A required value must be supplied. A required character or text value must
-  also contain at least one character.
+  A required value must be supplied. Fields that also require non-empty
+  character or text values set min_character_count to the desired minimum.
 types:
   character:
     label: Character
@@ -44,6 +44,15 @@ constraints:
   length:
     description: The exact number of values accepted.
     example: 1
+  min_character_count:
+    description: Minimum number of characters required in a character or text value.
+    example: 1
+  pattern:
+    description: A regular expression that each character value must match.
+    example: "^[0-9.-]+$"
+  pattern_message:
+    description: User-facing validation message used when a pattern does not match.
+    example: can only contain numbers, periods, and hyphens
   accepted_values:
     description: The values accepted by a choice input.
     example: [Both, Male, Female]
