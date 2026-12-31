@@ -1,0 +1,197 @@
+component: data_source
+object: omop_sap_data_source
+title: Data source
+type_registry: input_types.yaml
+description: >-
+  Describes a data source included in a Statistical Analysis Plan, including
+  administrative details, source data characteristics, and OMOP
+  standardisation.
+sections:
+  administrative_details:
+    title: Administrative details
+    description: Identifying and administrative information about the data source.
+    fields:
+      - json_argument: data_source_name
+        function_argument: dataSourceName
+        input:
+          type: character
+          length: 1
+        required: true
+        description: Full name of the data source.
+        example: Example Primary Care Database
+      - json_argument: data_source_acronym
+        function_argument: dataSourceAcronym
+        input:
+          type: character
+          length: 1
+        required: true
+        description: >-
+          Short, unique identifier for this data source. It is used to refer to
+          the source elsewhere in the SAP. There cannot be two data sources
+          with the same identifier in the same SAP.
+        example: EPD
+      - json_argument: data_source_website
+        function_argument: dataSourceWebsite
+        input:
+          type: character
+          length: 1
+        required: false
+        description: Public website for the data source.
+        example: https://example.org/data
+      - json_argument: hma_ema_catalogue
+        function_argument: hmaEmaCatalogue
+        input:
+          type: character
+          length: 1
+        required: false
+        description: >-
+          URL of the data source's entry in the HMA-EMA Catalogue of real-world
+          data sources and studies.
+        example: https://catalogues.ema.europa.eu/node/1026
+      - json_argument: main_references
+        function_argument: mainReferences
+        input:
+          type: text
+        required: false
+        description: >-
+          Main publications or other references describing the data source.
+          Multiple character values are stored as newline-separated text.
+          Preferably provide just the doi link.
+        example: https://doi.org/10.1093/ije/dyaf077
+  data_collection:
+    title: Data collection
+    description: Characteristics and limitations of the source data.
+    fields:
+      - json_argument: geography
+        function_argument: geography
+        input:
+          type: text
+        required: false
+        description: Geographic area covered by the data source.
+        example: England and Wales
+      - json_argument: population
+        function_argument: population
+        input:
+          type: text
+        required: false
+        description: Population represented or covered by the data source.
+        example: Adults registered at participating primary care practices.
+      - json_argument: healthcare_setting_type_of_data
+        function_argument: healthcareSettingTypeOfData
+        input:
+          type: text
+        required: false
+        description: >-
+          Healthcare settings represented and types of data recorded, such as
+          primary care records, hospital records, or dispensing data.
+        example: Primary care electronic health records.
+      - json_argument: data_collection_process
+        function_argument: dataCollectionProcess
+        input:
+          type: text
+        required: false
+        description: How source data are collected, processed, and made available.
+        example: Data are recorded during routine consultations and extracted quarterly.
+      - json_argument: general_representativeness
+        function_argument: generalRepresentativeness
+        input:
+          type: text
+        required: false
+        description: >-
+          How well the source population represents the population relevant to
+          the study, including known differences where useful.
+        example: The source is representative of patients registered at participating practices.
+      - json_argument: data_source_coding
+        function_argument: dataSourceCoding
+        input:
+          type: text
+        required: false
+        description: Coding systems used in the source data before OMOP mapping.
+        example: Diagnoses use the source's clinical terminology; medicines use product codes.
+      - json_argument: source_quality_control
+        function_argument: sourceQualityControl
+        input:
+          type: text
+        required: false
+        description: >-
+          Quality checks applied to the source data before OMOP standardisation.
+          You can include for example a link to a DQD report or explain if some
+          cleaning has been done: e.g. individuals with no recorded sex or year
+          of birth have been removed from the data source.
+        example: Data completeness and date ranges are checked before each release.
+      - json_argument: linkage
+        function_argument: linkage
+        input:
+          type: text
+        required: false
+        description: >-
+          Linkage to other data sources, including the linked sources and any
+          relevant access or coverage limitations.
+        example: Linked hospital records are available for a subset of patients.
+      - json_argument: mortality
+        function_argument: mortality
+        input:
+          type: text
+        required: false
+        description: How deaths are recorded, sourced, or validated.
+        example: Death information is obtained from linked national records.
+      - json_argument: source_limitations
+        function_argument: sourceLimitations
+        input:
+          type: text
+        required: false
+        description: Known limitations in coverage, completeness, or interpretation of the source data.
+        example: Care received outside participating practices may not be captured.
+  omop_standardisation:
+    title: OMOP Standardisation
+    description: Mapping and quality checks applied when preparing OMOP CDM data.
+    fields:
+      - json_argument: omop_mapping
+        function_argument: omopMapping
+        input:
+          type: text
+        required: false
+        description: >-
+          How the source data are mapped to the OMOP Common Data Model and
+          standard vocabularies, including relevant versions and mapping
+          decisions.
+        example: Mapped to OMOP CDM v5.4 using the vocabulary release from October 2024.
+      - json_argument: omop_quality_control
+        function_argument: omopQualityControl
+        input:
+          type: text
+        required: false
+        description: Quality checks applied after mapping to the OMOP CDM.
+        example: OMOP data quality checks are run after each refresh.
+
+defaults:
+  optional_field_value: NA_character_
+  text_vector_separator: newline
+
+examples:
+  minimal:
+    administrative_details:
+      data_source_name: Example Primary Care Database
+      data_source_acronym: EPD
+  complete:
+    administrative_details:
+      data_source_name: Example Primary Care Database
+      data_source_acronym: EPD
+      data_source_website: https://example.org/data
+      hma_ema_catalogue: https://catalogues.ema.europa.eu/catalogue/data-source/example
+      main_references:
+        - Smith et al. (2024). Description of the example database.
+    data_collection:
+      geography: England and Wales
+      population: Adults registered at participating primary care practices.
+      healthcare_setting_type_of_data: Primary care electronic health records.
+      data_collection_process: Data are recorded during routine consultations and extracted quarterly.
+      general_representativeness: The source is representative of patients registered at participating practices.
+      data_source_coding: Diagnoses use the source's clinical terminology; medicines use product codes.
+      source_quality_control: Data completeness and date ranges are checked before each release.
+      linkage: Linked hospital records are available for a subset of patients.
+      mortality: Death information is obtained from linked national records.
+      source_limitations: Care received outside participating practices may not be captured.
+    omop_standardisation:
+      omop_mapping: Mapped to OMOP CDM v5.4 using the vocabulary release from October 2024.
+      omop_quality_control: OMOP data quality checks are run after each refresh.

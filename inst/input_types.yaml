@@ -1,0 +1,64 @@
+description: >-
+  Reusable input kinds used by component YAML files. Component fields refer to
+  these kinds and declare field-specific constraints beside the field.
+required_value_rule: >-
+  A required value must be supplied. A required character or text value must
+  also contain at least one character.
+types:
+  character:
+    label: Character
+    description: >-
+      One or more character strings, stored as a character vector unless a
+      field specifies another transformation.
+  text:
+    label: Text
+    description: >-
+      One or more character strings. Multiple values are joined with newline
+      characters and stored as one string.
+  numeric:
+    label: Numeric value
+    description: >-
+      One or more numeric values. Fields can constrain length, whole-number
+      status, and numeric bounds.
+  logical:
+    label: Yes or no
+    description: One or more logical values, TRUE or FALSE. Fields can constrain length.
+  date:
+    label: Date
+    description: >-
+      One or more valid dates. Character input uses YYYY-MM-DD format; values
+      are stored as R Dates.
+  choice:
+    label: Choice
+    description: >-
+      One or more values selected from the field's accepted_values. Fields can
+      constrain length and uniqueness.
+  list:
+    label: List
+    description: An R list. Fields can describe the expected item type and structure.
+  object:
+    label: Structured object
+    description: A named list with fields defined by the component schema.
+
+constraints:
+  length:
+    description: The exact number of values accepted.
+    example: 1
+  accepted_values:
+    description: The values accepted by a choice input.
+    example: [Both, Male, Female]
+  unique:
+    description: Whether repeated values are rejected.
+    example: true
+  whole_number:
+    description: Whether numeric values must be integers.
+    example: true
+  minimum:
+    description: Inclusive lower bound for numeric values.
+    example: 0
+  maximum:
+    description: Inclusive upper bound for numeric values.
+    example: 100
+  allow_missing_bound:
+    description: Whether an NA value can represent an open bound in a range.
+    example: true
