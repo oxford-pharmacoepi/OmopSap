@@ -103,17 +103,6 @@ componentValidationSchema <- function(component,
     cli::cli_abort("Unknown SAP component {.val {component}}.", call = call)
   }
   fields <- dplyr::as_tibble(fields)
-  # Modification CSVs declare type-specific parameters. Expose ordinary fields
-  # when a type is selected, retaining the raw table for type discovery.
-  if (identical(component, "omop_sap_data_source_modification") && !is.null(typeId)) {
-    omopgenerics::assertChoice(typeId, unique(fields$type), length = 1, nm = "modificationType", call = call)
-    selected <- fields |>
-      dplyr::filter(.data$type == .env$typeId)
-    fields <- dplyr::tibble(
-      argument = c("data_source_modification_type", "data_source_name", modificationArgumentNames(selected$parameter)),
-      type = c("modification_type", "source_names", selected$value), required = TRUE
-    )
-  }
   if (!"argument" %in% names(fields)) {
     return(fields)
   }
@@ -320,8 +309,13 @@ validateDataFrame <- function(x, nm, call) {
   return(x)
 }
 validateModificationType <- function(x, nm, call) {
-  choices <- unique(componentValidationSchema("omop_sap_data_source_modification")$type)
-  omopgenerics::assertChoice(x, choices, length = 1, nm = nm, call = call)
+  omopgenerics::assertChoice(
+    x,
+    choices = names(dataSourceModificationDefinitions),
+    length = 1,
+    nm = nm,
+    call = call
+  )
 }
 validateSourceNames <- function(x, nm, call) {
   omopgenerics::assertCharacter(x, unique = TRUE, minNumCharacter = 1, nm = nm, call = call)
@@ -481,6 +475,11 @@ validateField <- function(x,
     input$type,
     character = .validateCharacter(x, input, field, call),
     text = .validateText(x, input, field, call),
+    numeric = .validateNumeric(x, input, field, call),
+    date = .validateDate(x, input, field, call),
+    choice = .validateChoice(x, input, field, call),
+    concept_id = validateOmopTypeConceptIds(x, nm = field, call = call),
+    source_name = validateSourceNames(x, nm = field, call = call),
     cli::cli_abort("Unknown input type {.val {input$type}} for {.arg {field}}.", call = call)
   )
   if (is.atomic(x)) {
@@ -493,12 +492,16 @@ validateField <- function(x,
     x = x,
     length = input$length,
     minNumCharacter = input$min_character_count %||% 0,
+    unique = input$unique %||% FALSE,
     nm = nm,
     call = call
   )
   if (!is.null(input$pattern) && any(!grepl(input$pattern, x))) {
     message <- input$pattern_message %||% "does not match the required format"
     cli::cli_abort("{.arg {nm}} {message}.", call = call)
+  }
+  if (isTRUE(input$sort)) {
+    x <- sort(x)
   }
   return(x)
 }
@@ -515,5 +518,56 @@ validateField <- function(x,
     nm = nm,
     call = call
   )
+  return(x)
+}
+.validateNumeric <- function(x, input, nm, call) {
+  omopgenerics::assertNumeric(
+    x = x,
+    length = input$length,
+    min = input$minimum %||% -Inf,
+    max = input$maximum %||% Inf,
+    integerish = input$whole_number %||% FALSE,
+    nm = nm,
+    call = call
+  )
+  if (isTRUE(input$unique) && anyDuplicated(x)) {
+    cli::cli_abort("{.arg {nm}} must contain unique values.", call = call)
+  }
+  if (isTRUE(input$sort)) {
+    x <- sort(x)
+  }
+  return(x)
+}
+.validateDate <- function(x, input, nm, call) {
+  if (identical(input$length, 2L) && isTRUE(input$allow_missing_bound)) {
+    x <- validateDateRange(x, nm = nm, call = call)
+  } else {
+    if (!inherits(x, "Date")) {
+      omopgenerics::assertCharacter(x, length = input$length, nm = nm, call = call)
+    } else if (length(x) != input$length) {
+      cli::cli_abort("{.arg {nm}} must have length {input$length}.", call = call)
+    }
+    x <- purrr::map(x, validateDate, nm = nm, call = call)
+    x <- as.Date(purrr::map_dbl(x, as.numeric), origin = "1970-01-01")
+  }
+  return(x)
+}
+.validateChoice <- function(x, input, nm, call) {
+  acceptedValues <- input$accepted_values
+  if (is.null(acceptedValues) && identical(input$accepted_values_from, "data_source_modifications")) {
+    acceptedValues <- names(dataSourceModificationDefinitions)
+  }
+  omopgenerics::assertChoice(
+    x = x,
+    choices = unlist(acceptedValues, use.names = FALSE),
+    length = input$length,
+    empty = input$empty %||% TRUE,
+    unique = input$unique %||% FALSE,
+    nm = nm,
+    call = call
+  )
+  if (isTRUE(input$sort)) {
+    x <- sort(x)
+  }
   return(x)
 }

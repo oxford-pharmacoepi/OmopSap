@@ -13,8 +13,10 @@ updateDataSourceModification(sap, modificationId, ..., validation = "none")
 modification by its position in \code{sap$data_source_modifications}.}
 
 \item{...}{Named fields to change: \code{modificationType}, \code{dataSourceName}, or
-type-specific parameters accepted by \code{\link[=createSapDataSourceModification]{createSapDataSourceModification()}}.
-Snake case field names are also accepted. Unspecified fields are retained.
+parameters for the current or replacement modification type, as accepted
+by \code{\link[=createSapDataSourceModification]{createSapDataSourceModification()}}. The accepted parameter names depend
+on \code{modificationType}. Snake case field names are also accepted.
+Unspecified fields are retained.
 When changing type, old type-specific parameters are discarded and all
 parameters required by the new type must be supplied.}
 

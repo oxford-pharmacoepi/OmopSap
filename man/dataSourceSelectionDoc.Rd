@@ -5,7 +5,7 @@
 \title{Shared data source selection argument}
 \arguments{
 \item{dataSourceName}{A character vector of unique, non-empty data source
-acronyms. Use \code{character()} to select all data sources.}
+acronyms. Defaults to \code{character()}, which selects all data sources.}
 }
 \description{
 Shared data source selection argument

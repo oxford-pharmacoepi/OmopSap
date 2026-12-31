@@ -9,10 +9,10 @@ newSapDataSourceModification(x)
 \arguments{
 \item{x}{A named modification list, a list of modification lists, or an
 \code{omop_sap_data_source_modification} collection. Each modification contains
-\code{data_source_modification_type}, \code{data_source_name}, and the parameters
-declared for its type in the versioned CSV definition. Camel case parameter
-names are accepted and stored in snake case. Missing \code{data_source_name}
-defaults to \code{character()}, meaning all data sources.}
+a required \code{data_source_modification_type}, an optional \code{data_source_name},
+and the parameters declared for that type in the installed YAML definition.
+Camel case parameter names are accepted and stored in snake case. Missing
+\code{data_source_name} defaults to \code{character()}, meaning all data sources.}
 }
 \value{
 An object of class \code{omop_sap_data_source_modification}.

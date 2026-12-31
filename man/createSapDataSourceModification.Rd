@@ -12,14 +12,17 @@ createSapDataSourceModification(
 }
 \arguments{
 \item{modificationType}{Modification type, one of:
-"trim_observation_period", "filter_type".
-Parameters are defined in \code{data_source_modifications.csv}.}
+"filter_type", "trim_observation_period".
+Each type selects its own set of parameters, defined in a YAML file under
+\verb{inst/data_source_modifications/}.}
 
 \item{dataSourceName}{A character vector of unique, non-empty data source
-acronyms. Use \code{character()} to select all data sources.}
+acronyms. Defaults to \code{character()}, which selects all data sources.}
 
-\item{...}{Named type-specific parameters, in camel case or snake case.
-See the required parameters for each type below.}
+\item{...}{Named parameters for the selected \code{modificationType}, in camel
+case or snake case. The accepted names, input rules, and required
+parameters depend on \code{modificationType}; see the tables below or call
+\code{sapTypeInfo("data_source_modification", modificationType)}.}
 }
 \value{
 An \code{omop_sap_data_source_modification} collection containing one step.
@@ -35,17 +38,17 @@ below. Arguments without a default are required.
 Parameters are stored as fields of the modification, using snake case.
 Source acronyms, tables, and concept IDs are sorted for consistent storage;
 the order of modifications in a collection is preserved.
-\subsection{\code{trim_observation_period}}{\tabular{llll}{
-   Parameter \tab Type \tab Default \tab Description \cr
-   \code{dateRange} \tab \code{date_range} \tab Required \tab Observation dates; \code{NA} leaves a bound open. \cr
-}
-
-}
-
 \subsection{\code{filter_type}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{table} \tab \code{omop_tables} \tab Required \tab OMOP clinical tables to filter. \cr
-   \code{typeConceptId} \tab \code{omop_type_concept_ids} \tab Required \tab Type concept IDs to retain. \cr
+   \code{table} \tab \code{choice} \tab Required \tab One or more OMOP clinical tables to filter. Table names must be unique. \cr
+   \code{typeConceptId} \tab \code{concept_id} \tab Required \tab One or more positive integer type concept IDs to retain. IDs must be unique. See available values in https://athena.ohdsi.org/search-terms/terms?conceptClass=Type+Concept&standardConcept=Standard \cr
+}
+
+}
+
+\subsection{\code{trim_observation_period}}{\tabular{llll}{
+   Parameter \tab Type \tab Default \tab Description \cr
+   \code{dateRange} \tab \code{date} \tab Required \tab Start and end dates for the observation period, in YYYY-MM-DD format. Use NA for an open start or end bound. The start date must not be after the end date. \cr
 }
 
 }

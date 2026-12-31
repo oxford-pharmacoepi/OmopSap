@@ -1,0 +1,28 @@
+type: trim_observation_period
+title: Trim observation period
+description: >-
+  Restricts the observation period dates for the selected data sources to the
+  supplied range. A missing start or end date leaves that bound open.
+fields:
+  - title: Date range
+    json_argument: date_range
+    function_argument: dateRange
+    input:
+      type: date
+      length: 2
+      allow_missing_bound: true
+    required: true
+    description: >-
+      Start and end dates for the observation period, in YYYY-MM-DD format.
+      Use NA for an open start or end bound. The start date must not be after
+      the end date.
+    example: ["2010-01-01", "2020-12-31"]
+code:
+  package: OmopModifications
+  function: trimObservationPeriod
+  arguments:
+    - argument_name: cdm
+      populated: cdm
+    - argument_name: dateRange
+      populated: dateRange
+  output: cdm

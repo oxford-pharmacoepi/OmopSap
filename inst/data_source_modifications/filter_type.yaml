@@ -1,0 +1,53 @@
+type: filter_type
+title: Filter by type concept ID
+description: >-
+  Keeps records from the selected OMOP tables whose type concept ID is among
+  the supplied values.
+fields:
+  - title: OMOP tables
+    json_argument: table
+    function_argument: table
+    input:
+      type: choice
+      accepted_values:
+        - observation_period
+        - visit_occurrence
+        - visit_detail
+        - specimen
+        - note
+        - condition_occurrence
+        - drug_exposure
+        - procedure_occurrence
+        - device_exposure
+        - measurement
+        - observation
+        - death
+      empty: false
+      unique: true
+      sort: true
+    required: true
+    description: >-
+      One or more OMOP clinical tables to filter. Table names must be unique.
+    example: [drug_exposure, procedure_occurrence]
+  - title: Type concept IDs
+    json_argument: type_concept_id
+    function_argument: typeConceptId
+    input:
+      type: concept_id
+    required: true
+    description: >-
+      One or more positive integer type concept IDs to retain. IDs must
+      be unique. See available values in
+      https://athena.ohdsi.org/search-terms/terms?conceptClass=Type+Concept&standardConcept=Standard
+    example: [32817, 32818]
+code:
+  package: OmopModifications
+  function: trimObservationPeriod
+  arguments:
+    - argument_name: cdm
+      populated: cdm
+    - argument_name: table
+      populated: table
+    - argument_name: typeConceptId
+      populated: typeConceptId
+  output: cdm

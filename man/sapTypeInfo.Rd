@@ -26,8 +26,8 @@ In the returned argument table, \code{NA} in \code{default} means required.
 }
 \description{
 List the available types for a component, or inspect the arguments, defaults,
-and input descriptions for one type. This uses the same CSV definitions as
-the component help pages.
+and input descriptions for one type. This uses the same component definitions
+as the component help pages.
 }
 \details{
 The argument information describes type-specific parameters supplied through \code{...}.
@@ -39,11 +39,18 @@ those values when the component is constructed.
 \section{Input types}{
 
 \itemize{
+\item \code{character}: one or more character strings; \code{text} joins multiple strings
+with newline characters.
+\item \code{numeric}: one or more numeric values, with field-specific constraints.
+\item \code{date}: one or more dates; field constraints can define a date range.
+\item \code{choice}: one or more values selected from the field's listed choices.
+\item \code{concept_id}: positive whole-number concept identifiers.
 \item \code{character1}: one character string.
 \item \code{codelist_name}: one codelist name in the SAP.
 \item \code{cohort_name}: one cohort name; \code{cohort_names}: one or more unique cohort
 names in the SAP.
-\item \code{source_names}: data source acronyms; \code{character()} means all data sources.
+\item \code{source_name}: one or more data source acronyms; \code{character()} means all
+data sources.
 \item \code{logical1}: \code{TRUE} or \code{FALSE}.
 \item \code{interval}: two ordered numbers; infinite bounds are allowed.
 \item \code{intervals}: a list of intervals.

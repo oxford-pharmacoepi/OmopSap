@@ -125,9 +125,13 @@ sapReferenceProblems <- function(x, component, typeId, sap, path, context) {
     cohort_names = "cohorts",
     codelist_name = "codelists"
   )
-  fields <- componentValidationSchema(component, version = sap$sap_schema_version, typeId = typeId) |>
-    dplyr::as_tibble() |>
-    dplyr::filter(.data$type %in% names(.env$targets))
+  if (identical(component, "data_source_modification")) {
+    fields <- dplyr::tibble(argument = "data_source_name", type = "source_names")
+  } else {
+    fields <- componentValidationSchema(component, version = sap$sap_schema_version, typeId = typeId) |>
+      dplyr::as_tibble() |>
+      dplyr::filter(.data$type %in% names(.env$targets))
+  }
 
   problems <- purrr::map2(fields$argument, fields$type, \(argument, type) {
     target <- targets[[type]]

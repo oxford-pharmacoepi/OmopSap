@@ -74,6 +74,9 @@ sapSchemaVersion <- function(sap) {
 schemaTypes <- function(object, version = currentSapSchemaVersion()) {
   version <- validateSapSchemaVersion(version)
   omopgenerics::assertCharacter(object, length = 1)
+  if (identical(object, "data_source_modification")) {
+    return(names(dataSourceModificationDefinitions))
+  }
   if (is.null(sapTypes[[version]])) {
     cli::cli_abort("No type definitions for SAP schema version {.val {version}}.")
   }

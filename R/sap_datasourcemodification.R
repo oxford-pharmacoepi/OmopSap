@@ -8,10 +8,10 @@
 #'
 #' @param x A named modification list, a list of modification lists, or an
 #'   `omop_sap_data_source_modification` collection. Each modification contains
-#'   `data_source_modification_type`, `data_source_name`, and the parameters
-#'   declared for its type in the versioned CSV definition. Camel case parameter
-#'   names are accepted and stored in snake case. Missing `data_source_name`
-#'   defaults to `character()`, meaning all data sources.
+#'   a required `data_source_modification_type`, an optional `data_source_name`,
+#'   and the parameters declared for that type in the installed YAML definition.
+#'   Camel case parameter names are accepted and stored in snake case. Missing
+#'   `data_source_name` defaults to `character()`, meaning all data sources.
 #'
 #' @details
 #' The result is an unnamed, ordered collection. A modification's identifier is
@@ -65,10 +65,13 @@ newSapDataSourceModification <- function(x) {
 #'
 #' @param modificationType Modification type, one of:
 #' `r paste0("\"", schemaTypes("data_source_modification"), "\"", collapse = ", ")`.
-#'   Parameters are defined in `data_source_modifications.csv`.
+#'   Each type selects its own set of parameters, defined in a YAML file under
+#'   `inst/data_source_modifications/`.
 #' @inheritParams dataSourceSelectionDoc
-#' @param ... Named type-specific parameters, in camel case or snake case.
-#'   See the required parameters for each type below.
+#' @param ... Named parameters for the selected `modificationType`, in camel
+#'   case or snake case. The accepted names, input rules, and required
+#'   parameters depend on `modificationType`; see the tables below or call
+#'   `sapTypeInfo("data_source_modification", modificationType)`.
 #'
 #' @details
 #' Parameters are stored as fields of the modification, using snake case.
@@ -122,8 +125,10 @@ createSapDataSourceModification <- function(modificationType,
 #' @param modificationId A single positive whole number identifying an existing
 #'   modification by its position in `sap$data_source_modifications`.
 #' @param ... Named fields to change: `modificationType`, `dataSourceName`, or
-#'   type-specific parameters accepted by [createSapDataSourceModification()].
-#'   Snake case field names are also accepted. Unspecified fields are retained.
+#'   parameters for the current or replacement modification type, as accepted
+#'   by [createSapDataSourceModification()]. The accepted parameter names depend
+#'   on `modificationType`. Snake case field names are also accepted.
+#'   Unspecified fields are retained.
 #'   When changing type, old type-specific parameters are discarded and all
 #'   parameters required by the new type must be supplied.
 #' @inheritParams sapDoc
@@ -298,21 +303,44 @@ modificationArguments <- function(x, call = parent.frame()) {
 
 validateDataSourceModification <- function(x, call = parent.frame()) {
   x <- modificationArguments(x, call = call)
-  if (!"data_source_modification_type" %in% names(x)) {
-    cli::cli_abort("{.arg data_source_modification_type} is a compulsory field.", call = call)
+  commonFields <- dataSourceModificationDefinition$common_fields
+  typeFields <- commonFields |>
+    purrr::keep(\(field) identical(field$function_argument, "modificationType"))
+  if (length(typeFields) != 1L) {
+    cli::cli_abort("The shared modification definition must define one {.arg modificationType} field.", call = call)
   }
-  fields <- componentValidationSchema("omop_sap_data_source_modification", call = call)
-  type <- x$data_source_modification_type
-  omopgenerics::assertChoice(type, unique(fields$type), length = 1, nm = "modificationType", call = call)
-  x$data_source_modification_type <- unname(type)
-  fields <- fields |>
-    dplyr::filter(.data$type == .env$type)
-  parameterNames <- modificationArgumentNames(fields$parameter)
-  expected <- c("data_source_modification_type", "data_source_name", parameterNames)
-  missing <- setdiff(parameterNames, names(x))
+  typeField <- typeFields[[1]]
+  if (!typeField$json_argument %in% names(x) && isTRUE(typeField$required)) {
+    cli::cli_abort("{.arg {typeField$function_argument}} is a compulsory field.", call = call)
+  }
+  x[[typeField$json_argument]] <- validateField(
+    x = x[[typeField$json_argument]],
+    field = typeField$function_argument,
+    required = typeField$required,
+    input = typeField$input,
+    call = call
+  )
+  type <- x[[typeField$json_argument]]
+  commonFields <- commonFields |>
+    purrr::discard(\(field) identical(field$json_argument, typeField$json_argument))
+  commonNames <- purrr::map_chr(commonFields, "json_argument")
+  for (field in commonFields) {
+    if (!(field$json_argument %in% names(x)) && "default" %in% names(field)) {
+      x[[field$json_argument]] <- as.character(unlist(field$default, use.names = FALSE))
+    }
+  }
+  fields <- dataSourceModificationDefinitions[[type]]$fields
+  parameterNames <- purrr::map_chr(fields, "json_argument")
+  allFields <- c(typeField, commonFields, fields)
+  allNames <- c(typeField$json_argument, commonNames, parameterNames)
+  expected <- allNames
+  requiredNames <- allNames[purrr::map_lgl(allFields, "required")]
+  missing <- setdiff(requiredNames, names(x))
   extra <- setdiff(names(x), expected)
   if (length(missing) > 0) {
-    missing <- gsub("_([a-z])", "\\U\\1", missing, perl = TRUE)
+    missing <- allFields |>
+      purrr::keep(\(field) isTRUE(field$required) && field$json_argument %in% missing) |>
+      purrr::map_chr("function_argument")
     hint <- paste0('sapTypeInfo("data_source_modification", "', type, '")')
     cli::cli_abort(c(
       x = "Missing arguments for {.val {type}}: {.arg {missing}}.",
@@ -322,15 +350,23 @@ validateDataSourceModification <- function(x, call = parent.frame()) {
   if (length(extra) > 0) {
     cli::cli_abort("Unexpected fields for {.val {type}}: {extra}.", call = call)
   }
-  if (!"data_source_name" %in% names(x)) {
-    x$data_source_name <- character()
-  }
-  omopgenerics::assertCharacter(
-    x$data_source_name, unique = TRUE, minNumCharacter = 1, nm = "dataSourceName", call = call
-  )
-  x$data_source_name <- sort(unname(x$data_source_name))
-  x[parameterNames] <- purrr::map2(parameterNames, fields$value, \(parameter, type) {
-    validateArgument(x[[parameter]], nm = parameter, type = type, call = call)
+  x[commonNames] <- purrr::map(commonFields, \(field) {
+    validateField(
+      x = x[[field$json_argument]],
+      field = field$json_argument,
+      required = field$required,
+      input = field$input,
+      call = call
+    )
+  })
+  x[parameterNames] <- purrr::map(fields, \(field) {
+    validateField(
+      x = x[[field$json_argument]],
+      field = field$json_argument,
+      required = field$required,
+      input = field$input,
+      call = call
+    )
   })
 
   return(x[expected])

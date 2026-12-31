@@ -42,7 +42,7 @@ entries in \code{sap$analyses} and must be unique within a SAP.}
 "incidence", "point_prevalence", "period_prevalence", "single_event_survival", "competing_risk_survival".}
 
 \item{dataSourceName}{A character vector of unique, non-empty data source
-acronyms. Use \code{character()} to select all data sources.}
+acronyms. Defaults to \code{character()}, which selects all data sources.}
 
 \item{...}{Named analysis parameters in camel case or snake case. Omitted
 parameters use the defaults shown below. Updates retain unspecified

@@ -1,0 +1,30 @@
+component: data_source_modification
+object: omop_sap_data_source_modification
+title: Data source modification
+description: >-
+  A modification applied to selected data sources before cohort instantiation
+  and analyses run. It changes the in-memory CDM for this SAP but does not
+  permanently alter the source data.
+common_fields:
+  - title: Modification type
+    json_argument: data_source_modification_type
+    function_argument: modificationType
+    input:
+      type: choice
+      accepted_values_from: data_source_modifications
+    required: true
+    description: >-
+      Selects which modification is applied. Available values are the
+      modification types defined in the type-specific YAML files.
+    example: trim_observation_period
+  - title: Data sources
+    json_argument: data_source_name
+    function_argument: dataSourceName
+    input:
+      type: source_name
+    required: false
+    default: []
+    description: >-
+      Unique data source acronyms that this modification applies to. An empty
+      character vector means that it applies to all data sources.
+    example: [EDS, CPRD]

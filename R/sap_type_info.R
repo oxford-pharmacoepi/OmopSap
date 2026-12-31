@@ -1,8 +1,8 @@
 #' Discover SAP types and their arguments
 #'
 #' List the available types for a component, or inspect the arguments, defaults,
-#' and input descriptions for one type. This uses the same CSV definitions as
-#' the component help pages.
+#' and input descriptions for one type. This uses the same component definitions
+#' as the component help pages.
 #'
 #' @param component One of `"cohort"`, `"cohort_inclusion"`,
 #'   `"data_source_modification"`, or `"analysis"`.
@@ -17,11 +17,18 @@
 #' those values when the component is constructed.
 #'
 #' @section Input types:
+#' * `character`: one or more character strings; `text` joins multiple strings
+#'   with newline characters.
+#' * `numeric`: one or more numeric values, with field-specific constraints.
+#' * `date`: one or more dates; field constraints can define a date range.
+#' * `choice`: one or more values selected from the field's listed choices.
+#' * `concept_id`: positive whole-number concept identifiers.
 #' * `character1`: one character string.
 #' * `codelist_name`: one codelist name in the SAP.
 #' * `cohort_name`: one cohort name; `cohort_names`: one or more unique cohort
 #'   names in the SAP.
-#' * `source_names`: data source acronyms; `character()` means all data sources.
+#' * `source_name`: one or more data source acronyms; `character()` means all
+#'   data sources.
 #' * `logical1`: `TRUE` or `FALSE`.
 #' * `interval`: two ordered numbers; infinite bounds are allowed.
 #' * `intervals`: a list of intervals.
@@ -69,10 +76,16 @@ sapTypeInfo <- function(component,
     analysis = "Analysis Types"
   )
   omopgenerics::assertChoice(component, names(titles), length = 1)
-  types <- sapTypes[[version]] |>
-    dplyr::as_tibble() |>
-    dplyr::filter(.data$object == .env$component) |>
-    dplyr::select(type = "type_id", "label")
+  if (identical(component, "data_source_modification")) {
+    types <- purrr::imap_dfr(dataSourceModificationDefinitions, \(definition, typeId) {
+      dplyr::tibble(type = typeId, label = definition$title)
+    })
+  } else {
+    types <- sapTypes[[version]] |>
+      dplyr::as_tibble() |>
+      dplyr::filter(.data$object == .env$component) |>
+      dplyr::select(type = "type_id", "label")
+  }
   omopgenerics::assertChoice(type, types$type, length = 1, null = TRUE)
 
   # display title
@@ -146,15 +159,23 @@ cli_tit2 <- function(title, type, version) {
 }
 
 typeParameterInfo <- function(component, version) {
+  if (identical(component, "data_source_modification")) {
+    return(purrr::imap_dfr(dataSourceModificationDefinitions, \(definition, typeId) {
+      purrr::map_dfr(definition$fields, \(field) {
+        dplyr::tibble(
+          type_id = typeId,
+          argument = field$function_argument,
+          type = field$input$type,
+          default = NA_character_,
+          description = field$description
+        )
+      })
+    }))
+  }
   schemaComponent <- if (component == "cohort") "base_cohort" else component
   fields <- sapSchema[[version]][[paste0("omop_sap_", schemaComponent)]] |>
     dplyr::as_tibble()
 
-  # Modifications use their existing parameter CSV layout.
-  if (component == "data_source_modification") {
-    fields <- fields |>
-      dplyr::select(type_id = "type", argument = "parameter", type = "value", "description")
-  }
   if (!"default" %in% names(fields)) {
     fields <- fields |>
       dplyr::mutate(default = NA_character_)

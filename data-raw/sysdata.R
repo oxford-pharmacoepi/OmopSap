@@ -35,6 +35,18 @@ sapTypes <- stats::setNames(purrr::map(schemaDirs, function(dir) {
 
 dataSourceDefinition <- yaml::read_yaml(file.path("inst", "data_source.yaml"))
 studyDefinition <- yaml::read_yaml(file.path("inst", "study.yaml"))
+dataSourceModificationDefinition <- yaml::read_yaml(
+  file.path("inst", "data_source_modification.yaml")
+)
+dataSourceModificationFiles <- list.files(
+  file.path("inst", "data_source_modifications"),
+  pattern = "\\.yaml$",
+  full.names = TRUE
+)
+dataSourceModificationDefinitions <- purrr::map(dataSourceModificationFiles, yaml::read_yaml)
+names(dataSourceModificationDefinitions) <- purrr::map_chr(
+  dataSourceModificationDefinitions, "type"
+)
 
 usethis::use_data(
   sapSchema,
@@ -42,6 +54,8 @@ usethis::use_data(
   sapComponentRegistry,
   dataSourceDefinition,
   studyDefinition,
+  dataSourceModificationDefinition,
+  dataSourceModificationDefinitions,
   internal = TRUE,
   overwrite = TRUE
 )

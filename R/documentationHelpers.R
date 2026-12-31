@@ -58,7 +58,7 @@ NULL
 #' Shared data source selection argument
 #'
 #' @param dataSourceName A character vector of unique, non-empty data source
-#'   acronyms. Use `character()` to select all data sources.
+#'   acronyms. Defaults to `character()`, which selects all data sources.
 #'
 #' @name dataSourceSelectionDoc
 #' @keywords internal

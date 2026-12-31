@@ -27,12 +27,24 @@ types:
     label: Date
     description: >-
       One or more valid dates. Character input uses YYYY-MM-DD format; values
-      are stored as R Dates.
+      are stored as R Dates. A field can require a fixed number of dates and
+      allow a missing bound for an open-ended range.
   choice:
     label: Choice
     description: >-
-      One or more values selected from the field's accepted_values. Fields can
-      constrain length and uniqueness.
+      One or more values selected from the field's accepted_values or derived
+      from its accepted_values_from source. Fields can constrain length and
+      uniqueness.
+  concept_id:
+    label: Concept ID
+    description: >-
+      One or more positive whole-number concept identifiers. Values are stored
+      as integers, sorted, and required to be unique.
+  source_name:
+    label: Data source acronyms
+    description: >-
+      One or more unique data source acronyms. Values are sorted before storage;
+      an empty character vector selects all data sources.
   list:
     label: List
     description: An R list. Fields can describe the expected item type and structure.
@@ -56,9 +68,15 @@ constraints:
   accepted_values:
     description: The values accepted by a choice input.
     example: [Both, Male, Female]
+  accepted_values_from:
+    description: Definition source from which a choice input's values are derived.
+    example: data_source_modifications
   unique:
     description: Whether repeated values are rejected.
     example: true
+  empty:
+    description: Whether an empty vector is accepted.
+    example: false
   whole_number:
     description: Whether numeric values must be integers.
     example: true
@@ -68,6 +86,9 @@ constraints:
   maximum:
     description: Inclusive upper bound for numeric values.
     example: 100
+  sort:
+    description: Whether validated values are sorted before storage.
+    example: true
   allow_missing_bound:
     description: Whether an NA value can represent an open bound in a range.
     example: true

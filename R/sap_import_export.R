@@ -192,6 +192,20 @@ exportAnalyses <- function(analyses, version) {
 }
 exportSapParameters <- function(x, component, typeId, version) {
   x <- unclass(x)
+  if (identical(component, "data_source_modification")) {
+    fields <- dataSourceModificationDefinitions[[typeId]]$fields
+    x[purrr::map_chr(fields, "json_argument")] <- purrr::map(fields, \(field) {
+      value <- x[[field$json_argument]]
+      if (is.null(value)) {
+        return(NULL)
+      }
+      if (identical(field$input$type, "date")) {
+        return(I(format(value, "%Y-%m-%d")))
+      }
+      return(I(value))
+    })
+    return(x)
+  }
   fields <- componentValidationSchema(component, typeId = typeId, version = version) |>
     dplyr::filter(.data$argument %in% names(.env$x))
   parameters <- purrr::map2(fields$argument, fields$type, \(name, type) {
@@ -285,6 +299,21 @@ importAnalyses <- function(analyses, version) {
   })
 }
 importSapParameters <- function(x, component, typeId, version) {
+  if (identical(component, "data_source_modification")) {
+    fields <- dataSourceModificationDefinitions[[typeId]]$fields
+    parameterNames <- purrr::map_chr(fields, "json_argument")
+    x[parameterNames] <- purrr::map(fields, \(field) {
+      value <- x[[field$json_argument]]
+      if (is.null(value)) {
+        return(NULL)
+      }
+      if (identical(field$input$type, "date")) {
+        return(as.character(importVector(value)))
+      }
+      return(importVector(value))
+    })
+    return(x)
+  }
   fields <- componentValidationSchema(component, typeId = typeId, version = version) |>
     dplyr::filter(.data$argument %in% names(.env$x))
   parameters <- purrr::map2(fields$argument, fields$type, \(name, type) {
