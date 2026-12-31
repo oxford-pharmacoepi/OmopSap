@@ -46,13 +46,7 @@ newSapStudy <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
 }
 
 validateStudyField <- function(x, field, call = parent.frame()) {
-  definition <- purrr::keep(studyDefinition$fields, \(candidate) {
-    identical(candidate$json_argument, field)
-  })
-  if (length(definition) != 1L) {
-    cli::cli_abort("Field {.arg {field}} does not exist in {.cls omop_sap_study}.", call = call)
-  }
-  definition <- definition[[1]]
+  definition <- componentDefinition(studyDefinition, field, call = call)
   validateField(
     x = x,
     field = field,

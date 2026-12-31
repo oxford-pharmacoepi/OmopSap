@@ -256,29 +256,31 @@ updateDataSource <- function(sap,
   # input validation
   sap <- validateSapArgument(sap)
   omopgenerics::assertChoice(dataSourceName, names(sap$data_sources), length = 1)
-  fields <- purrr::imap_dfr(dataSourceDefinition$sections, \(section, sectionName) {
-    purrr::map_dfr(section$fields, \(field) {
-      dplyr::tibble(
-        section = sectionName,
-        json_argument = field$json_argument,
-        function_argument = field$function_argument
-      )
-    })
-  })
-  fieldNames <- fields$function_argument
+  fieldNames <- dataSourceDefinition$section |>
+    purrr::map(\(sec) purrr::map_chr(sec$fields, "function_argument")) |>
+    purrr::flatten_chr()
   omopgenerics::assertChoice(dataSourceField, fieldNames, length = 1)
 
   # find the data source and update it
-  field <- fields |>
-    dplyr::slice(match(.env$dataSourceField, .env$fieldNames))
+  loc <- dataSourceLocation(dataSourceField)
   sources <- unclass(sap$data_sources)
-  sources[[dataSourceName]][[field$section]][field$json_argument] <- list(dataSourceValue)
+  sources[[dataSourceName]][[loc$section]][loc$json_argument] <- list(dataSourceValue)
 
   # validate the collection and update acronym names
   sap$data_sources <- newSapDataSource(sources)
 
   sap <- validateSap(sap, validation = validation)
   return(sap)
+}
+
+dataSourceLocation <- function(field) {
+  for (nm in names(dataSourceDefinition$section)) {
+    fields <- dataSourceDefinition$sections[[nm]]$fields |>
+      purrr::keep(\(x) identical(x$function_argument, field))
+    if (length(fields) == 1) {
+      return(list(section = nm, json_argument = fields[[1]]$json_argument))
+    }
+  }
 }
 
 #' Append data sources to a SAP

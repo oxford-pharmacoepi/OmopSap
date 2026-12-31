@@ -91,3 +91,24 @@ schemaTypes <- function(object, version = currentSapSchemaVersion()) {
   }
   return(x)
 }
+
+componentDefinition <- function(definition,
+                                field,
+                                argument = "json_argument",
+                                call = parent.frame()) {
+  if ("sections" %in% names(definition)) {
+    fields <- definition$sections |>
+      purrr::map("fields") |>
+      unlist(recursive = FALSE, use.names = FALSE)
+  } else {
+    fields <- definition$fields
+  }
+  matches <- fields |>
+    purrr::keep(\(candidate) identical(candidate[[argument]], field))
+  if (length(matches) == 0L) {
+    cli::cli_abort(
+      "Field {.arg {field}} does not exist in {.cls {definition$object}}.", call = call
+    )
+  }
+  return(matches[[1]])
+}
