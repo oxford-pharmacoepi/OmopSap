@@ -39,6 +39,7 @@ Suggests:
     testthat (>= 3.0.0),
     utils,
     withr,
+    yaml,
     zip
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0

@@ -31,5 +31,15 @@ names(sapSchema) <- schemaVersions
 sapTypes <- stats::setNames(purrr::map(schemaDirs, function(dir) {
   readSchemaCsv(file.path(dir, "types.csv"))
 }), schemaVersions)
-save(sapSchema, sapTypes, sapComponentRegistry,
-     file = "R/sysdata.rda", compress = "xz", version = 2)
+
+
+dataSourceDefinition <- yaml::read_yaml(file.path("inst", "data_source.yaml"))
+
+usethis::use_data(
+  sapSchema,
+  sapTypes,
+  sapComponentRegistry,
+  dataSourceDefinition,
+  internal = TRUE,
+  overwrite = TRUE
+)

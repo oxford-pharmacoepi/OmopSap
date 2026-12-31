@@ -44,7 +44,7 @@ For schema version `0.1.0`, the source files are in `data-raw/v0.1.0/`:
 | `types.csv` | Available cohort, inclusion, analysis, codelist, and modification types. |
 | `sap.csv` | The fields of the complete SAP. |
 | `study.csv` | Study metadata. |
-| `data_source.csv` | Data source sections and their descriptive fields. |
+| `inst/data_source.yaml` | Data source sections, fields, and their documentation. |
 | `codelist.csv` | The type and content fields of a prepared codelist. |
 | `cohort.csv` | The base cohort and ordered inclusion collection. |
 | `base_cohort.csv` | Parameters for each base cohort type. |
@@ -52,10 +52,9 @@ For schema version `0.1.0`, the source files are in `data-raw/v0.1.0/`:
 | `analysis.csv` | Parameters for each analysis type. |
 | `data_source_modifications.csv` | Parameters for each data source modification type. |
 
-`data-raw/sysdata.R` reads these files and creates `R/sysdata.rda`. The installed
-package reads the resulting internal data, rather than the CSV files. Editing a
-CSV therefore takes effect only after rebuilding the internal data and reloading
-the package.
+`data-raw/sysdata.R` reads these definitions and creates `R/sysdata.rda`. The
+installed package reads the resulting internal data. Editing a source definition
+takes effect only after rebuilding the internal data and reloading the package.
 
 ## Understand the two kinds of type
 
