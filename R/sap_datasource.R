@@ -256,31 +256,26 @@ updateDataSource <- function(sap,
   # input validation
   sap <- validateSapArgument(sap)
   omopgenerics::assertChoice(dataSourceName, names(sap$data_sources), length = 1)
-  fieldNames <- dataSourceDefinition$section |>
+  fieldNames <- dataSourceDefinition$sections |>
     purrr::map(\(sec) purrr::map_chr(sec$fields, "function_argument")) |>
     purrr::flatten_chr()
   omopgenerics::assertChoice(dataSourceField, fieldNames, length = 1)
 
   # find the data source and update it
-  loc <- dataSourceLocation(dataSourceField)
+  fieldDefinition <- componentDefinition(
+    dataSourceDefinition,
+    dataSourceField,
+    argument = "function_argument"
+  )
   sources <- unclass(sap$data_sources)
-  sources[[dataSourceName]][[loc$section]][loc$json_argument] <- list(dataSourceValue)
+  sources[[dataSourceName]][[fieldDefinition$section]][fieldDefinition$json_argument] <-
+    list(dataSourceValue)
 
   # validate the collection and update acronym names
   sap$data_sources <- newSapDataSource(sources)
 
   sap <- validateSap(sap, validation = validation)
   return(sap)
-}
-
-dataSourceLocation <- function(field) {
-  for (nm in names(dataSourceDefinition$section)) {
-    fields <- dataSourceDefinition$sections[[nm]]$fields |>
-      purrr::keep(\(x) identical(x$function_argument, field))
-    if (length(fields) == 1) {
-      return(list(section = nm, json_argument = fields[[1]]$json_argument))
-    }
-  }
 }
 
 #' Append data sources to a SAP

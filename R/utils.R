@@ -97,8 +97,12 @@ componentDefinition <- function(definition,
                                 argument = "json_argument",
                                 call = parent.frame()) {
   if ("sections" %in% names(definition)) {
-    fields <- definition$sections |>
-      purrr::map("fields") |>
+    fields <- purrr::imap(definition$sections, \(section, sectionName) {
+      purrr::map(section$fields, \(fieldDefinition) {
+        fieldDefinition$section <- sectionName
+        fieldDefinition
+      })
+    }) |>
       unlist(recursive = FALSE, use.names = FALSE)
   } else {
     fields <- definition$fields
@@ -108,6 +112,12 @@ componentDefinition <- function(definition,
   if (length(matches) == 0L) {
     cli::cli_abort(
       "Field {.arg {field}} does not exist in {.cls {definition$object}}.", call = call
+    )
+  }
+  if (length(matches) > 1L) {
+    cli::cli_abort(
+      "Field {.arg {field}} is defined more than once in {.cls {definition$object}}.",
+      call = call
     )
   }
   return(matches[[1]])
