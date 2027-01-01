@@ -57,11 +57,11 @@ test_that("date ranges support open bounds and reject invalid or reversed dates"
   expect_identical(modification[[1]]$date_range, as.Date(c("2010-01-01", NA)))
   expect_error(
     createSapDataSourceModification("trim_observation_period", dateRange = c("2020-01-01", "2010-01-01")),
-    "date_range"
+    "dateRange"
   )
   expect_error(
     createSapDataSourceModification("trim_observation_period", dateRange = c("bad", "2020-01-01")),
-    "date_range"
+    "dateRange"
   )
 })
 
@@ -78,7 +78,7 @@ test_that("filter modifications normalize tables and type concept IDs", {
   )
   expect_error(
     createSapDataSourceModification("filter_type", table = "drug_exposure", typeConceptId = 1.5),
-    "type_concept_id"
+    "typeConceptId"
   )
 })
 

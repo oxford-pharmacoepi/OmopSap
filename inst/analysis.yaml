@@ -12,7 +12,7 @@ common_fields:
   input:
     type: choice
     length: 1
-    accepted_values_from: analysis_types
+    accepted_values_from: analyses
   required: true
   description: >-
     Selects the analysis to run. Each analysis type has its parameters defined

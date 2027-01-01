@@ -78,7 +78,7 @@ schemaTypes <- function(object, version = currentSapSchemaVersion()) {
     return(names(dataSourceModificationDefinitions))
   }
   if (identical(object, "analysis")) {
-    return(analysisDefinition$type_order)
+    return(names(analysisDefinitions))
   }
   if (is.null(sapTypes[[version]])) {
     cli::cli_abort("No type definitions for SAP schema version {.val {version}}.")
@@ -132,7 +132,7 @@ componentDefinition <- function(definition,
 componentFields <- function(component, typeId) {
   types <- switch(
     component,
-    analysis = analysisDefinition$type_order,
+    analysis = names(analysisDefinitions),
     data_source_modification = names(dataSourceModificationDefinitions),
     cli::cli_abort("Unknown YAML component {.val {component}}.")
   )

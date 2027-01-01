@@ -13,7 +13,7 @@ test_that("a complete SAP has no missing references", {
     ),
     analyses = createSapAnalysis(
       "incidence", "incidence", dataSourceName = "EX",
-      denominatorCohortName = c("population", "target")
+      denominatorCohortName = c("population", "target"), outcomeCohortName = "cases"
     ),
     validation = "none"
   )

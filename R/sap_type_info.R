@@ -54,7 +54,7 @@ sapTypeInfo <- function(component,
   )
   omopgenerics::assertChoice(component, names(titles), length = 1)
   if (identical(component, "analysis")) {
-    types <- purrr::map_dfr(analysisDefinition$type_order, \(typeId) {
+    types <- purrr::map_dfr(names(analysisDefinitions), \(typeId) {
       definition <- analysisDefinitions[[typeId]]
       dplyr::tibble(type = typeId, label = definition$title)
     })
@@ -142,7 +142,7 @@ cli_tit2 <- function(title, type, version) {
 
 typeParameterInfo <- function(component, version) {
   if (identical(component, "analysis")) {
-    return(purrr::map_dfr(analysisDefinition$type_order, \(typeId) {
+    return(purrr::map_dfr(names(analysisDefinitions), \(typeId) {
       definition <- analysisDefinitions[[typeId]]
       purrr::map_dfr(definition$fields, \(field) {
         default <- if (isTRUE(field$required)) {

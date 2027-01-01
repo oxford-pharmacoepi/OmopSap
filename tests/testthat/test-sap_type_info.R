@@ -19,8 +19,8 @@ test_that("type information describes required inputs and defaults", {
   expect_identical(info$default[info$argument == "atFirst"], "FALSE")
 
   capture.output(capture_messages(info <- sapTypeInfo("analysis", "incidence")))
-  expect_identical(info$type[info$argument == "outcomeCohortName"], "cohort_names")
-  expect_identical(info$default[info$argument == "outcomeCohortName"], "NULL")
+  expect_identical(info$type[info$argument == "outcomeCohortName"], "cohort_name")
+  expect_true(is.na(info$default[info$argument == "outcomeCohortName"]))
 
   capture.output(capture_messages(info <- sapTypeInfo("cohort", "death")))
   expect_equal(nrow(info), 0L)

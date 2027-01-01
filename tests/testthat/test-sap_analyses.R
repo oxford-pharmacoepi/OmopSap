@@ -1,16 +1,25 @@
 test_that("analysis constructors support the available types and their defaults", {
-  incidence <- createSapAnalysis("incidence", "incidence", denominatorCohortName = c("adults", "children"))
+  incidence <- createSapAnalysis(
+    "incidence", "incidence", denominatorCohortName = c("adults", "children"),
+    outcomeCohortName = "cases"
+  )
   expect_s3_class(incidence, "omop_sap_analysis")
   expect_identical(incidence$incidence$denominator_cohort_name, c("adults", "children"))
   expect_identical(incidence$incidence$data_source_name, character())
-  expect_null(incidence$incidence$outcome_cohort_name)
+  expect_identical(incidence$incidence$outcome_cohort_name, "cases")
   expect_true(incidence$incidence$complete_database_intervals)
   expect_false(incidence$incidence$repeated_events)
   expect_identical(incidence$incidence$strata, list())
 
-  point <- createSapAnalysis("point", "point_prevalence", denominatorCohortName = "population", timePoint = "start")
+  point <- createSapAnalysis(
+    "point", "point_prevalence", denominatorCohortName = "population",
+    outcomeCohortName = "cases", timePoint = "start"
+  )
   expect_identical(point$point$time_point, "start")
-  period <- createSapAnalysis("period", "period_prevalence", denominatorCohortName = "population")
+  period <- createSapAnalysis(
+    "period", "period_prevalence", denominatorCohortName = "population",
+    outcomeCohortName = "cases"
+  )
   expect_identical(period$period$level, "person")
   expect_false(period$period$full_contribution)
 
@@ -18,7 +27,7 @@ test_that("analysis constructors support the available types and their defaults"
     "survival", "single_event_survival", targetCohortName = "population", outcomeCohortName = "deaths"
   )
   expect_identical(survival$survival$outcome_date_variable, "cohort_start_date")
-  expect_identical(survival$survival$event_gap, 30)
+  expect_identical(survival$survival$event_gap, 30L)
   competing <- createSapAnalysis(
     "competing", "competing_risk_survival", targetCohortName = "population",
     outcomeCohortName = c("stroke", "heart_attack"), competingOutcomeCohortName = "deaths",
@@ -30,9 +39,13 @@ test_that("analysis constructors support the available types and their defaults"
 })
 
 test_that("analysis collections combine, print and edit by unique name", {
-  incidence <- createSapAnalysis("incidence", "incidence", denominatorCohortName = "population")
+  incidence <- createSapAnalysis(
+    "incidence", "incidence", denominatorCohortName = "population",
+    outcomeCohortName = "cases"
+  )
   prevalence <- newSapAnalysis(list(prevalence = list(
-    analysisType = "point_prevalence", denominatorCohortName = "population"
+    analysisType = "point_prevalence", denominatorCohortName = "population",
+    outcomeCohortName = "cases"
   )))
   analyses <- c(prevalence, incidence)
   expect_named(analyses, c("incidence", "prevalence"))
@@ -40,7 +53,8 @@ test_that("analysis collections combine, print and edit by unique name", {
   expect_error(c(incidence, incidence), "unique")
 
   analyses$incidence <- createSapAnalysis(
-    "incidence", "incidence", denominatorCohortName = "population", interval = "years"
+    "incidence", "incidence", denominatorCohortName = "population",
+    outcomeCohortName = "cases", interval = "years"
   )
   expect_identical(analyses$incidence$interval, "years")
   analyses[["prevalence"]] <- NULL
@@ -52,18 +66,27 @@ test_that("analysis CRUD preserves shared inputs when the type changes", {
     createSapStudy("EUPAS00000000"),
     dataSources = createSapDataSource("Example data", "ED"),
     cohorts = createSapCohort("population", "denominator"),
-    analyses = createSapAnalysis("rate", "incidence", dataSourceName = "ED", denominatorCohortName = "population"),
+    analyses = createSapAnalysis(
+      "rate", "incidence", dataSourceName = "ED", denominatorCohortName = "population",
+      outcomeCohortName = "cases"
+    ),
     validation = "none"
   )
   sap <- updateAnalysis(sap, "rate", interval = "years", repeatedEvents = TRUE)
   expect_true(sap$analyses$rate$repeated_events)
   expect_identical(sap$analyses$rate$interval, "years")
 
-  sap <- updateAnalysis(sap, "rate", analysisType = "point_prevalence", denominatorCohortName = "population")
+  sap <- updateAnalysis(
+    sap, "rate", analysisType = "point_prevalence", denominatorCohortName = "population",
+    outcomeCohortName = "cases"
+  )
   expect_identical(sap$analyses$rate$data_source_name, "ED")
   expect_false("repeated_events" %in% names(sap$analyses$rate))
-  expect_null(sap$analyses$rate$time_point)
-  another <- createSapAnalysis("another", "period_prevalence", denominatorCohortName = "population")
+  expect_identical(sap$analyses$rate$time_point, "start")
+  another <- createSapAnalysis(
+    "another", "period_prevalence", denominatorCohortName = "population",
+    outcomeCohortName = "cases"
+  )
   sap <- appendAnalysis(sap, another)
   expect_named(sap$analyses, c("another", "rate"))
   expect_error(appendAnalysis(sap, another), "unique")
@@ -77,15 +100,17 @@ test_that("analysis CRUD preserves shared inputs when the type changes", {
 test_that("analysis constructors validate required parameters and choices", {
   expect_error(createSapAnalysis("rate", "incidence"), "denominatorCohortName")
   expect_error(createSapAnalysis("", "incidence", denominatorCohortName = "population"), "analysisName")
-  expect_error(createSapAnalysis("rate", "incidence", denominatorCohortName = character()), "denominator_cohort_name")
+  expect_error(createSapAnalysis(
+    "rate", "incidence", denominatorCohortName = character(), outcomeCohortName = "cases"
+  ), "denominatorCohortName")
   expect_error(createSapAnalysis("rate", "incidence", denominatorCohortName = "population",
-                                interval = "decades"), "interval")
+                                outcomeCohortName = "cases", interval = "decades"), "interval")
   expect_error(createSapAnalysis("point", "point_prevalence", denominatorCohortName = "population",
-                                timePoint = "midpoint"), "time_point")
+                                outcomeCohortName = "cases", timePoint = "midpoint"), "timePoint")
   expect_error(createSapAnalysis("period", "period_prevalence", denominatorCohortName = "population",
-                                level = "episode"), "level")
+                                outcomeCohortName = "cases", level = "episode"), "level")
   expect_error(createSapAnalysis(
     "survival", "single_event_survival", targetCohortName = "population", outcomeCohortName = "death",
     censorOnDate = "01/02/2024"
-  ), "censor_on_date")
+  ), "censorOnDate")
 })

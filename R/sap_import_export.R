@@ -206,6 +206,9 @@ exportSapParameters <- function(x, component, typeId, version) {
         }
         return(value)
       }
+      if (identical(field$input$type, "numeric") && any(is.infinite(value))) {
+        return(as.character(value))
+      }
       if (identical(field$input$type, "strata")) {
         return(purrr::map(value, I))
       }
@@ -323,6 +326,9 @@ importSapParameters <- function(x, component, typeId, version) {
       }
       if (identical(field$input$type, "date")) {
         return(as.character(importVector(value)))
+      }
+      if (identical(field$input$type, "numeric")) {
+        return(importNumeric(value))
       }
       if (identical(field$input$type, "strata")) {
         return(purrr::map(value, importVector))

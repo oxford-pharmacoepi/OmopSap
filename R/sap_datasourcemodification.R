@@ -331,7 +331,7 @@ validateDataSourceModification <- function(x, call = parent.frame()) {
   }
   fields <- dataSourceModificationDefinitions[[type]]$fields
   parameterNames <- purrr::map_chr(fields, "json_argument")
-  allFields <- c(typeField, commonFields, fields)
+  allFields <- c(list(typeField), commonFields, fields)
   allNames <- c(typeField$json_argument, commonNames, parameterNames)
   expected <- allNames
   requiredNames <- allNames[purrr::map_lgl(allFields, "required")]
@@ -353,7 +353,7 @@ validateDataSourceModification <- function(x, call = parent.frame()) {
   x[commonNames] <- purrr::map(commonFields, \(field) {
     validateField(
       x = x[[field$json_argument]],
-      field = field$json_argument,
+      field = field$function_argument,
       required = field$required,
       input = field$input,
       call = call
@@ -362,7 +362,7 @@ validateDataSourceModification <- function(x, call = parent.frame()) {
   x[parameterNames] <- purrr::map(fields, \(field) {
     validateField(
       x = x[[field$json_argument]],
-      field = field$json_argument,
+      field = field$function_argument,
       required = field$required,
       input = field$input,
       call = call

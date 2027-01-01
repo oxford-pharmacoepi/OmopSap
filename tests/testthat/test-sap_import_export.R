@@ -131,6 +131,7 @@ test_that("unused parameter labels are removed before a file round trip", {
     ),
     analyses = createSapAnalysis(
       "incidence", "incidence", denominatorCohortName = "population",
+      outcomeCohortName = "cases",
       strata = list(demographics = c(first = "sex", second = "age_group"))
     )
   )
@@ -188,12 +189,12 @@ test_that("invalid imported dates cannot become missing or open dates", {
     edited <- original
     edited$data_source_modifications[[1]]$date_range[[2]] <- date
     jsonlite::write_json(edited, file, auto_unbox = TRUE, null = "null")
-    expect_error(importSap(file), "date_range")
+    expect_error(importSap(file), "dateRange")
 
     edited <- original
     edited$analyses$survival$censor_on_date <- date
     jsonlite::write_json(edited, file, auto_unbox = TRUE, null = "null")
-    expect_error(importSap(file), "censor_on_date")
+    expect_error(importSap(file), "censorOnDate")
 
     edited <- original
     edited$codelists$codes$content$rows[[2]]$valid_end_date <- date

@@ -552,7 +552,7 @@ validateField <- function(x,
   } else {
     if (!inherits(x, "Date")) {
       omopgenerics::assertCharacter(x, length = input$length, nm = nm, call = call)
-    } else if (length(x) != input$length) {
+    } else if (!is.null(input$length) && length(x) != input$length) {
       cli::cli_abort("{.arg {nm}} must have length {input$length}.", call = call)
     }
     x <- purrr::map(x, validateDate, nm = nm, call = call)
@@ -561,12 +561,13 @@ validateField <- function(x,
   return(x)
 }
 .validateChoice <- function(x, input, nm, call) {
-  acceptedValues <- input$accepted_values
-  if (is.null(acceptedValues) && identical(input$accepted_values_from, "data_source_modifications")) {
+  acceptedValues <- input[["accepted_values"]]
+  acceptedValuesFrom <- input[["accepted_values_from"]]
+  if (is.null(acceptedValues) && identical(acceptedValuesFrom, "data_source_modifications")) {
     acceptedValues <- names(dataSourceModificationDefinitions)
   }
-  if (is.null(acceptedValues) && identical(input$accepted_values_from, "analysis_types")) {
-    acceptedValues <- analysisDefinition$type_order
+  if (is.null(acceptedValues) && identical(acceptedValuesFrom, "analyses")) {
+    acceptedValues <- names(analysisDefinitions)
   }
   omopgenerics::assertChoice(
     x = x,

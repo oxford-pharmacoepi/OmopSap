@@ -197,7 +197,7 @@ validateAnalysis <- function(x, call = parent.frame()) {
   )
   commonFields <- analysisDefinition$common_fields[-1]
   fields <- c(commonFields, analysisDefinitions[[type]]$fields)
-  allFields <- c(typeField, fields)
+  allFields <- c(list(typeField), fields)
   expected <- purrr::map_chr(allFields, "json_argument")
   missing <- allFields |>
     purrr::keep(\(field) isTRUE(field$required) && !field$json_argument %in% names(x)) |>
