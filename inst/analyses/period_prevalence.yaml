@@ -11,6 +11,8 @@ fields:
       Cohort names defining the population at risk for prevalence estimates.
       These cohorts must be defined in the cohorts section of the SAP. Ideally,
       a denominator cohort has type `denominator` or `target_denominator`.
+      A person contributes to the denominator only during the time covered by
+      their denominator cohort dates, subject to `full_contribution`.
     example: population
   - title: Outcome cohorts
     json_argument: outcome_cohort_name
@@ -23,7 +25,11 @@ fields:
       in the cohorts section of the SAP. Define eligibility criteria in the
       denominator cohort so the outcome cohort represents the condition or
       event being measured. In most cases, a simple `concept` cohort is an
-      appropriate outcome cohort.
+      appropriate outcome cohort. The outcome is considered active from its
+      `cohort_start_date` through its `cohort_end_date`; a person contributes
+      to the numerator for an interval when those dates overlap it. Longer
+      outcome records can overlap more reporting intervals and contribute to
+      each interval in which the outcome is active.
     example: cases
   - title: Calendar interval
     json_argument: interval

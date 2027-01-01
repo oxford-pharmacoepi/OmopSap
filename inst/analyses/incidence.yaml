@@ -20,10 +20,12 @@ fields:
     required: true
     description: >-
       Cohort names defining the outcome cohorts. These cohorts must be defined
-      in the cohorts section of the SAP. Ideally, the cohorts should not include
-      inclusion criteria, as this might affect the calculation of time at risk.
-      In most cases, a simple `concept` cohort is the most appropriate outcome
-      cohort.
+      in the cohorts section of the SAP. The outcome cohort's
+      `cohort_start_date` marks the event and its `cohort_end_date` marks the
+      end of that outcome episode. Outcome washout is measured from the end
+      date, so the episode duration comes before the washout period. Avoid
+      restricting the outcome cohort to first events or adding population
+      eligibility criteria; define those criteria in the denominator cohort.
     example: cases
   - title: Censor cohorts
     json_argument: censor_cohort_name
@@ -35,7 +37,8 @@ fields:
     description: >-
       Cohort names defining censoring events. These cohorts must be defined in
       the cohorts section of the SAP. Individuals' follow-up is censored at the
-      date recorded in these cohorts.
+      first censor cohort start date. A censor record before denominator cohort
+      entry excludes that person from the analysis.
     example: death
   - title: Calendar interval
     json_argument: interval
@@ -74,9 +77,10 @@ fields:
     default: .inf
     description: >-
       Number of prior outcome-free days required before an event is incident.
-      Washout determines whether an individual is considered at risk when a
-      potential outcome occurs. The default of `Inf` means only the first
-      outcome event per person can be incident.
+      After an outcome, the washout starts at that outcome record's
+      `cohort_end_date`. The person contributes no time at risk during the
+      outcome episode or the following washout period. `Inf` means no time at
+      risk is contributed after an outcome.
     example: 365
   - title: Repeated events
     json_argument: repeated_events
@@ -88,8 +92,11 @@ fields:
     default: false
     description: >-
       Whether repeated outcome events for a person are counted. This parameter
-      has no effect when washout is `Inf`, because only the first event per
-      person is used.
+      applies when a finite washout allows a person to re-enter the risk set
+      after their previous outcome ends and the washout period passes. When
+      false, the first event is counted, but no subsequent time at risk or
+      events are included. With `washout` set to `Inf`, no time at risk is
+      contributed after an event.
     example: false
   - title: Stratification
     json_argument: strata
