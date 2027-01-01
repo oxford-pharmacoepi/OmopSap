@@ -1,0 +1,84 @@
+type: point_prevalence
+title: Point prevalence
+fields:
+  - title: Denominator cohorts
+    json_argument: denominator_cohort_name
+    function_argument: denominatorCohortName
+    input:
+      type: cohort_name
+    required: true
+    description: >-
+      Cohort names defining the population at risk for prevalence estimates.
+      These cohorts must be defined in the cohorts section of the SAP. Ideally,
+      denominator cohort has type `denominator` or `target_denominator`.
+    example: population
+  - title: Outcome cohorts
+    json_argument: outcome_cohort_name
+    function_argument: outcomeCohortName
+    input:
+      type: cohort_name
+    required: true
+    description: >-
+      Cohort names defining the outcome cohorts. These cohorts must be defined
+      in the cohorts section of the SAP. Define eligibility criteria in the
+      denominator cohort so the outcome cohort represents the condition or
+      event being measured. In most cases, a simple `concept` cohort is an
+      appropriate outcome cohort.
+    example: cases
+  - title: Prevalence interval
+    json_argument: interval
+    function_argument: interval
+    input:
+      type: choice
+      accepted_values: [weeks, months, quarters, years]
+    required: false
+    default: years
+    description: >-
+      Calendar intervals over which point prevalence is estimated. You can
+      provide more than one interval to request separate estimates for each.
+      Week intervals use ISO weeks; months, quarters, and years follow the
+      calendar.
+    example: months
+  - title: Time point
+    json_argument: time_point
+    function_argument: timePoint
+    input:
+      type: choice
+      length: 1
+      accepted_values: [start, middle, end]
+    required: false
+    default: start
+    description: >-
+      Position within each calendar interval at which point prevalence is
+      measured. `start`, `middle`, and `end` select the beginning, midpoint, or
+      end of each interval, respectively.
+    example: middle
+  - title: Stratification
+    json_argument: strata
+    function_argument: strata
+    input:
+      type: strata
+    required: false
+    default: []
+    description: >-
+      Groups of columns in the denominator cohort used to stratify prevalence
+      estimates. Each list element defines one stratum; multiple column names in
+      an element define a combined stratum. The columns must already exist in
+      the denominator cohort.
+    example: [[age_group], [sex]]
+  - title: Include overall strata
+    json_argument: include_overall_strata
+    function_argument: includeOverallStrata
+    input:
+      type: logical
+      length: 1
+    required: false
+    default: true
+    description: >-
+      Whether to include an estimate for the full denominator population
+      alongside the stratum-specific estimates. This applies when `strata` is
+      supplied.
+    example: true
+code:
+  package: IncidencePrevalence
+  function: estimatePointPrevalence

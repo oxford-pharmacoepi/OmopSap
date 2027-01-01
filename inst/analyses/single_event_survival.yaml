@@ -1,0 +1,167 @@
+type: single_event_survival
+title: Single event survival
+fields:
+  - title: Target cohorts
+    json_argument: target_cohort_name
+    function_argument: targetCohortName
+    input:
+      type: cohort_name
+    required: true
+    description: >-
+      Cohort names defining the population followed over time. Target cohort
+      entry is the index date and start of follow-up. These cohorts must be
+      defined in the cohorts section of the SAP.
+    example: population
+  - title: Outcome cohorts
+    json_argument: outcome_cohort_name
+    function_argument: outcomeCohortName
+    input:
+      type: cohort_name
+    required: true
+    description: >-
+      Cohort names defining the event of interest. Event dates are matched to
+      target cohort records during follow-up. These cohorts must be defined in
+      the cohorts section of the SAP.
+    example: cases
+  - title: Outcome date variable
+    json_argument: outcome_date_variable
+    function_argument: outcomeDateVariable
+    input:
+      type: character
+      length: 1
+    required: false
+    default: cohort_start_date
+    description: >-
+      Column in the outcome cohort that supplies the event date. The default
+      `cohort_start_date` is appropriate when each outcome cohort entry begins
+      on the event date; use another date column when the event is recorded
+      elsewhere.
+    example: cohort_start_date
+  - title: Outcome washout
+    json_argument: outcome_washout
+    function_argument: outcomeWashout
+    input:
+      type: numeric
+      length: 1
+      integerish: true
+    required: false
+    default: .inf
+    description: >-
+      Number of days before target cohort entry used to exclude people with a
+      prior outcome. The default `Inf` excludes people with any prior outcome;
+      `0` applies no pre-index washout, and a finite value excludes prior
+      outcomes within that many days before index.
+    example: 365
+  - title: Censor on cohort exit
+    json_argument: censor_on_cohort_exit
+    function_argument: censorOnCohortExit
+    input:
+      type: logical
+      length: 1
+    required: false
+    default: false
+    description: >-
+      Whether to censor follow-up at the target cohort record's exit date
+      (`cohort_end_date`). When false, follow-up can continue after target
+      cohort exit, subject to the other censoring rules.
+    example: false
+  - title: Censor on date
+    json_argument: censor_on_date
+    function_argument: censorOnDate
+    input:
+      type: date
+    required: false
+    default: ~
+    description: >-
+      Calendar date at which to censor follow-up for every target cohort
+      record. This is applied alongside other censoring rules, including
+      database observation end and the maximum follow-up duration.
+    example: '2024-12-31'
+  - title: Follow-up duration
+    json_argument: follow_up_days
+    function_argument: followUpDays
+    input:
+      type: numeric
+      length: 1
+      integerish: true
+    required: false
+    default: .inf
+    description: >-
+      Maximum number of days each target cohort record can contribute to
+      follow-up after index. Records are censored at this limit; the default
+      `Inf` adds no duration limit beyond other censoring rules.
+    example: 365
+  - title: Stratification
+    json_argument: strata
+    function_argument: strata
+    input:
+      type: strata
+    required: false
+    default: []
+    description: >-
+      Groups of columns in the target cohort used to estimate survival
+      separately. Each list element defines one stratum; multiple column names
+      in an element define a combined stratum. The columns must already exist
+      in the target cohort.
+    example: [[age_group], [sex]]
+  - title: Event gap
+    json_argument: event_gap
+    function_argument: eventGap
+    input:
+      type: numeric
+      length: 1
+      integerish: true
+    required: false
+    default: 30
+    description: >-
+      Number of days between time points for reporting event counts. Events
+      are grouped into these reporting intervals. This does not set the
+      spacing of survival probability estimates.
+    example: 30
+  - title: Estimate gap
+    json_argument: estimate_gap
+    function_argument: estimateGap
+    input:
+      type: numeric
+      length: 1
+      integerish: true
+    required: false
+    default: 1
+    description: >-
+      Number of days between reported survival probability estimates.
+      Estimates start at day zero and continue at this spacing through the
+      available follow-up period.
+    example: 1
+  - title: Restricted mean follow-up
+    json_argument: restricted_mean_follow_up
+    function_argument: restrictedMeanFollowUp
+    input:
+      type: numeric
+      length: 1
+      integerish: true
+    required: false
+    default: ~
+    description: >-
+      Follow-up horizon in days used to calculate restricted mean survival,
+      the area under the survival curve through that time. A shared,
+      clinically meaningful horizon is useful when comparing groups. If
+      omitted, the underlying survival summary chooses the horizon, which can
+      make restricted means differ in their follow-up windows across strata.
+    example: 365
+  - title: Minimum survival duration
+    json_argument: minimum_survival_days
+    function_argument: minimumSurvivalDays
+    input:
+      type: numeric
+      length: 1
+      integerish: true
+    required: false
+    default: 1
+    description: >-
+      Minimum number of follow-up days required for a target cohort record to
+      contribute to the analysis. This filters records with shorter follow-up;
+      it is not a threshold applied to the estimated survival time.
+    example: 1
+code:
+  package: CohortSurvival
+  function: estimateSingleEventSurvival

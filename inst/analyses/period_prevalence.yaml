@@ -1,0 +1,116 @@
+type: period_prevalence
+title: Period prevalence
+fields:
+  - title: Denominator cohorts
+    json_argument: denominator_cohort_name
+    function_argument: denominatorCohortName
+    input:
+      type: cohort_name
+    required: true
+    description: >-
+      Cohort names defining the population at risk for prevalence estimates.
+      These cohorts must be defined in the cohorts section of the SAP. Ideally,
+      a denominator cohort has type `denominator` or `target_denominator`.
+    example: population
+  - title: Outcome cohorts
+    json_argument: outcome_cohort_name
+    function_argument: outcomeCohortName
+    input:
+      type: cohort_name
+    required: true
+    description: >-
+      Cohort names defining the outcome cohorts. These cohorts must be defined
+      in the cohorts section of the SAP. Define eligibility criteria in the
+      denominator cohort so the outcome cohort represents the condition or
+      event being measured. In most cases, a simple `concept` cohort is an
+      appropriate outcome cohort.
+    example: cases
+  - title: Calendar interval
+    json_argument: interval
+    function_argument: interval
+    input:
+      type: choice
+      accepted_values: [weeks, months, quarters, years, overall]
+    required: false
+    default: years
+    description: >-
+      Calendar intervals over which period prevalence is estimated. You can
+      provide more than one interval to request separate estimates for each.
+      Week intervals use ISO weeks; months, quarters, and years follow the
+      calendar. `overall` produces one estimate across the full observed period
+      instead of successive calendar intervals.
+    example: months
+  - title: Complete database intervals
+    json_argument: complete_database_intervals
+    function_argument: completeDatabaseIntervals
+    input:
+      type: logical
+      length: 1
+    required: false
+    default: true
+    description: >-
+      Whether to keep only intervals fully covered by database observation. If
+      database observation starts or ends partway through an interval, that
+      interval is omitted when this is true. This checks database coverage;
+      `full_contribution` controls whether each person must be observed for the
+      entire interval.
+    example: true
+  - title: Full contribution
+    json_argument: full_contribution
+    function_argument: fullContribution
+    input:
+      type: logical
+      length: 1
+    required: false
+    default: false
+    description: >-
+      Whether a person must be observed throughout the entire interval to
+      contribute to period prevalence. When true, people observed for only
+      part of the interval are excluded; when false, one observed day in the
+      interval is enough to contribute.
+    example: false
+  - title: Analysis level
+    json_argument: level
+    function_argument: level
+    input:
+      type: choice
+      length: 1
+      accepted_values: [person, record]
+    required: false
+    default: person
+    description: >-
+      Whether prevalence is estimated at the person or record level. At the
+      person level, multiple denominator records for one person are considered
+      together. At the record level, each separate span of denominator time is
+      considered independently, for example when estimating prevalence by
+      episode.
+    example: person
+  - title: Stratification
+    json_argument: strata
+    function_argument: strata
+    input:
+      type: strata
+    required: false
+    default: []
+    description: >-
+      Groups of columns in the denominator cohort used to stratify prevalence
+      estimates. Each list element defines one stratum; multiple column names
+      in an element define a combined stratum. The columns must already exist
+      in the denominator cohort.
+    example: [[age_group], [sex]]
+  - title: Include overall strata
+    json_argument: include_overall_strata
+    function_argument: includeOverallStrata
+    input:
+      type: logical
+      length: 1
+    required: false
+    default: true
+    description: >-
+      Whether to include an estimate for the full denominator population
+      alongside the stratum-specific estimates. This applies when `strata` is
+      supplied.
+    example: true
+code:
+  package: IncidencePrevalence
+  function: estimatePeriodPrevalence
