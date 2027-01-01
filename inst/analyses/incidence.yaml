@@ -10,8 +10,7 @@ fields:
     description: >-
       Cohort names defining the population at risk for incidence estimates.
       These cohorts must be defined in the cohorts section of the SAP. Ideally,
-      denominator cohort points to a cohort with type: `denominator_cohort` or
-      `target_denominator_cohort`.
+      denominator cohort has type `denominator` or `target_denominator`.
     example: population
   - title: Outcome cohorts
     json_argument: outcome_cohort_name
@@ -22,9 +21,9 @@ fields:
     description: >-
       Cohort names defining the outcome cohorts. These cohorts must be defined
       in the cohorts section of the SAP. Ideally, the cohorts should not include
-      inclusion criteria as this might affect to the calculation of the time at
-      risk. In most of the cases a simple `concept_cohort` is the most
-      appropiate simple outcome cohort.
+      inclusion criteria, as this might affect the calculation of time at risk.
+      In most cases, a simple `concept` cohort is the most appropriate outcome
+      cohort.
     example: cases
   - title: Censor cohorts
     json_argument: censor_cohort_name
@@ -34,9 +33,9 @@ fields:
     required: false
     default: ~
     description: >-
-      Cohort names defining the outcome cohorts. These cohorts must be defined
-      in the cohorts section of the SAP. The individuals follow-up will be
-      censored by this cohort date.
+      Cohort names defining censoring events. These cohorts must be defined in
+      the cohorts section of the SAP. Individuals' follow-up is censored at the
+      date recorded in these cohorts.
     example: death
   - title: Calendar interval
     json_argument: interval
@@ -60,10 +59,9 @@ fields:
     default: true
     description: >-
       Whether to keep only intervals fully covered by database observation. If
-      a database last follow-up ends in the middle of an interval (e.g. in
-      July in yearly incidence) that interval will not be reported if
-      completeDatabaseIntervals is set to TRUE. Complete database intervals is
-      ignored when calendar interval is overall.
+      database follow-up ends in the middle of an interval (for example, in
+      July for yearly incidence), that interval is omitted when this is true.
+      This setting is ignored when the interval is `overall`.
     example: true
   - title: Outcome washout
     json_argument: washout
@@ -73,11 +71,12 @@ fields:
       length: 1
       integerish: true
     required: false
-    default: Inf
+    default: .inf
     description: >-
-      Number of prior outcome-free days required before an event is incident. If
-      washout will determine if an individual is at risk or not and wheather
-      then a potential outcome can be seen or not.
+      Number of prior outcome-free days required before an event is incident.
+      Washout determines whether an individual is considered at risk when a
+      potential outcome occurs. The default of `Inf` means only the first
+      outcome event per person can be incident.
     example: 365
   - title: Repeated events
     json_argument: repeated_events
@@ -88,9 +87,9 @@ fields:
     required: false
     default: false
     description: >-
-      Whether repeated outcome events for a person are counted or not, this
-      parameter does not have any effect if outcome washout is set to Inf as
-      then inly first event per person will be used.
+      Whether repeated outcome events for a person are counted. This parameter
+      has no effect when washout is `Inf`, because only the first event per
+      person is used.
     example: false
   - title: Stratification
     json_argument: strata
@@ -101,7 +100,7 @@ fields:
     default: []
     description: >-
       Groups of columns in the denominator cohort used to stratify incidence
-      estimates. These columns must exist before hand.
+      estimates. These columns must already exist in the cohort.
     example: [[age_group], [sex]]
   - title: Include overall strata
     json_argument: include_overall_strata

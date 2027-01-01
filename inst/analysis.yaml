@@ -15,8 +15,8 @@ common_fields:
     accepted_values_from: analysis_types
   required: true
   description: >-
-    Selects the analysis types each analysis has its own parameters defined in
-    a documentation file for each.
+    Selects the analysis to run. Each analysis type has its parameters defined
+    in a separate documentation file under `inst/analyses/`.
   example: incidence
 - title: Data sources
   json_argument: data_source_name
