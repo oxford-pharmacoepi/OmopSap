@@ -120,13 +120,21 @@ sapProblems <- function(sap) {
 
 sapReferenceProblems <- function(x, component, typeId, sap, path, context) {
   targets <- c(
+    source_name = "data_sources",
     source_names = "data_sources",
+    data_sources = "data_sources",
     cohort_name = "cohorts",
     cohort_names = "cohorts",
+    cohorts = "cohorts",
     codelist_name = "codelists"
   )
-  if (identical(component, "data_source_modification")) {
-    fields <- dplyr::tibble(argument = "data_source_name", type = "source_names")
+  if (component %in% c("analysis", "data_source_modification")) {
+    fields <- componentFields(component, typeId) |>
+      purrr::map_dfr(\(field) {
+        type <- field$reference %||% field$input$type
+        dplyr::tibble(argument = field$json_argument, type = type)
+      }) |>
+      dplyr::filter(.data$type %in% names(.env$targets))
   } else {
     fields <- componentValidationSchema(component, version = sap$sap_schema_version, typeId = typeId) |>
       dplyr::as_tibble() |>

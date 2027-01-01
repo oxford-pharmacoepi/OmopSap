@@ -297,7 +297,7 @@ validateAnalyses <- function(x, nm, call, version) {
   return(newSapAnalysis(x, sapSchemaVersion = version))
 }
 validateAnalysisType <- function(x, nm, call, version) {
-  omopgenerics::assertChoice(x, schemaTypes("analysis", version = version), length = 1, nm = nm, call = call)
+  omopgenerics::assertChoice(x, schemaTypes("analysis"), length = 1, nm = nm, call = call)
 }
 validateCodelistType <- function(x, nm, call, version) {
   omopgenerics::assertChoice(x, schemaTypes("codelist", version = version), length = 1, nm = nm, call = call)
@@ -476,10 +476,13 @@ validateField <- function(x,
     character = .validateCharacter(x, input, field, call),
     text = .validateText(x, input, field, call),
     numeric = .validateNumeric(x, input, field, call),
+    logical = .validateLogical(x, input, field, call),
     date = .validateDate(x, input, field, call),
     choice = .validateChoice(x, input, field, call),
     concept_id = validateOmopTypeConceptIds(x, nm = field, call = call),
-    source_name = validateSourceNames(x, nm = field, call = call),
+    source_name = validateFieldSourceName(x, field, call),
+    cohort_name = validateCohortNames(x, nm = field, call = call),
+    strata = validateStrata(x, nm = field, call = call),
     cli::cli_abort("Unknown input type {.val {input$type}} for {.arg {field}}.", call = call)
   )
   if (is.atomic(x)) {
@@ -493,6 +496,7 @@ validateField <- function(x,
     length = input$length,
     minNumCharacter = input$min_character_count %||% 0,
     unique = input$unique %||% FALSE,
+    empty = input$empty %||% TRUE,
     nm = nm,
     call = call
   )
@@ -526,7 +530,7 @@ validateField <- function(x,
     length = input$length,
     min = input$minimum %||% -Inf,
     max = input$maximum %||% Inf,
-    integerish = input$whole_number %||% FALSE,
+    integerish = input$integerish %||% FALSE,
     nm = nm,
     call = call
   )
@@ -536,6 +540,10 @@ validateField <- function(x,
   if (isTRUE(input$sort)) {
     x <- sort(x)
   }
+  return(x)
+}
+.validateLogical <- function(x, input, nm, call) {
+  omopgenerics::assertLogical(x, length = input$length, nm = nm, call = call)
   return(x)
 }
 .validateDate <- function(x, input, nm, call) {
@@ -557,6 +565,9 @@ validateField <- function(x,
   if (is.null(acceptedValues) && identical(input$accepted_values_from, "data_source_modifications")) {
     acceptedValues <- names(dataSourceModificationDefinitions)
   }
+  if (is.null(acceptedValues) && identical(input$accepted_values_from, "analysis_types")) {
+    acceptedValues <- analysisDefinition$type_order
+  }
   omopgenerics::assertChoice(
     x = x,
     choices = unlist(acceptedValues, use.names = FALSE),
@@ -570,4 +581,10 @@ validateField <- function(x,
     x <- sort(x)
   }
   return(x)
+}
+validateFieldSourceName <- function(x, nm, call) {
+  if (is.list(x) && length(x) == 0L) {
+    x <- character()
+  }
+  return(validateSourceNames(x, nm = nm, call = call))
 }

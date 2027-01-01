@@ -44,9 +44,12 @@ entries in \code{sap$analyses} and must be unique within a SAP.}
 \item{dataSourceName}{A character vector of unique, non-empty data source
 acronyms. Defaults to \code{character()}, which selects all data sources.}
 
-\item{...}{Named analysis parameters in camel case or snake case. Omitted
-parameters use the defaults shown below. Updates retain unspecified
-parameters. Changing \code{analysisType} discards the previous parameters;
+\item{...}{Named parameters for the selected \code{analysisType}, in camel case
+or snake case. Accepted names, input rules, and required parameters depend
+on \code{analysisType}; see the tables below or call
+\code{sapTypeInfo("analysis", analysisType)}. Omitted parameters use the
+defaults shown below. Updates retain unspecified parameters. Changing
+\code{analysisType} discards the previous parameters;
 supply all parameters required by the new type. Updates can also change
 \code{dataSourceName}, which is retained when changing type unless supplied.}
 
@@ -77,7 +80,8 @@ analysis. The same information is listed below. Arguments without a default
 are required; omitted arguments with defaults use those values.
 }
 \details{
-Analysis parameters and their defaults are defined in \code{analysis.csv}.
+Shared analysis fields are defined in \code{analysis.yaml}; each analysis type's
+parameters are defined in a YAML file under \verb{inst/analyses/}.
 Parameters marked as required must be supplied. Stored parameter names use
 snake case.
 Cohort parameters accept one or more unique names of cohorts in the SAP.
@@ -87,81 +91,81 @@ Analyses are sorted by name. Append rejects duplicate names; update edits an
 existing analysis. Removal reports unknown names and skips them.
 \subsection{\code{incidence}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{denominatorCohortName} \tab \code{cohort_names} \tab Required \tab Names of denominator cohorts in the SAP. \cr
-   \code{outcomeCohortName} \tab \code{cohort_names} \tab \code{NULL} \tab Names of outcome cohorts in the SAP. \cr
-   \code{censorCohortName} \tab \code{cohort_names} \tab \code{NULL} \tab Names of censoring cohorts in the SAP. \cr
-   \code{interval} \tab \code{time_interval} \tab \code{NULL} \tab Calendar interval used to report estimates. \cr
-   \code{completeDatabaseIntervals} \tab \code{logical1} \tab \code{TRUE} \tab Keep only complete database intervals. \cr
-   \code{washout} \tab \code{integer} \tab \code{NULL} \tab Prior outcome-free days required. \cr
-   \code{repeatedEvents} \tab \code{logical1} \tab \code{FALSE} \tab Allow repeated outcome events. \cr
-   \code{strata} \tab \code{strata} \tab \code{list()} \tab Groups of columns used to stratify estimates. \cr
-   \code{includeOverallStrata} \tab \code{logical1} \tab \code{TRUE} \tab Include estimates for the overall population. \cr
+   \code{denominatorCohortName} \tab \code{character} \tab Required \tab Cohort names defining the population at risk for incidence estimates. \cr
+   \code{outcomeCohortName} \tab \code{character} \tab \code{NULL} \tab Cohort names whose incident events are counted. \cr
+   \code{censorCohortName} \tab \code{character} \tab \code{NULL} \tab Cohorts that censor follow-up for the incidence analysis. \cr
+   \code{interval} \tab \code{choice} \tab \code{NULL} \tab Calendar interval used to report incidence estimates: weeks, months, quarters, years, or overall. \cr
+   \code{completeDatabaseIntervals} \tab \code{logical} \tab \code{TRUE} \tab Whether to keep only intervals fully covered by database observation. \cr
+   \code{washout} \tab \code{numeric} \tab \code{NULL} \tab Number of prior outcome-free days required before an event is incident. \cr
+   \code{repeatedEvents} \tab \code{logical} \tab \code{FALSE} \tab Whether repeated outcome events for a person are counted. \cr
+   \code{strata} \tab \code{strata} \tab \code{list()} \tab Groups of cohort columns used to stratify incidence estimates. \cr
+   \code{includeOverallStrata} \tab \code{logical} \tab \code{TRUE} \tab Whether to include estimates for the overall population alongside strata. \cr
 }
 
 }
 
 \subsection{\code{point_prevalence}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{denominatorCohortName} \tab \code{cohort_names} \tab Required \tab Names of denominator cohorts in the SAP. \cr
-   \code{outcomeCohortName} \tab \code{cohort_names} \tab \code{NULL} \tab Names of outcome cohorts in the SAP. \cr
-   \code{interval} \tab \code{prevalence_interval} \tab \code{NULL} \tab Calendar interval used to report estimates. \cr
-   \code{timePoint} \tab \code{time_point} \tab \code{NULL} \tab Time point within each prevalence interval. \cr
-   \code{strata} \tab \code{strata} \tab \code{list()} \tab Groups of columns used to stratify estimates. \cr
-   \code{includeOverallStrata} \tab \code{logical1} \tab \code{TRUE} \tab Include estimates for the overall population. \cr
+   \code{denominatorCohortName} \tab \code{character} \tab Required \tab Cohort names defining the population for prevalence estimates. \cr
+   \code{outcomeCohortName} \tab \code{character} \tab \code{NULL} \tab Cohort names whose prevalence is estimated. \cr
+   \code{interval} \tab \code{choice} \tab \code{NULL} \tab Calendar interval used to report point prevalence estimates: weeks, months, quarters, or years. \cr
+   \code{timePoint} \tab \code{choice} \tab \code{NULL} \tab Position within each interval at which prevalence is measured: start, middle, or end. \cr
+   \code{strata} \tab \code{strata} \tab \code{list()} \tab Groups of cohort columns used to stratify prevalence estimates. \cr
+   \code{includeOverallStrata} \tab \code{logical} \tab \code{TRUE} \tab Whether to include estimates for the overall population alongside strata. \cr
 }
 
 }
 
 \subsection{\code{period_prevalence}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{denominatorCohortName} \tab \code{cohort_names} \tab Required \tab Names of denominator cohorts in the SAP. \cr
-   \code{outcomeCohortName} \tab \code{cohort_names} \tab \code{NULL} \tab Names of outcome cohorts in the SAP. \cr
-   \code{interval} \tab \code{time_interval} \tab \code{NULL} \tab Calendar interval used to report estimates. \cr
-   \code{completeDatabaseIntervals} \tab \code{logical1} \tab \code{TRUE} \tab Keep only complete database intervals. \cr
-   \code{fullContribution} \tab \code{logical1} \tab \code{FALSE} \tab Require observation throughout the interval. \cr
-   \code{level} \tab \code{level} \tab \code{"person"} \tab Estimate prevalence at person or record level. \cr
-   \code{strata} \tab \code{strata} \tab \code{list()} \tab Groups of columns used to stratify estimates. \cr
-   \code{includeOverallStrata} \tab \code{logical1} \tab \code{TRUE} \tab Include estimates for the overall population. \cr
+   \code{denominatorCohortName} \tab \code{character} \tab Required \tab Cohort names defining the population for prevalence estimates. \cr
+   \code{outcomeCohortName} \tab \code{character} \tab \code{NULL} \tab Cohort names whose prevalence is estimated. \cr
+   \code{interval} \tab \code{choice} \tab \code{NULL} \tab Calendar interval used to report period prevalence estimates: weeks, months, quarters, years, or overall. \cr
+   \code{completeDatabaseIntervals} \tab \code{logical} \tab \code{TRUE} \tab Whether to keep only intervals fully covered by database observation. \cr
+   \code{fullContribution} \tab \code{logical} \tab \code{FALSE} \tab Whether people must contribute observation throughout the full interval. \cr
+   \code{level} \tab \code{choice} \tab \code{"person"} \tab Choose whether prevalence is estimated at the person or record level. \cr
+   \code{strata} \tab \code{strata} \tab \code{list()} \tab Groups of cohort columns used to stratify prevalence estimates. \cr
+   \code{includeOverallStrata} \tab \code{logical} \tab \code{TRUE} \tab Whether to include estimates for the overall population alongside strata. \cr
 }
 
 }
 
 \subsection{\code{single_event_survival}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{targetCohortName} \tab \code{cohort_names} \tab Required \tab Names of target cohorts in the SAP. \cr
-   \code{outcomeCohortName} \tab \code{cohort_names} \tab Required \tab Names of outcome cohorts in the SAP. \cr
-   \code{outcomeDateVariable} \tab \code{character1} \tab \code{"cohort_start_date"} \tab Outcome cohort column containing the event date. \cr
-   \code{outcomeWashout} \tab \code{integer} \tab \code{NULL} \tab Prior outcome-free days required. \cr
-   \code{censorOnCohortExit} \tab \code{logical1} \tab \code{FALSE} \tab End follow-up when the target cohort ends. \cr
-   \code{censorOnDate} \tab \code{date} \tab \code{NULL} \tab Date at which to end follow-up. \cr
-   \code{followUpDays} \tab \code{integer} \tab \code{NULL} \tab Maximum follow-up duration in days. \cr
-   \code{strata} \tab \code{strata} \tab \code{list()} \tab Groups of columns used to stratify estimates. \cr
-   \code{eventGap} \tab \code{integer} \tab \code{30} \tab Days between reported event counts. \cr
-   \code{estimateGap} \tab \code{integer} \tab \code{1} \tab Days between reported survival estimates. \cr
-   \code{restrictedMeanFollowUp} \tab \code{integer} \tab \code{NULL} \tab Follow-up limit for restricted mean survival. \cr
-   \code{minimumSurvivalDays} \tab \code{integer} \tab \code{1} \tab Minimum survival duration in days. \cr
+   \code{targetCohortName} \tab \code{character} \tab Required \tab Cohorts defining the population followed over time. \cr
+   \code{outcomeCohortName} \tab \code{character} \tab Required \tab Cohorts defining the event whose time to occurrence is estimated. \cr
+   \code{outcomeDateVariable} \tab \code{character} \tab \code{"cohort_start_date"} \tab Outcome cohort column containing the event date. \cr
+   \code{outcomeWashout} \tab \code{numeric} \tab \code{NULL} \tab Number of prior outcome-free days required before follow-up. \cr
+   \code{censorOnCohortExit} \tab \code{logical} \tab \code{FALSE} \tab Whether follow-up ends when a person exits the target cohort. \cr
+   \code{censorOnDate} \tab \code{date} \tab \code{NULL} \tab Date at which follow-up ends for all people. \cr
+   \code{followUpDays} \tab \code{numeric} \tab \code{NULL} \tab Maximum follow-up duration in days. \cr
+   \code{strata} \tab \code{strata} \tab \code{list()} \tab Groups of cohort columns used to stratify survival estimates. \cr
+   \code{eventGap} \tab \code{numeric} \tab \code{30} \tab Days between reported event counts. \cr
+   \code{estimateGap} \tab \code{numeric} \tab \code{1} \tab Days between reported survival estimates. \cr
+   \code{restrictedMeanFollowUp} \tab \code{numeric} \tab \code{NULL} \tab Follow-up limit in days for the restricted mean survival estimate. \cr
+   \code{minimumSurvivalDays} \tab \code{numeric} \tab \code{1} \tab Minimum survival duration in days included in estimates. \cr
 }
 
 }
 
 \subsection{\code{competing_risk_survival}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{targetCohortName} \tab \code{cohort_names} \tab Required \tab Names of target cohorts in the SAP. \cr
-   \code{outcomeCohortName} \tab \code{cohort_names} \tab Required \tab Names of outcome cohorts in the SAP. \cr
-   \code{competingOutcomeCohortName} \tab \code{cohort_names} \tab Required \tab Names of competing outcome cohorts in the SAP. \cr
-   \code{outcomeDateVariable} \tab \code{character1} \tab \code{"cohort_start_date"} \tab Outcome cohort column containing the event date. \cr
-   \code{competingOutcomeDateVariable} \tab \code{character1} \tab \code{"cohort_start_date"} \tab Competing outcome column containing the event date. \cr
-   \code{outcomeWashout} \tab \code{integer} \tab \code{NULL} \tab Prior outcome-free days required. \cr
-   \code{competingOutcomeWashout} \tab \code{integer} \tab \code{NULL} \tab Prior competing-outcome-free days required. \cr
-   \code{censorOnCohortExit} \tab \code{logical1} \tab \code{FALSE} \tab End follow-up when the target cohort ends. \cr
-   \code{censorOnDate} \tab \code{date} \tab \code{NULL} \tab Date at which to end follow-up. \cr
-   \code{weight} \tab \code{character1} \tab \code{NULL} \tab Column containing observation weights. \cr
-   \code{followUpDays} \tab \code{integer} \tab \code{NULL} \tab Maximum follow-up duration in days. \cr
-   \code{strata} \tab \code{strata} \tab \code{list()} \tab Groups of columns used to stratify estimates. \cr
-   \code{eventGap} \tab \code{integer} \tab \code{30} \tab Days between reported event counts. \cr
-   \code{estimateGap} \tab \code{integer} \tab \code{1} \tab Days between reported survival estimates. \cr
-   \code{restrictedMeanFollowUp} \tab \code{integer} \tab \code{NULL} \tab Follow-up limit for restricted mean survival. \cr
-   \code{minimumSurvivalDays} \tab \code{integer} \tab \code{1} \tab Minimum survival duration in days. \cr
+   \code{targetCohortName} \tab \code{character} \tab Required \tab Cohorts defining the population followed over time. \cr
+   \code{outcomeCohortName} \tab \code{character} \tab Required \tab Cohorts defining the event whose time to occurrence is estimated. \cr
+   \code{competingOutcomeCohortName} \tab \code{character} \tab Required \tab Cohorts defining events that compete with the primary outcome. \cr
+   \code{outcomeDateVariable} \tab \code{character} \tab \code{"cohort_start_date"} \tab Outcome cohort column containing the primary event date. \cr
+   \code{competingOutcomeDateVariable} \tab \code{character} \tab \code{"cohort_start_date"} \tab Competing outcome column containing the competing event date. \cr
+   \code{outcomeWashout} \tab \code{numeric} \tab \code{NULL} \tab Number of prior outcome-free days required before follow-up. \cr
+   \code{competingOutcomeWashout} \tab \code{numeric} \tab \code{NULL} \tab Number of prior competing-outcome-free days required before follow-up. \cr
+   \code{censorOnCohortExit} \tab \code{logical} \tab \code{FALSE} \tab Whether follow-up ends when a person exits the target cohort. \cr
+   \code{censorOnDate} \tab \code{date} \tab \code{NULL} \tab Date at which follow-up ends for all people. \cr
+   \code{weight} \tab \code{character} \tab \code{NULL} \tab Cohort column containing observation weights. \cr
+   \code{followUpDays} \tab \code{numeric} \tab \code{NULL} \tab Maximum follow-up duration in days. \cr
+   \code{strata} \tab \code{strata} \tab \code{list()} \tab Groups of cohort columns used to stratify survival estimates. \cr
+   \code{eventGap} \tab \code{numeric} \tab \code{30} \tab Days between reported event counts. \cr
+   \code{estimateGap} \tab \code{numeric} \tab \code{1} \tab Days between reported survival estimates. \cr
+   \code{restrictedMeanFollowUp} \tab \code{numeric} \tab \code{NULL} \tab Follow-up limit in days for the restricted mean survival estimate. \cr
+   \code{minimumSurvivalDays} \tab \code{numeric} \tab \code{1} \tab Minimum survival duration in days included in estimates. \cr
 }
 
 }

@@ -36,38 +36,13 @@ documented in the corresponding constructor. A default shown as \code{Required}
 means the argument must be supplied. Omitted arguments with defaults receive
 those values when the component is constructed.
 }
-\section{Input types}{
+\section{YAML input types}{
 
-\itemize{
-\item \code{character}: one or more character strings; \code{text} joins multiple strings
-with newline characters.
-\item \code{numeric}: one or more numeric values, with field-specific constraints.
-\item \code{date}: one or more dates; field constraints can define a date range.
-\item \code{choice}: one or more values selected from the field's listed choices.
-\item \code{concept_id}: positive whole-number concept identifiers.
-\item \code{character1}: one character string.
-\item \code{codelist_name}: one codelist name in the SAP.
-\item \code{cohort_name}: one cohort name; \code{cohort_names}: one or more unique cohort
-names in the SAP.
-\item \code{source_name}: one or more data source acronyms; \code{character()} means all
-data sources.
-\item \code{logical1}: \code{TRUE} or \code{FALSE}.
-\item \code{interval}: two ordered numbers; infinite bounds are allowed.
-\item \code{intervals}: a list of intervals.
-\item \code{date_range}: two ordered dates; \code{NA} leaves a bound open.
-\item \code{positive_integer}: one non-negative whole number; \code{Inf} is allowed.
-\item \code{integer}: one whole number; \code{Inf} is allowed.
-\item \code{date}: one date.
-\item \code{strata}: a list of non-empty character vectors naming grouping columns.
-\item \code{time_interval}: \code{"weeks"}, \code{"months"}, \code{"quarters"}, \code{"years"}, or
-\code{"overall"}; \code{prevalence_interval} excludes \code{"overall"}.
-\item \code{time_point}: \code{"start"}, \code{"middle"}, or \code{"end"}.
-\item \code{level}: \code{"person"} or \code{"record"}.
-\item \code{sex}, \code{sex1}, \code{cohort_exit}, and \code{cohort_overlap}: choices shown in the
-argument description.
-\item \code{omop_tables}: OMOP clinical table names.
-\item \code{omop_type_concept_ids}: positive whole-number OMOP type concept IDs.
-}
+YAML definitions use reusable inputs such as \code{character}, \code{text}, \code{numeric},
+\code{logical}, \code{date}, and \code{choice}, with field-specific constraints beside each
+field. \code{concept_id}, \code{source_name}, and \code{strata} describe reusable values
+with additional meaning or structure. Older CSV-defined components still
+show their existing specialized validation labels while they are migrated.
 
 Reference names are checked by \code{\link[=checkSap]{checkSap()}} after components are assembled
 into a SAP.

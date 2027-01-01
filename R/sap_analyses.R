@@ -20,9 +20,12 @@
 #'   entries in `sap$analyses` and must be unique within a SAP.
 #' @param analysisType Analysis type, one of:
 #' `r paste0("\"", schemaTypes("analysis"), "\"", collapse = ", ")`.
-#' @param ... Named analysis parameters in camel case or snake case. Omitted
-#'   parameters use the defaults shown below. Updates retain unspecified
-#'   parameters. Changing `analysisType` discards the previous parameters;
+#' @param ... Named parameters for the selected `analysisType`, in camel case
+#'   or snake case. Accepted names, input rules, and required parameters depend
+#'   on `analysisType`; see the tables below or call
+#'   `sapTypeInfo("analysis", analysisType)`. Omitted parameters use the
+#'   defaults shown below. Updates retain unspecified parameters. Changing
+#'   `analysisType` discards the previous parameters;
 #'   supply all parameters required by the new type. Updates can also change
 #'   `dataSourceName`, which is retained when changing type unless supplied.
 #' @inheritParams sapSchemaVersionDoc
@@ -31,7 +34,8 @@
 #' @inheritParams sapComponentsDoc
 #'
 #' @details
-#' Analysis parameters and their defaults are defined in `analysis.csv`.
+#' Shared analysis fields are defined in `analysis.yaml`; each analysis type's
+#' parameters are defined in a YAML file under `inst/analyses/`.
 #' Parameters marked as required must be supplied. Stored parameter names use
 #' snake case.
 #' Cohort parameters accept one or more unique names of cohorts in the SAP.
@@ -97,7 +101,7 @@ newSapAnalysis <- function(x, sapSchemaVersion = currentSapSchemaVersion()) {
 
   # validate each analysis and keep a consistent name order
   analyses <- x |>
-    purrr::map(\(analysis) validateAnalysis(analysis, version = sapSchemaVersion))
+    purrr::map(validateAnalysis)
   analyses <- analyses[sort(names(analyses))]
   analyses <- structure(analyses, class = c("omop_sap_analysis", "list"))
 
@@ -178,26 +182,58 @@ removeAnalysis <- function(sap, analysisName, validation = "none") {
   return(validateSap(sap, validation = validation))
 }
 
-validateAnalysis <- function(x, version, call = parent.frame()) {
+validateAnalysis <- function(x, call = parent.frame()) {
   x <- analysisArguments(x, call = call)
-  type <- validateObject(x$analysis_type, "omop_sap_analysis", "analysis_type", version = version, call = call)
-  x <- validateInput(
-    x, "omop_sap_analysis", typeId = type,
-    version = version, extra = "error", call = call
+  typeField <- analysisDefinition$common_fields[[1]]
+  if (!typeField$json_argument %in% names(x) && isTRUE(typeField$required)) {
+    cli::cli_abort("{.arg {typeField$function_argument}} is a compulsory field.", call = call)
+  }
+  type <- validateField(
+    x = x[[typeField$json_argument]],
+    field = typeField$function_argument,
+    required = typeField$required,
+    input = typeField$input,
+    call = call
   )
+  commonFields <- analysisDefinition$common_fields[-1]
+  fields <- c(commonFields, analysisDefinitions[[type]]$fields)
+  allFields <- c(typeField, fields)
+  expected <- purrr::map_chr(allFields, "json_argument")
+  missing <- allFields |>
+    purrr::keep(\(field) isTRUE(field$required) && !field$json_argument %in% names(x)) |>
+    purrr::map_chr("function_argument")
+  if (length(missing) > 0) {
+    hint <- paste0('sapTypeInfo("analysis", "', type, '")')
+    cli::cli_abort(c(
+      x = "Missing arguments for {.val {type}}: {.arg {missing}}.",
+      i = "Use {.code {hint}} to see the arguments and defaults."
+    ), call = call)
+  }
+  extra <- setdiff(names(x), expected)
+  if (length(extra) > 0) {
+    cli::cli_abort("Unexpected fields for {.val {type}}: {extra}.", call = call)
+  }
+  x[[typeField$json_argument]] <- type
+  x <- purrr::reduce(fields, \(result, field) {
+    argument <- field$json_argument
+    if (!argument %in% names(result) && "default" %in% names(field)) {
+      result[argument] <- list(field$default)
+    }
+    value <- result[[argument]]
+    if (is.null(value) && !isTRUE(field$required) && "default" %in% names(field)) {
+      return(result)
+    }
+    result[[argument]] <- validateField(
+      x = value,
+      field = field$function_argument,
+      required = field$required,
+      input = field$input,
+      call = call
+    )
+    return(result)
+  }, .init = x)
 
-  x <- x |>
-    purrr::imap(\(value, nm) {
-      if (nm == "analysis_type") {
-        return(type)
-      }
-      validateObject(
-        value, "omop_sap_analysis", nm,
-        typeId = type, version = version, call = call
-      )
-    })
-
-  return(x)
+  return(x[expected])
 }
 
 analysisArgumentNames <- function(x) {

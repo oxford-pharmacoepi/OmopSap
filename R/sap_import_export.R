@@ -192,17 +192,31 @@ exportAnalyses <- function(analyses, version) {
 }
 exportSapParameters <- function(x, component, typeId, version) {
   x <- unclass(x)
-  if (identical(component, "data_source_modification")) {
-    fields <- dataSourceModificationDefinitions[[typeId]]$fields
+  if (component %in% c("analysis", "data_source_modification")) {
+    fields <- componentFields(component, typeId)
     x[purrr::map_chr(fields, "json_argument")] <- purrr::map(fields, \(field) {
       value <- x[[field$json_argument]]
       if (is.null(value)) {
         return(NULL)
       }
       if (identical(field$input$type, "date")) {
-        return(I(format(value, "%Y-%m-%d")))
+        value <- format(value, "%Y-%m-%d")
+        if (identical(field$input$length, 2L)) {
+          return(I(value))
+        }
+        return(value)
       }
-      return(I(value))
+      if (identical(field$input$type, "strata")) {
+        return(purrr::map(value, I))
+      }
+      if (identical(field$input$type, "source_name") ||
+          identical(field$input$type, "cohort_name") ||
+          identical(field$input$type, "cohort_names") ||
+          identical(field$input$type, "concept_id") ||
+          (identical(field$input$type, "choice") && !identical(field$input$length, 1L))) {
+        return(I(value))
+      }
+      return(value)
     })
     return(x)
   }
@@ -299,8 +313,8 @@ importAnalyses <- function(analyses, version) {
   })
 }
 importSapParameters <- function(x, component, typeId, version) {
-  if (identical(component, "data_source_modification")) {
-    fields <- dataSourceModificationDefinitions[[typeId]]$fields
+  if (component %in% c("analysis", "data_source_modification")) {
+    fields <- componentFields(component, typeId)
     parameterNames <- purrr::map_chr(fields, "json_argument")
     x[parameterNames] <- purrr::map(fields, \(field) {
       value <- x[[field$json_argument]]
@@ -309,6 +323,12 @@ importSapParameters <- function(x, component, typeId, version) {
       }
       if (identical(field$input$type, "date")) {
         return(as.character(importVector(value)))
+      }
+      if (identical(field$input$type, "strata")) {
+        return(purrr::map(value, importVector))
+      }
+      if (identical(field$input$type, "cohort_name")) {
+        return(importVector(value))
       }
       return(importVector(value))
     })

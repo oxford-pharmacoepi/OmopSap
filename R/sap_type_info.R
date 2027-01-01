@@ -16,35 +16,12 @@
 #' means the argument must be supplied. Omitted arguments with defaults receive
 #' those values when the component is constructed.
 #'
-#' @section Input types:
-#' * `character`: one or more character strings; `text` joins multiple strings
-#'   with newline characters.
-#' * `numeric`: one or more numeric values, with field-specific constraints.
-#' * `date`: one or more dates; field constraints can define a date range.
-#' * `choice`: one or more values selected from the field's listed choices.
-#' * `concept_id`: positive whole-number concept identifiers.
-#' * `character1`: one character string.
-#' * `codelist_name`: one codelist name in the SAP.
-#' * `cohort_name`: one cohort name; `cohort_names`: one or more unique cohort
-#'   names in the SAP.
-#' * `source_name`: one or more data source acronyms; `character()` means all
-#'   data sources.
-#' * `logical1`: `TRUE` or `FALSE`.
-#' * `interval`: two ordered numbers; infinite bounds are allowed.
-#' * `intervals`: a list of intervals.
-#' * `date_range`: two ordered dates; `NA` leaves a bound open.
-#' * `positive_integer`: one non-negative whole number; `Inf` is allowed.
-#' * `integer`: one whole number; `Inf` is allowed.
-#' * `date`: one date.
-#' * `strata`: a list of non-empty character vectors naming grouping columns.
-#' * `time_interval`: `"weeks"`, `"months"`, `"quarters"`, `"years"`, or
-#'   `"overall"`; `prevalence_interval` excludes `"overall"`.
-#' * `time_point`: `"start"`, `"middle"`, or `"end"`.
-#' * `level`: `"person"` or `"record"`.
-#' * `sex`, `sex1`, `cohort_exit`, and `cohort_overlap`: choices shown in the
-#'   argument description.
-#' * `omop_tables`: OMOP clinical table names.
-#' * `omop_type_concept_ids`: positive whole-number OMOP type concept IDs.
+#' @section YAML input types:
+#' YAML definitions use reusable inputs such as `character`, `text`, `numeric`,
+#' `logical`, `date`, and `choice`, with field-specific constraints beside each
+#' field. `concept_id`, `source_name`, and `strata` describe reusable values
+#' with additional meaning or structure. Older CSV-defined components still
+#' show their existing specialized validation labels while they are migrated.
 #'
 #' Reference names are checked by [checkSap()] after components are assembled
 #' into a SAP.
@@ -76,7 +53,12 @@ sapTypeInfo <- function(component,
     analysis = "Analysis Types"
   )
   omopgenerics::assertChoice(component, names(titles), length = 1)
-  if (identical(component, "data_source_modification")) {
+  if (identical(component, "analysis")) {
+    types <- purrr::map_dfr(analysisDefinition$type_order, \(typeId) {
+      definition <- analysisDefinitions[[typeId]]
+      dplyr::tibble(type = typeId, label = definition$title)
+    })
+  } else if (identical(component, "data_source_modification")) {
     types <- purrr::imap_dfr(dataSourceModificationDefinitions, \(definition, typeId) {
       dplyr::tibble(type = typeId, label = definition$title)
     })
@@ -159,6 +141,33 @@ cli_tit2 <- function(title, type, version) {
 }
 
 typeParameterInfo <- function(component, version) {
+  if (identical(component, "analysis")) {
+    return(purrr::map_dfr(analysisDefinition$type_order, \(typeId) {
+      definition <- analysisDefinitions[[typeId]]
+      purrr::map_dfr(definition$fields, \(field) {
+        default <- if (isTRUE(field$required)) {
+          NA_character_
+        } else if (is.null(field$default)) {
+          "NULL"
+        } else if (is.character(field$default)) {
+          paste0('"', paste(field$default, collapse = '", "'), '"')
+        } else if (is.logical(field$default)) {
+          as.character(field$default)
+        } else if (is.list(field$default) && length(field$default) == 0L) {
+          "list()"
+        } else {
+          as.character(field$default)
+        }
+        dplyr::tibble(
+          type_id = typeId,
+          argument = field$function_argument,
+          type = field$input$type,
+          default = default,
+          description = field$description
+        )
+      })
+    }))
+  }
   if (identical(component, "data_source_modification")) {
     return(purrr::imap_dfr(dataSourceModificationDefinitions, \(definition, typeId) {
       purrr::map_dfr(definition$fields, \(field) {

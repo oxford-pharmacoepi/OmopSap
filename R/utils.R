@@ -77,6 +77,9 @@ schemaTypes <- function(object, version = currentSapSchemaVersion()) {
   if (identical(object, "data_source_modification")) {
     return(names(dataSourceModificationDefinitions))
   }
+  if (identical(object, "analysis")) {
+    return(analysisDefinition$type_order)
+  }
   if (is.null(sapTypes[[version]])) {
     cli::cli_abort("No type definitions for SAP schema version {.val {version}}.")
   }
@@ -124,4 +127,22 @@ componentDefinition <- function(definition,
     )
   }
   return(matches[[1]])
+}
+
+componentFields <- function(component, typeId) {
+  types <- switch(
+    component,
+    analysis = analysisDefinition$type_order,
+    data_source_modification = names(dataSourceModificationDefinitions),
+    cli::cli_abort("Unknown YAML component {.val {component}}.")
+  )
+  omopgenerics::assertChoice(typeId, types, length = 1, nm = "typeId")
+  switch(
+    component,
+    analysis = c(analysisDefinition$common_fields, analysisDefinitions[[typeId]]$fields),
+    data_source_modification = c(
+      dataSourceModificationDefinition$common_fields,
+      dataSourceModificationDefinitions[[typeId]]$fields
+    )
+  )
 }

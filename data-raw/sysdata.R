@@ -1,5 +1,5 @@
 # Rebuild from the repository root with source("data-raw/sysdata.R").
-# schema.csv registers components; each component owns its field definition.
+# Load remaining versioned CSV schemas and current YAML component definitions.
 schemaDirs <- list.dirs("data-raw", full.names = TRUE, recursive = FALSE)
 schemaDirs <- schemaDirs[grepl("^v[0-9]", basename(schemaDirs))]
 schemaVersions <- sub("^v", "", basename(schemaDirs))
@@ -35,6 +35,12 @@ sapTypes <- stats::setNames(purrr::map(schemaDirs, function(dir) {
 
 dataSourceDefinition <- yaml::read_yaml(file.path("inst", "data_source.yaml"))
 studyDefinition <- yaml::read_yaml(file.path("inst", "study.yaml"))
+analysisDefinition <- yaml::read_yaml(file.path("inst", "analysis.yaml"))
+analysisFiles <- list.files(
+  file.path("inst", "analyses"), pattern = "\\.yaml$", full.names = TRUE
+)
+analysisDefinitions <- purrr::map(analysisFiles, yaml::read_yaml)
+names(analysisDefinitions) <- purrr::map_chr(analysisDefinitions, "type")
 dataSourceModificationDefinition <- yaml::read_yaml(
   file.path("inst", "data_source_modification.yaml")
 )
@@ -54,6 +60,8 @@ usethis::use_data(
   sapComponentRegistry,
   dataSourceDefinition,
   studyDefinition,
+  analysisDefinition,
+  analysisDefinitions,
   dataSourceModificationDefinition,
   dataSourceModificationDefinitions,
   internal = TRUE,
