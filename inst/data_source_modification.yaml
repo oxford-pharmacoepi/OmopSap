@@ -11,6 +11,7 @@ common_fields:
     function_argument: modificationType
     input:
       type: choice
+      length: 1
       accepted_values_from: data_source_modifications
     required: true
     description: >-

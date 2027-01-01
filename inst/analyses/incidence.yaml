@@ -1,0 +1,120 @@
+type: incidence
+title: Incidence
+fields:
+  - title: Denominator cohort
+    json_argument: denominator_cohort_name
+    function_argument: denominatorCohortName
+    input:
+      type: cohort_name
+    required: true
+    description: >-
+      Cohort names defining the population at risk for incidence estimates.
+      These cohorts must be defined in the cohorts section of the SAP. Ideally,
+      denominator cohort points to a cohort with type: `denominator_cohort` or
+      `target_denominator_cohort`.
+    example: population
+  - title: Outcome cohorts
+    json_argument: outcome_cohort_name
+    function_argument: outcomeCohortName
+    input:
+      type: cohort_name
+    required: true
+    description: >-
+      Cohort names defining the outcome cohorts. These cohorts must be defined
+      in the cohorts section of the SAP. Ideally, the cohorts should not include
+      inclusion criteria as this might affect to the calculation of the time at
+      risk. In most of the cases a simple `concept_cohort` is the most
+      appropiate simple outcome cohort.
+    example: cases
+  - title: Censor cohorts
+    json_argument: censor_cohort_name
+    function_argument: censorCohortName
+    input:
+      type: cohort_name
+    required: false
+    default: ~
+    description: >-
+      Cohort names defining the outcome cohorts. These cohorts must be defined
+      in the cohorts section of the SAP. The individuals follow-up will be
+      censored by this cohort date.
+    example: death
+  - title: Calendar interval
+    json_argument: interval
+    function_argument: interval
+    input:
+      type: choice
+      accepted_values: [weeks, months, quarters, years, overall]
+    required: false
+    default: years
+    description: >-
+      Calendar interval used to report incidence estimates: weeks, months,
+      quarters, years, or overall. Multiple calendar intervals can be provided.
+    example: months
+  - title: Complete database intervals
+    json_argument: complete_database_intervals
+    function_argument: completeDatabaseIntervals
+    input:
+      type: logical
+      length: 1
+    required: false
+    default: true
+    description: >-
+      Whether to keep only intervals fully covered by database observation. If
+      a database last follow-up ends in the middle of an interval (e.g. in
+      July in yearly incidence) that interval will not be reported if
+      completeDatabaseIntervals is set to TRUE. Complete database intervals is
+      ignored when calendar interval is overall.
+    example: true
+  - title: Outcome washout
+    json_argument: washout
+    function_argument: washout
+    input:
+      type: numeric
+      length: 1
+      integerish: true
+    required: false
+    default: Inf
+    description: >-
+      Number of prior outcome-free days required before an event is incident. If
+      washout will determine if an individual is at risk or not and wheather
+      then a potential outcome can be seen or not.
+    example: 365
+  - title: Repeated events
+    json_argument: repeated_events
+    function_argument: repeatedEvents
+    input:
+      type: logical
+      length: 1
+    required: false
+    default: false
+    description: >-
+      Whether repeated outcome events for a person are counted or not, this
+      parameter does not have any effect if outcome washout is set to Inf as
+      then inly first event per person will be used.
+    example: false
+  - title: Stratification
+    json_argument: strata
+    function_argument: strata
+    input:
+      type: strata
+    required: false
+    default: []
+    description: >-
+      Groups of columns in the denominator cohort used to stratify incidence
+      estimates. These columns must exist before hand.
+    example: [[age_group], [sex]]
+  - title: Include overall strata
+    json_argument: include_overall_strata
+    function_argument: includeOverallStrata
+    input:
+      type: logical
+      length: 1
+    required: false
+    default: true
+    description: >-
+      Whether to include estimates for the overall population alongside strata.
+      If false only strata specific estimates will be reported.
+    example: true
+code:
+  package: IncidencePrevalence
+  function: estimateIncidence

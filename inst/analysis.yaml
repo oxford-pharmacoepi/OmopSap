@@ -1,0 +1,31 @@
+component: analysis
+object: omop_sap_analysis
+title: Analysis
+type_registry: input_types.yaml
+description: >-
+  Defines an analysis to run on one or more data sources using cohorts and
+  codelists defined in the Statistical Analysis Plan (SAP).
+common_fields:
+- title: Analysis type
+  json_argument: analysis_type
+  function_argument: analysisType
+  input:
+    type: choice
+    length: 1
+    accepted_values_from: analysis_types
+  required: true
+  description: >-
+    Selects the analysis types each analysis has its own parameters defined in
+    a documentation file for each.
+  example: incidence
+- title: Data sources
+  json_argument: data_source_name
+  function_argument: dataSourceName
+  input:
+    type: source_name
+  required: false
+  default: []
+  description: >-
+    Unique data source acronyms for the analysis. An empty character vector
+    means that the analysis runs on all data sources.
+  example: [EDS, CPRD GOLD]
