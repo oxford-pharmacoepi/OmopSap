@@ -45,6 +45,14 @@ types:
     description: >-
       One or more unique data source acronyms. Values are sorted before storage;
       an empty character vector selects all data sources.
+  cohort_name:
+    label: Cohort names
+    description: >-
+      One or more non-empty, unique names that must match cohorts defined in
+      the SAP's cohorts section.
+  strata:
+    label: Stratification groups
+    description: A list of non-empty character vectors naming cohort columns.
   list:
     label: List
     description: An R list. Fields can describe the expected item type and structure.
@@ -77,8 +85,8 @@ constraints:
   empty:
     description: Whether an empty vector is accepted.
     example: false
-  whole_number:
-    description: Whether numeric values must be integers.
+  integerish:
+    description: Whether numeric values must be integerish, as defined by omopgenerics.
     example: true
   minimum:
     description: Inclusive lower bound for numeric values.
