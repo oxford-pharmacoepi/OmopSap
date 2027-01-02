@@ -12,8 +12,8 @@ fields:
       type: cohort_name
     required: true
     description: >-
-      Name of the cohort whose entries define the target population and index
-      dates. The cohort must be defined in the SAP.
+      Name of the cohort or cohorts whose entries define the target population
+      and index dates. The cohort must be defined in the SAP.
     example: population
   - title: Cohort date range
     json_argument: cohort_date_range
@@ -111,7 +111,7 @@ fields:
       for every combination. When false, only the first supplied value for each
       requirement is used, so the order of the supplied values matters. For
       example, with multiple age groups and sex values, false uses only the
-      first age group, first sex value, and first prior-observation value.
+      first age group and first sex value.
     example: true
 code:
   package: IncidencePrevalence

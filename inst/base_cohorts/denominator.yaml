@@ -76,7 +76,7 @@ fields:
       for every combination. When false, only the first supplied value for each
       requirement is used, so the order of the supplied values matters. For
       example, with multiple age groups and sex values, false uses only the
-      first age group, first sex value, and first prior-observation value.
+      first age group and first sex value.
     example: true
 code:
   package: IncidencePrevalence

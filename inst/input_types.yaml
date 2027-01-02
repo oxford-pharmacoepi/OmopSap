@@ -48,13 +48,13 @@ types:
   cohort_name:
     label: Cohort names
     description: >-
-      One or more non-empty, unique names that must match cohorts defined in
+      One or more unique, non-empty names that must match cohorts defined in
       the SAP's cohorts section.
   codelist_name:
-    label: Codelist name
+    label: Codelist names
     description: >-
-      A non-empty name that must match a codelist defined in the SAP's
-      codelists section.
+      One or more unique, non-empty names that must match codelists defined in
+      the SAP's codelists section.
   age_group:
     label: Age groups
     description: >-
