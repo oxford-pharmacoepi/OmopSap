@@ -80,6 +80,12 @@ schemaTypes <- function(object, version = currentSapSchemaVersion()) {
   if (identical(object, "analysis")) {
     return(names(analysisDefinitions))
   }
+  if (identical(object, "cohort")) {
+    return(names(baseCohortDefinitions))
+  }
+  if (identical(object, "cohort_inclusion")) {
+    return(names(cohortInclusionDefinitions))
+  }
   if (is.null(sapTypes[[version]])) {
     cli::cli_abort("No type definitions for SAP schema version {.val {version}}.")
   }
@@ -134,11 +140,18 @@ componentFields <- function(component, typeId) {
     component,
     analysis = names(analysisDefinitions),
     data_source_modification = names(dataSourceModificationDefinitions),
+    base_cohort = names(baseCohortDefinitions),
+    cohort_inclusion = names(cohortInclusionDefinitions),
     cli::cli_abort("Unknown YAML component {.val {component}}.")
   )
   omopgenerics::assertChoice(typeId, types, length = 1, nm = "typeId")
   switch(
     component,
+    base_cohort = c(baseCohortDefinition$common_fields, baseCohortDefinitions[[typeId]]$fields),
+    cohort_inclusion = c(
+      cohortInclusionDefinition$common_fields,
+      cohortInclusionDefinitions[[typeId]]$fields
+    ),
     analysis = c(analysisDefinition$common_fields, analysisDefinitions[[typeId]]$fields),
     data_source_modification = c(
       dataSourceModificationDefinition$common_fields,

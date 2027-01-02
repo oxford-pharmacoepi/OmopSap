@@ -33,6 +33,20 @@ sapTypes <- stats::setNames(purrr::map(schemaDirs, function(dir) {
 }), schemaVersions)
 
 
+cohortDefinition <- yaml::read_yaml(file.path("inst", "cohort.yaml"))
+baseCohortDefinition <- yaml::read_yaml(file.path("inst", "base_cohort.yaml"))
+baseCohortFiles <- list.files(
+  file.path("inst", "base_cohorts"), pattern = "\\.yaml$", full.names = TRUE
+)
+baseCohortDefinitions <- purrr::map(baseCohortFiles, yaml::read_yaml)
+names(baseCohortDefinitions) <- purrr::map_chr(baseCohortDefinitions, "type")
+cohortInclusionDefinition <- yaml::read_yaml(file.path("inst", "cohort_inclusion.yaml"))
+cohortInclusionFiles <- list.files(
+  file.path("inst", "cohort_inclusions"), pattern = "\\.yaml$", full.names = TRUE
+)
+cohortInclusionDefinitions <- purrr::map(cohortInclusionFiles, yaml::read_yaml)
+names(cohortInclusionDefinitions) <- purrr::map_chr(cohortInclusionDefinitions, "type")
+
 dataSourceDefinition <- yaml::read_yaml(file.path("inst", "data_source.yaml"))
 studyDefinition <- yaml::read_yaml(file.path("inst", "study.yaml"))
 analysisDefinition <- yaml::read_yaml(file.path("inst", "analysis.yaml"))
@@ -58,6 +72,11 @@ usethis::use_data(
   sapSchema,
   sapTypes,
   sapComponentRegistry,
+  cohortDefinition,
+  baseCohortDefinition,
+  baseCohortDefinitions,
+  cohortInclusionDefinition,
+  cohortInclusionDefinitions,
   dataSourceDefinition,
   studyDefinition,
   analysisDefinition,

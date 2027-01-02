@@ -25,19 +25,20 @@ Arguments without a default are required; omitted arguments with defaults
 use those values.
 }
 \details{
-Parameters are defined in \code{cohort_inclusion.csv}.
+Parameters are defined in \verb{inst/cohort_inclusions/}, with shared type
+information in \code{inst/cohort_inclusion.yaml}.
 \subsection{\code{require_age}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{ageRange} \tab \code{interval} \tab Required \tab Age range in years. \cr
-   \code{indexDate} \tab \code{character1} \tab \code{"cohort_start_date"} \tab Date column used to calculate age. \cr
-   \code{atFirst} \tab \code{logical1} \tab \code{FALSE} \tab Apply only at each subject's first cohort entry. \cr
+   \code{ageRange} \tab \code{numeric} \tab Required \tab Inclusive minimum and maximum ages, in years, for a cohort record to be retained. The person's age is calculated at index date. Use \code{Inf} for an open upper age bound. \cr
+   \code{indexDate} \tab \code{character} \tab \code{"cohort_start_date"} \tab Name of the cohort date column used to calculate age. The column must be available in the cohort; \code{cohort_start_date} uses each record's entry date. \cr
+   \code{atFirst} \tab \code{logical} \tab \code{FALSE} \tab Whether to check age at each person's earliest cohort entry only. When true, all of that person's records are retained if the first entry meets the age range, and all are removed if it does not. When false, the age requirement is checked separately for every cohort record. \cr
 }
 
 }
 
 \subsection{\code{require_sex}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{sex} \tab \code{sex1} \tab Required \tab Sex to retain: \code{Male} or \code{Female}. \cr
+   \code{sex} \tab \code{choice} \tab Required \tab Sex value required for a cohort record to be retained. This inclusion accepts \code{Male} or \code{Female}. \cr
 }
 
 }

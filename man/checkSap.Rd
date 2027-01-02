@@ -27,7 +27,7 @@ SAP. Component constructors validate individual inputs; this function checks
 the references between those components after they have been assembled.
 }
 \details{
-References are identified by their input types in the component CSV files.
+References are identified by their input types in the component definitions.
 Data source acronyms are checked in modifications and analyses. Cohort and
 codelist names are checked in cohort base parameters, inclusion criteria,
 and analyses wherever their input types declare a reference. Empty data

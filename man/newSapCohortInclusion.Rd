@@ -10,8 +10,9 @@ newSapCohortInclusion(x, sapSchemaVersion = currentSapSchemaVersion())
 \item{x}{A named inclusion list, a list of inclusion lists, or an
 \code{omop_sap_cohort_inclusion} collection. Each inclusion contains
 \code{inclusion_type} and the parameters declared for its type in
-\code{cohort_inclusion.csv}. Camel case parameter names are accepted and stored
-in snake case. Omitted parameters use their defaults from the CSV.}
+the YAML definition for its type under \verb{inst/cohort_inclusions/}. Camel
+case parameter names are accepted and stored in snake case. Omitted
+parameters use their defaults from those definitions.}
 
 \item{sapSchemaVersion}{SAP schema version, supplied as a single string from
 \code{\link[=supportedSapSchemaVersions]{supportedSapSchemaVersions()}}. The default is \code{\link[=currentSapSchemaVersion]{currentSapSchemaVersion()}}.}

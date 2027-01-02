@@ -9,8 +9,9 @@
 #' @param x A named inclusion list, a list of inclusion lists, or an
 #'   `omop_sap_cohort_inclusion` collection. Each inclusion contains
 #'   `inclusion_type` and the parameters declared for its type in
-#'   `cohort_inclusion.csv`. Camel case parameter names are accepted and stored
-#'   in snake case. Omitted parameters use their defaults from the CSV.
+#'   the YAML definition for its type under `inst/cohort_inclusions/`. Camel
+#'   case parameter names are accepted and stored in snake case. Omitted
+#'   parameters use their defaults from those definitions.
 #' @inheritParams sapSchemaVersionDoc
 #'
 #' @details
@@ -66,7 +67,8 @@ newSapCohortInclusion <- function(x, sapSchemaVersion = currentSapSchemaVersion(
 #'   and defaults for each type below.
 #'
 #' @details
-#' Parameters are defined in `cohort_inclusion.csv`.
+#' Parameters are defined in `inst/cohort_inclusions/`, with shared type
+#' information in `inst/cohort_inclusion.yaml`.
 #'
 #' `r parameterDocumentation("cohort_inclusion")`
 #'

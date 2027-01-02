@@ -27,7 +27,8 @@
 #' @inheritParams sapComponentsDoc
 #'
 #' @details
-#' Base parameters and their defaults are defined in `base_cohort.csv`.
+#' Base parameters and their defaults are defined in `inst/base_cohorts/`, with
+#' shared type information in `inst/base_cohort.yaml`.
 #' Parameters marked as required must be supplied. Stored parameter names use
 #' snake case.
 #'

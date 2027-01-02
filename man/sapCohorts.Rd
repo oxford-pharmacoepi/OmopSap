@@ -33,7 +33,7 @@ empty list.}
 entries in \code{sap$cohorts} and must be unique within a SAP.}
 
 \item{cohortType}{Base cohort type, it can be either of:
-"denominator", "target_denominator", "concept", "death".}
+"concept", "death", "denominator", "target_denominator".}
 
 \item{inclusions}{An ordered \code{omop_sap_cohort_inclusion} collection created
 with \code{\link[=createSapCohortInclusion]{createSapCohortInclusion()}} or \code{\link[=newSapCohortInclusion]{newSapCohortInclusion()}}. It may be
@@ -73,7 +73,8 @@ and defaults. The same information is listed below. Arguments without a
 default are required; omitted arguments with defaults use those values.
 }
 \details{
-Base parameters and their defaults are defined in \code{base_cohort.csv}.
+Base parameters and their defaults are defined in \verb{inst/base_cohorts/}, with
+shared type information in \code{inst/base_cohort.yaml}.
 Parameters marked as required must be supplied. Stored parameter names use
 snake case.
 
@@ -84,38 +85,12 @@ order is preserved.
 \code{\link[=createSapCohort]{createSapCohort()}} and the \code{inclusions} argument supplied to
 \code{\link[=updateCohort]{updateCohort()}} also accept raw inclusion lists handled by
 \code{\link[=newSapCohortInclusion]{newSapCohortInclusion()}}.
-\subsection{\code{denominator}}{\tabular{llll}{
-   Parameter \tab Type \tab Default \tab Description \cr
-   \code{cohortDateRange} \tab \code{date_range} \tab \code{as.Date(c(NA, NA))} \tab Dates included; \code{NA} leaves a bound open. \cr
-   \code{timeAtRisk} \tab \code{interval} \tab \code{c(0, Inf)} \tab Time at risk, in days. \cr
-   \code{ageGroup} \tab \code{intervals} \tab \code{list(c(0, 150))} \tab Age bands in years. \cr
-   \code{sex} \tab \code{sex} \tab \code{"Both"} \tab Sexes to include: \code{Both}, \code{Male}, \code{Female}. \cr
-   \code{daysPriorObservation} \tab \code{positive_integer} \tab \code{0} \tab Minimum prior observation days. \cr
-   \code{requirementInteractions} \tab \code{logical1} \tab \code{TRUE} \tab Generate all combinations of requirements. \cr
-}
-
-}
-
-\subsection{\code{target_denominator}}{\tabular{llll}{
-   Parameter \tab Type \tab Default \tab Description \cr
-   \code{targetCohort} \tab \code{cohort_name} \tab Required \tab Name of a cohort in the SAP. \cr
-   \code{cohortDateRange} \tab \code{date_range} \tab \code{as.Date(c(NA, NA))} \tab Dates included; \code{NA} leaves a bound open. \cr
-   \code{timeAtRisk} \tab \code{interval} \tab \code{c(0, Inf)} \tab Time at risk, in days. \cr
-   \code{ageGroup} \tab \code{intervals} \tab \code{list(c(0, 150))} \tab Age bands in years. \cr
-   \code{sex} \tab \code{sex} \tab \code{"Both"} \tab Sexes to include: \code{Both}, \code{Male}, \code{Female}. \cr
-   \code{daysPriorObservation} \tab \code{positive_integer} \tab \code{0} \tab Minimum prior observation days. \cr
-   \code{requirementsAtEntry} \tab \code{logical1} \tab \code{FALSE} \tab Apply requirements at cohort entry. \cr
-   \code{requirementInteractions} \tab \code{logical1} \tab \code{TRUE} \tab Generate all combinations of requirements. \cr
-}
-
-}
-
 \subsection{\code{concept}}{\tabular{llll}{
    Parameter \tab Type \tab Default \tab Description \cr
-   \code{conceptSet} \tab \code{codelist_name} \tab Required \tab Name of a codelist in the SAP. \cr
-   \code{exit} \tab \code{cohort_exit} \tab \code{"event_end_date"} \tab Exit date: \code{event_end_date} or \code{event_start_date}. \cr
-   \code{overlap} \tab \code{cohort_overlap} \tab \code{"merge"} \tab Handle overlapping entries: \code{merge} or \code{extend}. \cr
-   \code{useRecordsBeforeObservation} \tab \code{logical1} \tab \code{FALSE} \tab Include records before observation starts. \cr
+   \code{conceptSet} \tab \code{codelist_name} \tab Required \tab One or more codelist names that supply the concepts used to define cohort events. Each codelist must be defined in the SAP. A separate cohort definition is created for each codelist, and the cohort's inclusion criteria are applied to all of them. Analyses that use this cohort definition include all of its codelist-specific cohorts. \cr
+   \code{exit} \tab \code{choice} \tab \code{"event_end_date"} \tab Event date used as the cohort exit date. \code{event_end_date} uses the end of the qualifying event; \code{event_start_date} makes the cohort entry and exit dates the same. \cr
+   \code{overlap} \tab \code{choice} \tab \code{"merge"} \tab How overlapping event records for the same person determine cohort end dates. \code{merge} uses the latest end date; \code{extend} adds the durations of overlapping records when setting the end date. \cr
+   \code{useRecordsBeforeObservation} \tab \code{logical} \tab \code{FALSE} \tab Whether records outside an observation period are adjusted to fit inside it. When true, records that start before observation are shifted to the next observation start, and records extending beyond observation are trimmed. When false, only records fully within an observation period are used. \cr
 }
 
 }
@@ -123,6 +98,31 @@ order is preserved.
 \subsection{\code{death}}{
 
 No additional parameters.
+}
+
+\subsection{\code{denominator}}{\tabular{llll}{
+   Parameter \tab Type \tab Default \tab Description \cr
+   \code{cohortDateRange} \tab \code{date} \tab \code{list(NULL, NULL)} \tab Earliest cohort start date and latest possible cohort end date for the denominator populations. A null start uses the earliest observation period start date in the database; a null end uses the latest observation period end date. The start date must be on or before the end date when both are supplied. \cr
+   \code{ageGroup} \tab \code{age_group} \tab \code{list(c(0L, 150L))} \tab Age ranges, in years, for which denominator cohorts are generated. Each range contains a lower and upper bound; use \code{Inf} for an unbounded upper age. Individuals can contribute to a different age group after reaching its lower age bound. The default covers ages from 0 through 150 years. \cr
+   \code{sex} \tab \code{choice} \tab \code{"Both"} \tab Sex values to include in the denominator cohort. \code{Both} includes all sexes; \code{Male} and \code{Female} restrict the cohort to the selected value. \cr
+   \code{daysPriorObservation} \tab \code{numeric} \tab \code{0L} \tab Minimum number of observation days required before a person can enter the denominator cohort. Zero applies no prior observation requirement. \cr
+   \code{requirementInteractions} \tab \code{logical} \tab \code{TRUE} \tab Whether to generate cohorts for all combinations of the specified age, sex, and prior observation requirements. When true, a cohort is generated for every combination. When false, only the first supplied value for each requirement is used, so the order of the supplied values matters. For example, with multiple age groups and sex values, false uses only the first age group and first sex value. \cr
+}
+
+}
+
+\subsection{\code{target_denominator}}{\tabular{llll}{
+   Parameter \tab Type \tab Default \tab Description \cr
+   \code{targetCohort} \tab \code{cohort_name} \tab Required \tab Name of the cohort or cohorts whose entries define the target population and index dates. The cohort must be defined in the SAP. \cr
+   \code{cohortDateRange} \tab \code{date} \tab \code{list(NULL, NULL)} \tab Earliest cohort start date and latest possible cohort end date for the denominator populations. A null start uses the earliest observation period start date in the database; a null end uses the latest observation period end date. The start date must be on or before the end date when both are supplied. \cr
+   \code{timeAtRisk} \tab \code{numeric} \tab \code{list(0L, Inf)} \tab Start and end offsets, in days, that define the time-at-risk window relative to each target cohort entry. Contribution is limited by the target cohort end date and observation period end date. The default starts at cohort entry and has no fixed end. \cr
+   \code{ageGroup} \tab \code{age_group} \tab \code{list(c(0L, 150L))} \tab Age ranges, in years, for which denominator cohorts are generated. Each range contains a lower and upper bound; use \code{Inf} for an unbounded upper age. Individuals can contribute to a different age group after reaching its lower age bound. The default covers ages from 0 through 150 years. \cr
+   \code{sex} \tab \code{choice} \tab \code{"Both"} \tab Sex values to include in the denominator cohort. \code{Both} includes all sexes; \code{Male} and \code{Female} restrict the cohort to the selected value. \cr
+   \code{daysPriorObservation} \tab \code{numeric} \tab \code{0L} \tab Minimum number of observation days required before target cohort entry. Zero applies no prior observation requirement. \cr
+   \code{requirementsAtEntry} \tab \code{logical} \tab \code{TRUE} \tab Whether individuals must meet the denominator requirements on the target cohort start date. When false, individuals begin contributing once they meet all requirements during their target cohort record. \cr
+   \code{requirementInteractions} \tab \code{logical} \tab \code{TRUE} \tab Whether to generate cohorts for all combinations of the specified age, sex, and prior observation requirements. When true, a cohort is generated for every combination. When false, only the first supplied value for each requirement is used, so the order of the supplied values matters. For example, with multiple age groups and sex values, false uses only the first age group and first sex value. \cr
+}
+
 }
 }
 \examples{

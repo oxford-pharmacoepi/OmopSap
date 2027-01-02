@@ -10,7 +10,7 @@ validationOptions <- c("none", "silent", "message", "warning", "error")
 #' @inheritParams sapDoc
 #'
 #' @details
-#' References are identified by their input types in the component CSV files.
+#' References are identified by their input types in the component definitions.
 #' Data source acronyms are checked in modifications and analyses. Cohort and
 #' codelist names are checked in cohort base parameters, inclusion criteria,
 #' and analyses wherever their input types declare a reference. Empty data
@@ -128,7 +128,7 @@ sapReferenceProblems <- function(x, component, typeId, sap, path, context) {
     cohorts = "cohorts",
     codelist_name = "codelists"
   )
-  if (component %in% c("analysis", "data_source_modification")) {
+  if (component %in% c("analysis", "data_source_modification", "base_cohort", "cohort_inclusion")) {
     fields <- componentFields(component, typeId) |>
       purrr::map_dfr(\(field) {
         type <- field$reference %||% field$input$type

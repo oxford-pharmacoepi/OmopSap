@@ -192,7 +192,9 @@ exportAnalyses <- function(analyses, version) {
 }
 exportSapParameters <- function(x, component, typeId, version) {
   x <- unclass(x)
-  if (component %in% c("analysis", "data_source_modification")) {
+  if (component %in% c(
+    "analysis", "data_source_modification", "base_cohort", "cohort_inclusion"
+  )) {
     fields <- componentFields(component, typeId)
     x[purrr::map_chr(fields, "json_argument")] <- purrr::map(fields, \(field) {
       value <- x[[field$json_argument]]
@@ -209,11 +211,15 @@ exportSapParameters <- function(x, component, typeId, version) {
       if (identical(field$input$type, "numeric") && any(is.infinite(value))) {
         return(as.character(value))
       }
+      if (identical(field$input$type, "age_group")) {
+        return(purrr::map(value, exportCohortInterval))
+      }
       if (identical(field$input$type, "strata")) {
         return(purrr::map(value, I))
       }
       if (identical(field$input$type, "source_name") ||
           identical(field$input$type, "cohort_name") ||
+          identical(field$input$type, "codelist_name") ||
           identical(field$input$type, "cohort_names") ||
           identical(field$input$type, "concept_id") ||
           (identical(field$input$type, "choice") && !identical(field$input$length, 1L))) {
@@ -316,7 +322,9 @@ importAnalyses <- function(analyses, version) {
   })
 }
 importSapParameters <- function(x, component, typeId, version) {
-  if (component %in% c("analysis", "data_source_modification")) {
+  if (component %in% c(
+    "analysis", "data_source_modification", "base_cohort", "cohort_inclusion"
+  )) {
     fields <- componentFields(component, typeId)
     parameterNames <- purrr::map_chr(fields, "json_argument")
     x[parameterNames] <- purrr::map(fields, \(field) {
@@ -329,6 +337,9 @@ importSapParameters <- function(x, component, typeId, version) {
       }
       if (identical(field$input$type, "numeric")) {
         return(importNumeric(value))
+      }
+      if (identical(field$input$type, "age_group")) {
+        return(purrr::map(value, importNumeric))
       }
       if (identical(field$input$type, "strata")) {
         return(purrr::map(value, importVector))

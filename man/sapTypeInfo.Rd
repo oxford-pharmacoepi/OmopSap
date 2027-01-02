@@ -40,9 +40,9 @@ those values when the component is constructed.
 
 YAML definitions use reusable inputs such as \code{character}, \code{text}, \code{numeric},
 \code{logical}, \code{date}, and \code{choice}, with field-specific constraints beside each
-field. \code{concept_id}, \code{source_name}, and \code{strata} describe reusable values
-with additional meaning or structure. Older CSV-defined components still
-show their existing specialized validation labels while they are migrated.
+field. Reference inputs such as \code{cohort_name} and \code{codelist_name}, and
+structured inputs such as \code{age_group} and \code{strata}, describe values with
+additional meaning or structure.
 
 Reference names are checked by \code{\link[=checkSap]{checkSap()}} after components are assembled
 into a SAP.

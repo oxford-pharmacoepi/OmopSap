@@ -19,9 +19,9 @@
 #' @section YAML input types:
 #' YAML definitions use reusable inputs such as `character`, `text`, `numeric`,
 #' `logical`, `date`, and `choice`, with field-specific constraints beside each
-#' field. `concept_id`, `source_name`, and `strata` describe reusable values
-#' with additional meaning or structure. Older CSV-defined components still
-#' show their existing specialized validation labels while they are migrated.
+#' field. Reference inputs such as `cohort_name` and `codelist_name`, and
+#' structured inputs such as `age_group` and `strata`, describe values with
+#' additional meaning or structure.
 #'
 #' Reference names are checked by [checkSap()] after components are assembled
 #' into a SAP.
@@ -60,6 +60,14 @@ sapTypeInfo <- function(component,
     })
   } else if (identical(component, "data_source_modification")) {
     types <- purrr::imap_dfr(dataSourceModificationDefinitions, \(definition, typeId) {
+      dplyr::tibble(type = typeId, label = definition$title)
+    })
+  } else if (identical(component, "cohort")) {
+    types <- purrr::imap_dfr(baseCohortDefinitions, \(definition, typeId) {
+      dplyr::tibble(type = typeId, label = definition$title)
+    })
+  } else if (identical(component, "cohort_inclusion")) {
+    types <- purrr::imap_dfr(cohortInclusionDefinitions, \(definition, typeId) {
       dplyr::tibble(type = typeId, label = definition$title)
     })
   } else {
@@ -141,6 +149,37 @@ cli_tit2 <- function(title, type, version) {
 }
 
 typeParameterInfo <- function(component, version) {
+  if (component %in% c("cohort", "cohort_inclusion")) {
+    return(purrr::map_dfr(schemaTypes(component, version), \(typeId) {
+      fields <- if (identical(component, "cohort")) {
+        baseCohortDefinitions[[typeId]]$fields
+      } else {
+        cohortInclusionDefinitions[[typeId]]$fields
+      }
+      purrr::map_dfr(fields, \(field) {
+        default <- if (isTRUE(field$required)) {
+          NA_character_
+        } else if (!"default" %in% names(field)) {
+          NA_character_
+        } else if (is.null(field$default)) {
+          "NULL"
+        } else if (is.character(field$default)) {
+          paste0('"', paste(field$default, collapse = '", "'), '"')
+        } else if (is.logical(field$default)) {
+          as.character(field$default)
+        } else {
+          paste(capture.output(dput(field$default)), collapse = "")
+        }
+        dplyr::tibble(
+          type_id = typeId,
+          argument = field$function_argument,
+          type = field$input$type,
+          default = default,
+          description = field$description
+        )
+      })
+    }))
+  }
   if (identical(component, "analysis")) {
     return(purrr::map_dfr(names(analysisDefinitions), \(typeId) {
       definition <- analysisDefinitions[[typeId]]

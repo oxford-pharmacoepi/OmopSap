@@ -7,6 +7,11 @@ validateInput <- function(x,
                           extra = c("ignore", "error"),
                           typeId = NULL) {
   extra <- match.arg(extra)
+  if (component %in% c(
+    "omop_sap_cohort", "omop_sap_base_cohort", "omop_sap_cohort_inclusion"
+  )) {
+    return(validateYamlInput(x, component, typeId, version, extra, call))
+  }
   fields <- componentValidationSchema(component, call = call, version = version, typeId = typeId)
   sectioned <- "section" %in% names(fields) && any(!is.na(fields$section))
   outer <- sectioned && is.null(section)
@@ -84,6 +89,168 @@ validateInput <- function(x,
   return(x[fields$argument])
 }
 
+validateYamlInput <- function(x, component, typeId, version, extra, call) {
+  fields <- switch(
+    component,
+    omop_sap_cohort = cohortDefinition$fields,
+    omop_sap_base_cohort = if (is.null(typeId)) {
+      baseCohortDefinition$common_fields
+    } else {
+      componentFields("base_cohort", typeId)
+    },
+    omop_sap_cohort_inclusion = if (is.null(typeId)) {
+      cohortInclusionDefinition$common_fields
+    } else {
+      componentFields("cohort_inclusion", typeId)
+    }
+  )
+  arguments <- purrr::map_chr(fields, "json_argument")
+  omopgenerics::assertList(x, na = TRUE, call = call)
+  if (length(x) > 0 && (is.null(names(x)) || anyNA(names(x)) || any(!nzchar(names(x))))) {
+    cli::cli_abort("{.arg x} must be a named list with non-empty names.", call = call)
+  }
+  duplicates <- unique(names(x)[duplicated(names(x))])
+  if (length(duplicates) > 0) {
+    cli::cli_abort("Duplicated fields in {.cls {component}}: {duplicates}.", call = call)
+  }
+
+  present <- names(x)
+  for (field in fields) {
+    argument <- field$json_argument
+    if (!argument %in% present && "default" %in% names(field)) {
+      x[argument] <- list(yamlFieldDefault(field))
+      present <- c(present, argument)
+    }
+  }
+  required <- purrr::map_lgl(fields, \(field) isTRUE(field$required))
+  missing <- setdiff(arguments[required], present)
+  if (length(missing) > 0) {
+    cli::cli_abort("Missing compulsory fields in {.cls {component}}: {missing}.", call = call)
+  }
+  unexpected <- setdiff(present, arguments)
+  if (length(unexpected) > 0 && identical(extra, "error")) {
+    cli::cli_abort("Extra not allowed fields in {.cls {component}}: {unexpected}.", call = call)
+  }
+  if (length(unexpected) > 0) {
+    cli::cli_inform(c("!" = "Extra fields ignored in {.cls {component}}: {unexpected}."))
+    x[unexpected] <- NULL
+  }
+  missingFields <- setdiff(arguments, names(x))
+  x[missingFields] <- rep(list(NA_character_), length(missingFields))
+
+  return(x[arguments])
+}
+
+yamlFieldDefault <- function(field) {
+  value <- field$default
+  input <- field$input
+  if (identical(input$type, "numeric") && is.list(value)) {
+    value <- unlist(value, use.names = FALSE)
+  }
+  if (identical(input$type, "date") && is.list(value)) {
+    value <- unlist(value, use.names = FALSE)
+    value <- as.Date(rep(NA_character_, length(value)))
+  }
+  return(value)
+}
+
+yamlObjectField <- function(component, argument, typeId, call) {
+  fields <- switch(
+    component,
+    omop_sap_cohort = cohortDefinition$fields,
+    omop_sap_base_cohort = if (is.null(typeId)) {
+      baseCohortDefinition$common_fields
+    } else {
+      componentFields("base_cohort", typeId)
+    },
+    omop_sap_cohort_inclusion = if (is.null(typeId)) {
+      cohortInclusionDefinition$common_fields
+    } else {
+      componentFields("cohort_inclusion", typeId)
+    }
+  )
+  matches <- purrr::keep(fields, \(field) identical(field$json_argument, argument))
+  if (length(matches) != 1L) {
+    cli::cli_abort("Argument {.arg {argument}} does not exist for {.cls {component}}.", call = call)
+  }
+  return(matches[[1]])
+}
+
+validateYamlInputValue <- function(x, input, nm, call) {
+  inputType <- input$type
+  if (identical(inputType, "character")) {
+    x <- omopgenerics::assertCharacter(
+      x,
+      length = input$length,
+      empty = input$empty %||% TRUE,
+      unique = input$unique %||% FALSE,
+      minNumCharacter = input$min_character_count %||% 0,
+      nm = nm,
+      call = call
+    )
+  } else if (identical(inputType, "numeric")) {
+    x <- omopgenerics::assertNumeric(
+      x,
+      length = input$length,
+      integerish = input$integerish %||% FALSE,
+      min = input$minimum %||% -Inf,
+      max = input$maximum %||% Inf,
+      unique = input$unique %||% FALSE,
+      nm = nm,
+      call = call
+    )
+  } else if (identical(inputType, "logical")) {
+    x <- omopgenerics::assertLogical(
+      x,
+      length = input$length,
+      nm = nm,
+      call = call
+    )
+  } else if (identical(inputType, "date")) {
+    if (is.character(x)) {
+      x <- parseDate(x, nm = nm, call = call)
+    }
+    validRange <- inherits(x, "Date") && length(x) == (input$length %||% length(x)) &&
+      !any(!is.na(x) & !is.finite(as.numeric(x))) &&
+      (length(x) != 2L || anyNA(x) || x[[1]] <= x[[2]])
+    if (!validRange) {
+      cli::cli_abort("{.arg {nm}} must contain valid date values.", call = call)
+    }
+  } else if (identical(inputType, "choice")) {
+    choices <- input$accepted_values
+    if (is.null(choices) && !is.null(input$accepted_values_from)) {
+      choices <- schemaTypes(input$accepted_values_from)
+    }
+    x <- omopgenerics::assertChoice(
+      x,
+      choices = choices,
+      length = input$length,
+      unique = input$unique %||% FALSE,
+      nm = nm,
+      call = call
+    )
+  } else if (identical(inputType, "age_group")) {
+    x <- omopgenerics::validateAgeGroupArgument(x, nm = nm, call = call)
+  } else if (inputType %in% c("cohort_name", "codelist_name")) {
+    x <- omopgenerics::assertCharacter(
+      x,
+      length = input$length,
+      unique = input$unique %||% FALSE,
+      minNumCharacter = 1,
+      nm = nm,
+      call = call
+    )
+  } else if (identical(inputType, "strata")) {
+    x <- validateStrata(x, nm = nm, call = call)
+  } else {
+    cli::cli_abort("Unknown YAML input type {.val {inputType}}.", call = call)
+  }
+  if (is.atomic(x)) {
+    x <- unname(x)
+  }
+  return(x)
+}
+
 componentValidationSchema <- function(component,
                                       call = parent.frame(),
                                       version = currentSapSchemaVersion(),
@@ -126,6 +293,26 @@ validateObject <- function(x,
                            version = currentSapSchemaVersion(),
                            typeId = NULL) {
   omopgenerics::assertCharacter(argument, length = 1, call = call)
+  if (component %in% c(
+    "omop_sap_cohort", "omop_sap_base_cohort", "omop_sap_cohort_inclusion"
+  )) {
+    field <- yamlObjectField(component, argument, typeId, call)
+    optional <- !isTRUE(field$required)
+    if (optional && is.null(x)) {
+      return(NA_character_)
+    }
+    if (is.null(x)) {
+      cli::cli_abort("{.arg {argument}} must not be NULL.", call = call)
+    }
+    inputType <- field$input$type
+    if (identical(inputType, "object")) {
+      return(validateBaseCohort(x, argument, call, version))
+    }
+    if (identical(inputType, "list") && identical(field$input$class, "cohort_inclusion")) {
+      return(validateCohortInclusions(x, argument, call, version))
+    }
+    return(validateYamlInputValue(x, field$input, argument, call))
+  }
   fields <- componentValidationSchema(component, call = call, version = version, typeId = typeId)
   if (!is.null(section)) {
     fields <- fields |>

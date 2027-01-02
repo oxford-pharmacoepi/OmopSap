@@ -1,6 +1,3 @@
 object,component,file
 sap,omop_sap,sap.csv
 codelist,omop_sap_codelist,codelist.csv
-cohort,omop_sap_cohort,cohort.csv
-base_cohort,omop_sap_base_cohort,base_cohort.csv
-cohort_inclusion,omop_sap_cohort_inclusion,cohort_inclusion.csv
