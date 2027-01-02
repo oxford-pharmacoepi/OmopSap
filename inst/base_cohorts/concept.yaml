@@ -1,0 +1,62 @@
+type: concept
+title: Concept cohort
+description: >-
+  Defines a cohort from events associated with a codelist of OMOP concepts.
+fields:
+  - title: Concept set
+    json_argument: concept_set
+    function_argument: conceptSet
+    input:
+      type: codelist_name
+      length: 1
+    required: true
+    description: >-
+      Name of the codelist that supplies the concepts used to define cohort
+      events. The codelist must be defined in the SAP.
+    example: diabetes
+  - title: Cohort exit date
+    json_argument: exit
+    function_argument: exit
+    input:
+      type: choice
+      length: 1
+      accepted_values: [event_end_date, event_start_date]
+    required: false
+    default: event_end_date
+    description: >-
+      Event date used as the cohort exit date. `event_end_date` uses the end of
+      the qualifying event; `event_start_date` makes the cohort entry and exit
+      dates the same.
+    example: event_end_date
+  - title: Overlapping cohort entries
+    json_argument: overlap
+    function_argument: overlap
+    input:
+      type: choice
+      length: 1
+      accepted_values: [merge, extend]
+    required: false
+    default: merge
+    description: >-
+      How overlapping event records for the same person determine cohort end
+      dates. `merge` uses the latest end date; `extend` adds the durations of
+      overlapping records when setting the end date.
+    example: merge
+  - title: Use records before observation
+    json_argument: use_records_before_observation
+    function_argument: useRecordsBeforeObservation
+    input:
+      type: logical
+      length: 1
+    required: false
+    default: false
+    description: >-
+      Whether records outside an observation period are adjusted to fit inside
+      it. When true, records that start before observation are shifted to the
+      next observation start, and records extending beyond observation are
+      trimmed. When false, only records fully within an observation period are
+      used.
+    example: false
+code:
+  package: CohortConstructor
+  function: conceptCohort

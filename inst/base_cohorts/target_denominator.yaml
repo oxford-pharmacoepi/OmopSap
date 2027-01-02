@@ -1,0 +1,112 @@
+type: target_denominator
+title: Target denominator
+description: >-
+  Defines a denominator population anchored to an existing target cohort.
+fields:
+  - title: Target cohort
+    json_argument: target_cohort
+    function_argument: targetCohort
+    input:
+      type: cohort_name
+      length: 1
+    required: true
+    description: >-
+      Name of the cohort whose entries define the target population and index
+      dates. The cohort must be defined in the SAP.
+    example: population
+  - title: Cohort date range
+    json_argument: cohort_date_range
+    function_argument: cohortDateRange
+    input:
+      type: date
+      length: 2
+      allow_missing_bound: true
+    required: false
+    default: [null, null]
+    description: >-
+      Study-period start and end dates used to restrict denominator
+      contribution. A null start uses the earliest observation start date in
+      the database; a null end uses the latest observation end date. The start
+      date must be on or before the end date when both are supplied.
+    example: ["2010-01-01", "2020-12-31"]
+  - title: Time at risk
+    json_argument: time_at_risk
+    function_argument: timeAtRisk
+    input:
+      type: numeric
+      length: 2
+    required: false
+    default: [0, .inf]
+    description: >-
+      Start and end offsets, in days, that define time at risk relative to each
+      target cohort entry. The default starts at entry and has no fixed end.
+    example: [0, 365]
+  - title: Age groups
+    json_argument: age_group
+    function_argument: ageGroup
+    input:
+      type: age_group
+    required: false
+    default: [[0, 150]]
+    description: >-
+      One or more age ranges, in years. Each range contains a lower and upper
+      bound; use `Inf` for an unbounded upper age. The default covers ages from
+      0 through 150 years.
+    example: [[18, 64], [65, .inf]]
+  - title: Sex
+    json_argument: sex
+    function_argument: sex
+    input:
+      type: choice
+      accepted_values: [Both, Male, Female]
+      unique: true
+    required: false
+    default: Both
+    description: >-
+      Sex values to include in the denominator cohort. `Both` includes all
+      sexes; `Male` and `Female` restrict the cohort to the selected value.
+    example: [Female]
+  - title: Days of prior observation
+    json_argument: days_prior_observation
+    function_argument: daysPriorObservation
+    input:
+      type: numeric
+      length: 1
+      integerish: true
+      minimum: 0
+    required: false
+    default: 0
+    description: >-
+      Minimum number of observation days required before target cohort entry.
+      Zero applies no prior observation requirement.
+    example: 365
+  - title: Requirements at entry
+    json_argument: requirements_at_entry
+    function_argument: requirementsAtEntry
+    input:
+      type: logical
+      length: 1
+    required: false
+    default: false
+    description: >-
+      Whether denominator requirements are evaluated at the target cohort
+      entry date. When false, they are evaluated over the target cohort
+      observation period as defined by the downstream cohort-generation
+      function.
+    example: false
+  - title: Requirement interactions
+    json_argument: requirement_interactions
+    function_argument: requirementInteractions
+    input:
+      type: logical
+      length: 1
+    required: false
+    default: true
+    description: >-
+      Whether to generate cohorts for all combinations of the specified age,
+      sex, and prior-observation requirements. When false, only the first
+      supplied value for each requirement is used.
+    example: true
+code:
+  package: IncidencePrevalence
+  function: generateTargetDenominatorCohortSet

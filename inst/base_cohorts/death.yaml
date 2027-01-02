@@ -1,0 +1,8 @@
+type: death
+title: Death cohort
+description: >-
+  Defines a cohort from death records in the OMOP CDM.
+fields: []
+code:
+  package: CohortConstructor
+  function: deathCohort

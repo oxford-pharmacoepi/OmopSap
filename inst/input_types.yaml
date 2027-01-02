@@ -50,6 +50,11 @@ types:
     description: >-
       One or more non-empty, unique names that must match cohorts defined in
       the SAP's cohorts section.
+  codelist_name:
+    label: Codelist name
+    description: >-
+      A non-empty name that must match a codelist defined in the SAP's
+      codelists section.
   strata:
     label: Stratification groups
     description: A list of non-empty character vectors naming cohort columns.

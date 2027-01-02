@@ -1,0 +1,34 @@
+component: cohort
+object: omop_sap_cohort
+title: Cohort
+description: >-
+  A named cohort definition containing one base cohort and an ordered list of
+  inclusion criteria.
+collection:
+  name_argument: cohortName
+  storage: >-
+    The cohort name is stored as the key in the SAP's `cohorts` object; it is
+    not a field inside the cohort value.
+fields:
+  - title: Base cohort
+    json_argument: base_cohort
+    input:
+      type: object
+      schema: base_cohort
+    required: true
+    description: >-
+      Base cohort definition. Its `cohort_type` selects one of the base cohort
+      type definitions, and the selected type determines the available fields.
+  - title: Inclusion criteria
+    json_argument: inclusions
+    function_argument: inclusions
+    input:
+      type: list
+      class: cohort_inclusion
+    required: false
+    default: []
+    description: >-
+      Ordered cohort inclusion criteria applied to the base cohort. Criteria
+      are stored in the order supplied; an empty list means no additional
+      criteria.
+    example: []
