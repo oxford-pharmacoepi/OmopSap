@@ -1,0 +1,20 @@
+component: cohort_inclusion
+object: omop_sap_cohort_inclusion
+title: Cohort inclusion criterion
+type_directory: cohort_inclusions
+description: >-
+  Defines an ordered criterion applied to a base cohort. Each inclusion type
+  has its own YAML file under `inst/cohort_inclusions/`.
+common_fields:
+  - title: Inclusion type
+    json_argument: inclusion_type
+    function_argument: inclusionType
+    input:
+      type: choice
+      length: 1
+      accepted_values_from: cohort_inclusions
+    required: true
+    description: >-
+      Selects which criterion to apply. The selected type determines the
+      additional parameters that can be supplied.
+    example: require_age

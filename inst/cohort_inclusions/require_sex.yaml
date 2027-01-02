@@ -1,0 +1,20 @@
+type: require_sex
+title: Require sex
+description: >-
+  Keeps cohort records for people whose sex matches the selected value.
+fields:
+  - title: Sex
+    json_argument: sex
+    function_argument: sex
+    input:
+      type: choice
+      length: 1
+      accepted_values: [Male, Female]
+    required: true
+    description: >-
+      Sex value required for a cohort record to be retained. This inclusion
+      accepts `Male` or `Female`.
+    example: Female
+code:
+  package: CohortConstructor
+  function: requireSex

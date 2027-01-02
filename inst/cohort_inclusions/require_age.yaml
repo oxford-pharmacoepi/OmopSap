@@ -1,0 +1,50 @@
+type: require_age
+title: Require age
+description: >-
+  Keeps cohort records for which the person meets the specified age range at
+  the selected index date. By default, the age requirement is checked for each
+  cohort record.
+fields:
+  - title: Age range
+    json_argument: age_range
+    function_argument: ageRange
+    input:
+      type: numeric
+      length: 2
+    required: true
+    description: >-
+      Inclusive minimum and maximum ages, in years, for a cohort record to be
+      retained. The person's age is calculated at index date. Use `Inf` for
+      an open upper age bound.
+    example: [18, 65]
+  - title: Index date
+    json_argument: index_date
+    function_argument: indexDate
+    input:
+      type: character
+      length: 1
+      min_character_count: 1
+    required: false
+    default: cohort_start_date
+    description: >-
+      Name of the cohort date column used to calculate age. The column must be
+      available in the cohort; `cohort_start_date` uses each record's entry
+      date.
+    example: cohort_start_date
+  - title: Apply at first entry only
+    json_argument: at_first
+    function_argument: atFirst
+    input:
+      type: logical
+      length: 1
+    required: false
+    default: false
+    description: >-
+      Whether to check age at each person's earliest cohort entry only. When
+      true, all of that person's records are retained if the first entry meets
+      the age range, and all are removed if it does not. When false, the age
+      requirement is checked separately for every cohort record.
+    example: false
+code:
+  package: CohortConstructor
+  function: requireAge
