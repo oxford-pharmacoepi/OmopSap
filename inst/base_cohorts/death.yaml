@@ -1,7 +1,8 @@
 type: death
 title: Death cohort
 description: >-
-  Defines a cohort from death records in the OMOP CDM.
+  Defines one-day cohort records for individuals with a recorded death in the
+  OMOP CDM death table. Each record starts and ends on the death date.
 fields: []
 code:
   package: CohortConstructor

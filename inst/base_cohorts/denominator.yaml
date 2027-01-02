@@ -1,11 +1,11 @@
 type: denominator
 title: Denominator
 description: >-
-  Defines a population cohort of individuals that satisfy certain age, sex,
-  prior observation criteria. Individuals are part of the cohort while they
-  satisfy the conditions and theya re in observation (see observation period
-  table documentation). Multiple cohorts are created. It is usually used as
-  the denominator for incidence and prevalence analyses.
+  Defines populations that contribute denominator time while individuals are
+  observed and meet the specified age, sex, and prior observation requirements.
+  Individuals can contribute to different cohorts as their age or observation
+  status changes. This base cohort is commonly used as the denominator for
+  incidence and prevalence analyses.
 fields:
   - title: Cohort date range
     json_argument: cohort_date_range
@@ -16,10 +16,11 @@ fields:
     required: false
     default: [null, null]
     description: >-
-      Study-period start and end dates used to restrict denominator
-      contribution. A null start uses the earliest observation start date in
-      the database; a null end uses the latest observation end date. The start
-      date must be on or before the end date when both are supplied.
+      Earliest cohort start date and latest possible cohort end date for the
+      denominator populations. A null start uses the earliest observation
+      period start date in the database; a null end uses the latest observation
+      period end date. The start date must be on or before the end date when
+      both are supplied.
     example: ["2010-01-01", "2020-12-31"]
   - title: Age groups
     json_argument: age_group
@@ -29,9 +30,10 @@ fields:
     required: false
     default: [[0, 150]]
     description: >-
-      One or more age group, in years. Each group contains a lower and upper
-      bound; use `Inf` for an unbounded upper age. The default covers ages from
-      0 through 150 years.
+      Age ranges, in years, for which denominator cohorts are generated. Each
+      range contains a lower and upper bound; use `Inf` for an unbounded upper
+      age. Individuals can contribute to a different age group after reaching
+      its lower age bound. The default covers ages from 0 through 150 years.
     example: [[18, 64], [65, .inf]]
   - title: Sex
     json_argument: sex
@@ -70,10 +72,11 @@ fields:
     default: true
     description: >-
       Whether to generate cohorts for all combinations of the specified age,
-      sex, and prior-observation requirements. When false, only the first
-      supplied value for each requirement is used. E.g. if
-      requirementInteractions is false the cohorts of each ageGroup and sex will
-      be created, but no combined cohorts will be created.
+      sex, and prior observation requirements. When true, a cohort is generated
+      for every combination. When false, only the first supplied value for each
+      requirement is used, so the order of the supplied values matters. For
+      example, with multiple age groups and sex values, false uses only the
+      first age group, first sex value, and first prior-observation value.
     example: true
 code:
   package: IncidencePrevalence

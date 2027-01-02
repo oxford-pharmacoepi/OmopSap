@@ -55,6 +55,12 @@ types:
     description: >-
       A non-empty name that must match a codelist defined in the SAP's
       codelists section.
+  age_group:
+    label: Age groups
+    description: >-
+      One or more age groups, each defined by a lower and upper age bound in
+      years. Age group values are validated with
+      `omopgenerics::validateAgeGroupArgument`.
   strata:
     label: Stratification groups
     description: A list of non-empty character vectors naming cohort columns.

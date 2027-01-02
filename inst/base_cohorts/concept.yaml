@@ -1,18 +1,23 @@
 type: concept
 title: Concept cohort
 description: >-
-  Defines a cohort from events associated with a codelist of OMOP concepts.
+  Defines cohort records from clinical events associated with a codelist of
+  OMOP concepts. Cohort start and end dates are based on the qualifying event's
+  dates and are kept within the person's observation period.
 fields:
   - title: Concept set
     json_argument: concept_set
     function_argument: conceptSet
     input:
       type: codelist_name
-      length: 1
     required: true
     description: >-
       Name of the codelist that supplies the concepts used to define cohort
-      events. The codelist must be defined in the SAP.
+      events. The codelist must be defined in the SAP. Multiple cohorts can be
+      defined if multiple codelists are specified. Later the inclusion criteria
+      will be applied to all of them and all of them will be used for the
+      analyses, so split them into different cohorts if they have different
+      inclusion criteria or purpose.
     example: diabetes
   - title: Cohort exit date
     json_argument: exit
